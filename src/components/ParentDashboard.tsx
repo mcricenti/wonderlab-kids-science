@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Download, RotateCcw, ShieldCheck, Youtube } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, Download, RotateCcw, ShieldCheck, Upload, Youtube } from 'lucide-react';
 import type { AppState, Segment } from '../types/science';
 import { calculateSegmentMastery, getDueCards, getLocalDateKey } from '../engine/spacedRepetition';
+import { parseImportedState } from '../engine/storage';
 
 interface ParentDashboardProps {
   state: AppState;
@@ -10,6 +11,7 @@ interface ParentDashboardProps {
   onUpdateSettings: (partial: Partial<AppState['settings']>) => void;
   onResetProfile: (profileId: string) => void;
   onOpenProfiles: () => void;
+  onImportState: (imported: AppState) => void;
   onBack: () => void;
 }
 
@@ -20,17 +22,30 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   onUpdateSettings,
   onResetProfile,
   onOpenProfiles,
+  onImportState,
   onBack,
 }) => {
   const [unlocked, setUnlocked] = useState(false);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState(false);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const today = getLocalDateKey();
 
   if (!unlocked) {
     return (
       <div className="max-w-md mx-auto px-4 py-10">
-        <div className="bg-white rounded-3xl p-6 border-4 border-slate-200 shadow-lg space-y-4 text-center">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (answer.trim() === '13') {
+              setUnlocked(true);
+            } else {
+              setError(true);
+            }
+          }}
+          className="bg-white rounded-3xl p-6 border-4 border-slate-200 shadow-lg space-y-4 text-center"
+        >
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto">
             <ShieldCheck className="w-8 h-8 text-slate-700" />
           </div>
@@ -48,6 +63,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             }}
             placeholder="Type answer..."
             className="w-full text-center px-4 py-3 rounded-2xl border-2 border-slate-300 font-bold text-xl"
+            autoFocus
           />
           {error && <p className="text-rose-600 text-sm font-bold">Not quite—try 7 + 6!</p>}
           <div className="flex gap-2">
@@ -59,20 +75,13 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               Back
             </button>
             <button
-              type="button"
-              onClick={() => {
-                if (answer.trim() === '13') {
-                  setUnlocked(true);
-                } else {
-                  setError(true);
-                }
-              }}
+              type="submit"
               className="btn-chunky flex-1 py-3 rounded-2xl bg-slate-800 text-white font-display font-bold"
             >
               Enter
             </button>
           </div>
-        </div>
+        </form>
       </div>
     );
   }
@@ -85,6 +94,24 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     a.download = `wonderlab-backup-${today}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const parsed = parseImportedState(text);
+      if (parsed) {
+        onImportState(parsed);
+        setImportNotice('✅ Progress backup restored!');
+      } else {
+        setImportNotice('⚠️ Invalid WonderLab backup file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   return (
@@ -168,7 +195,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
       {/* Settings */}
       <div className="bg-white rounded-3xl p-5 border-2 border-slate-200 space-y-4">
-        <h3 className="font-display text-xl font-bold text-slate-900">App Controls</h3>
+        <h3 className="font-display text-xl font-bold text-slate-900">App Controls &amp; Backups</h3>
 
         <label className="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-2xl bg-slate-50">
           <div className="flex items-center gap-3">
@@ -176,7 +203,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             <div>
               <div className="font-bold text-slate-900">Enable Optional Bonus Science Videos</div>
               <div className="text-xs font-semibold text-slate-500">
-                Embeds curated SciShow Kids &amp; Dr. Binocs clips via youtube-nocookie.com inside lessons. Turn off for 100% offline/animated-only mode.
+                Embeds curated SciShow Kids &amp; Dr. Binocs clips via youtube-nocookie.com inside lessons. Turn off for 100% offline/photo-lab mode.
               </div>
             </div>
           </div>
@@ -201,9 +228,26 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             onClick={handleExport}
             className="btn-chunky px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-800 font-display font-bold text-sm flex items-center gap-1.5"
           >
-            <Download className="w-4 h-4" /> Export Progress Backup (JSON)
+            <Download className="w-4 h-4" /> Export Backup (JSON)
           </button>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="btn-chunky px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-800 font-display font-bold text-sm flex items-center gap-1.5"
+          >
+            <Upload className="w-4 h-4" /> Restore Backup (JSON)
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportFile}
+            className="hidden"
+          />
         </div>
+        {importNotice && (
+          <p className="text-sm font-bold text-slate-700">{importNotice}</p>
+        )}
       </div>
 
       {/* Curriculum Roadmap Preview */}
@@ -224,6 +268,14 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Scientific & Medical Imaging Credits */}
+      <div className="bg-slate-100 rounded-2xl p-4 text-xs text-slate-600 space-y-1">
+        <div className="font-bold text-slate-800">Medical Photography &amp; Scientific Imaging Sources</div>
+        <p>
+          Real Scanning Electron Micrographs courtesy of the U.S. National Institute of Allergy and Infectious Diseases (NIAID / NIH) and National Cancer Institute (NCI). Clinical chest radiograph, museum human skeleton photograph, and lateral human brain photograph via Wikimedia Commons (Public Domain / CC BY-SA). 3D anatomical heart, digestive system, and cortical lobe diagrams by Blausen.com staff (2014, <em>Medical gallery of Blausen Medical</em>, WikiJournal of Medicine 1(2), CC BY 3.0).
+        </p>
       </div>
     </div>
   );

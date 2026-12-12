@@ -75,25 +75,25 @@ export function App() {
     cardsReviewed: number;
   }): string[] => {
     const beforeIds = new Set(activeProfile.unlockedStickerIds);
-    let afterIds: string[] = [];
-
-    updateProfile((p) => {
-      const progressed = recordActivityForToday(p, {
-        minutesDelta: opts.minutesSpent,
-        missionCompleted: true,
-        cardsReviewedDelta: opts.cardsReviewed,
-        starsDelta: opts.starsEarned,
-        completedLessonId: opts.lessonId,
-      });
-      const unlocked = evaluateUnlockedStickers(progressed, STICKERS, HUMAN_BODY_SEGMENT);
-      afterIds = unlocked;
-      return {
-        ...progressed,
-        unlockedStickerIds: unlocked,
-      };
+    const progressed = recordActivityForToday(activeProfile, {
+      minutesDelta: opts.minutesSpent,
+      missionCompleted: true,
+      cardsReviewedDelta: opts.cardsReviewed,
+      starsDelta: opts.starsEarned,
+      completedLessonId: opts.lessonId,
     });
+    const unlocked = evaluateUnlockedStickers(progressed, STICKERS, HUMAN_BODY_SEGMENT);
+    const nextProfile: KidProfile = {
+      ...progressed,
+      unlockedStickerIds: unlocked,
+    };
 
-    return afterIds.filter((id) => !beforeIds.has(id));
+    setState((prev) => ({
+      ...prev,
+      profiles: prev.profiles.map((p) => (p.id === activeProfile.id ? nextProfile : p)),
+    }));
+
+    return unlocked.filter((id) => !beforeIds.has(id));
   };
 
   const handleFinishReviewSession = (cardsReviewed: number, starsEarned: number) => {
@@ -150,6 +150,7 @@ export function App() {
 
         {screen === 'lesson' && activeLesson && (
           <LessonFlow
+            key={activeLesson.id}
             lesson={activeLesson}
             profile={activeProfile}
             warmUpQuestions={includeWarmUp ? dailyMission.warmUpQuestions : []}
@@ -220,6 +221,7 @@ export function App() {
               }));
             }}
             onOpenProfiles={() => setShowProfilePicker(true)}
+            onImportState={(imported) => setState(imported)}
             onBack={() => setScreen('home')}
           />
         )}

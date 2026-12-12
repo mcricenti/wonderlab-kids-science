@@ -71,8 +71,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <ProfessorPip
                 message={
                   profile.ageGroup === 'little'
-                    ? 'Tap Buddy’s glowing organs or press Start Mission to play!'
-                    : `Hi ${profile.name}! Tap any organ on Buddy to explore, or launch today’s mission!`
+                    ? 'Tap any glowing organ on the 3D Body Model, or press Start Mission!'
+                    : `Hi ${profile.name}! Inspect real 3D anatomy on the right, or launch today’s mission!`
                 }
               />
             </div>

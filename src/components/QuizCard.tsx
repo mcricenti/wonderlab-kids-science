@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2, Lightbulb, ArrowRight, CheckCircle2 } from 'lucide-react';
-import type { AgeGroup, CardProgress, QuizQuestion } from '../types/science';
+import type { AgeGroup, CardProgress, MasteryBox, QuizQuestion } from '../types/science';
 import { BOX_INTERVAL_DAYS, BOX_META } from '../engine/spacedRepetition';
 import { playCorrect, playTap, playTryAgain, speak, stopSpeaking } from '../engine/audio';
 
@@ -28,6 +28,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hadMistake, setHadMistake] = useState(false);
   const [solved, setSolved] = useState(false);
+  const [achievedBox, setAchievedBox] = useState<MasteryBox | null>(null);
   const [showHint, setShowHint] = useState(false);
 
   const options = question.options[ageGroup];
@@ -37,6 +38,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     setSelectedIdx(null);
     setHadMistake(false);
     setSolved(false);
+    setAchievedBox(null);
     setShowHint(false);
 
     if (autoReadAloud) {
@@ -51,8 +53,13 @@ export const QuizCard: React.FC<QuizCardProps> = ({
 
     if (idx === correctIdx) {
       playCorrect();
-      setSolved(true);
       const firstTry = !hadMistake;
+      const prevBox = existingProgress?.box ?? 0;
+      const nextBox: MasteryBox = firstTry
+        ? ((prevBox === 0 ? 2 : Math.min(5, prevBox + 1)) as MasteryBox)
+        : 1;
+      setAchievedBox(nextBox);
+      setSolved(true);
       onAnswered(question.cardId, firstTry);
       speak(question.explanation[ageGroup], { rate: 0.98 });
     } else {
@@ -63,15 +70,8 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     }
   };
 
-  // Preview next Leitner box after answering
-  const nextBox = solved
-    ? !hadMistake
-      ? ((existingProgress?.box ?? 0) === 0 ? 2 : Math.min(5, (existingProgress?.box ?? 0) + 1))
-      : 1
-    : null;
-
-  const boxMeta = nextBox ? BOX_META[nextBox as 1 | 2 | 3 | 4 | 5] : null;
-  const nextDays = nextBox ? BOX_INTERVAL_DAYS[nextBox as 1 | 2 | 3 | 4 | 5] : 1;
+  const boxMeta = achievedBox ? BOX_META[achievedBox] : null;
+  const nextDays = achievedBox ? BOX_INTERVAL_DAYS[achievedBox] : 1;
 
   return (
     <div className="bg-white rounded-3xl p-5 sm:p-6 border-4 border-indigo-200 shadow-lg space-y-5">
@@ -137,7 +137,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
               type="button"
               onClick={() => handleChoose(idx)}
               disabled={solved}
-              className={`btn-chunky text-left p-4 rounded-2xl border-3 font-bold text-base sm:text-lg transition flex items-center justify-between gap-2 ${btnClass}`}
+              className={`btn-chunky text-left p-4 rounded-2xl border-2 font-bold text-base sm:text-lg transition flex items-center justify-between gap-2 ${btnClass}`}
             >
               <span>{opt}</span>
               {solved && isCorrect && <CheckCircle2 className="w-6 h-6 shrink-0" />}

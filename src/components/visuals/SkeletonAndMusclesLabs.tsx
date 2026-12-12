@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { AgeGroup } from '../../types/science';
-import { playBoneClack, playCorrect, playPowerUp, playTap, speak } from '../../engine/audio';
+import { playBoneClack, playPowerUp, playTap, speak } from '../../engine/audio';
 
 export interface VisualProps {
   ageGroup: AgeGroup;
@@ -10,50 +10,65 @@ export interface VisualProps {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. SUPER SKELETON: X-RAY SCANNER + DANCE MODE                              */
+/* 1. SKELETAL SYSTEM: REAL MUSEUM SKELETON PHOTO + REAL HOSPITAL CHEST X-RAY */
 /* -------------------------------------------------------------------------- */
-const BONE_ZONES = [
+interface BoneHotspot {
+  id: string;
+  name: string;
+  medicalTerm: string;
+  xPct: number;
+  yPct: number;
+  little: string;
+  big: string;
+}
+
+const SKELETON_HOTSPOTS: BoneHotspot[] = [
   {
     id: 'skull',
     name: 'Skull',
-    emoji: '🪖',
-    color: '#FDE047',
-    little: 'Your Skull is a super-hard helmet protecting your squishy brain!',
-    big: 'Your Skull is 22 fused bones forming natural armor around your brain!',
+    medicalTerm: 'Cranium & Mandible',
+    xPct: 39,
+    yPct: 16,
+    little: 'Real skull photograph! 22 hard bones lock together like a helmet around your brain!',
+    big: 'Cranium & Mandible: 22 fused cranial and facial bones form rigid armor protecting your brain and eyes.',
   },
   {
     id: 'ribs',
     name: 'Rib Cage',
-    emoji: '🛡️',
-    color: '#FB7185',
-    little: 'Your curved Rib Cage wraps around your heart and lungs like a cozy shield!',
-    big: '12 pairs of curved Ribs + your sternum form a bouncy cage shielding your heart and lungs!',
+    medicalTerm: 'Thoracic Cage & Clavicle',
+    xPct: 40,
+    yPct: 43,
+    little: 'Look at all 12 pairs of curved ribs! They form a real bone shield around your heart and lungs!',
+    big: 'Thoracic Cage: 12 pairs of ribs attach to the sternum and spine, flexing slightly with every breath you take.',
   },
   {
     id: 'spine',
-    name: 'Backbone (Spine)',
-    emoji: '🪜',
-    color: '#38BDF8',
-    little: '33 stacked bones let you stand tall, bend, and do cartwheels!',
-    big: 'Your Spine has 33 stacked vertebrae that flex like beads while guarding your spinal cord!',
+    name: 'Backbone',
+    medicalTerm: 'Vertebral Column',
+    xPct: 41,
+    yPct: 60,
+    little: 'See the stacked bones down the middle? Your spine holds you upright and lets you bend!',
+    big: 'Vertebral Column: 33 stacked vertebrae separated by shock-absorbing cartilage discs protect your spinal cord.',
   },
   {
     id: 'arms',
     name: 'Arm & Hand Bones',
-    emoji: '✋',
-    color: '#34D399',
-    little: 'Each hand hides 27 tiny bones so you can draw, wave, and high-five!',
-    big: 'Your humerus, radius, ulna, and 27 hand bones team up with hinge elbows for precise motion!',
+    medicalTerm: 'Humerus, Radius, Ulna & Carpals',
+    xPct: 19,
+    yPct: 83,
+    little: 'Count the real finger bones! Each hand has 27 small bones so you can grip, write, and catch!',
+    big: 'Upper Limb: Notice the two parallel forearm bones (radius & ulna) that cross over when you twist your wrist, plus 27 hand bones!',
   },
   {
-    id: 'legs',
-    name: 'Leg Bones (Femur)',
-    emoji: '🦵',
-    color: '#C084FC',
-    little: 'Your thigh bone is the longest, strongest super-bone in your body!',
-    big: 'Your Femur is the longest and strongest bone in your body—stronger than concrete ounce for ounce!',
+    id: 'pelvis-femur',
+    name: 'Pelvis & Thigh Bone',
+    medicalTerm: 'Pelvic Girdle & Femur',
+    xPct: 43,
+    yPct: 79,
+    little: 'See the ball-shaped hip joint? Your femur (thigh bone) is the longest, strongest bone in your body!',
+    big: 'Pelvis & Femur: Ball-and-socket hip joints connect your pelvis to the femur—ounce for ounce stronger than reinforced concrete!',
   },
-] as const;
+];
 
 export const SkeletonVisual: React.FC<VisualProps> = ({
   ageGroup,
@@ -63,368 +78,227 @@ export const SkeletonVisual: React.FC<VisualProps> = ({
 }) => {
   const [selectedId, setSelectedId] = useState<string>('skull');
   const [discovered, setDiscovered] = useState<string[]>([]);
-  const [xrayScan, setXrayScan] = useState<number>(100);
-  const [dancing, setDancing] = useState<boolean>(false);
-  const [sparkleKey, setSparkleKey] = useState<number>(0);
+  const [viewMode, setViewMode] = useState<'museum' | 'xray-filter' | 'hospital-xray'>('museum');
 
   const activeId =
     !interactive && sceneStep !== undefined
-      ? (['spine', 'skull', 'arms', 'legs'][sceneStep % 4] ?? 'skull')
+      ? (['skull', 'ribs', 'arms', 'pelvis-femur'][sceneStep % 4] ?? 'skull')
       : selectedId;
 
-  const activeZone = BONE_ZONES.find((z) => z.id === activeId) ?? BONE_ZONES[0];
-  const effectiveXray = interactive ? xrayScan : 100;
+  const effectiveMode =
+    !interactive && sceneStep !== undefined
+      ? sceneStep === 1
+        ? 'hospital-xray'
+        : sceneStep === 3
+          ? 'xray-filter'
+          : 'museum'
+      : viewMode;
 
-  const handleSelect = (id: string) => {
+  const activeSpot = SKELETON_HOTSPOTS.find((s) => s.id === activeId) ?? SKELETON_HOTSPOTS[0];
+
+  const handleSelectBone = (spot: BoneHotspot) => {
     if (!interactive) return;
     playBoneClack();
-    setSelectedId(id);
-    setSparkleKey((k) => k + 1);
-    if (xrayScan < 60) setXrayScan(100);
-    const zone = BONE_ZONES.find((z) => z.id === id);
-    if (zone) {
-      speak(`${zone.name}. ${zone[ageGroup]}`);
-    }
-    if (!discovered.includes(id)) {
-      const next = [...discovered, id];
+    setSelectedId(spot.id);
+    if (viewMode === 'hospital-xray') setViewMode('museum');
+    speak(`${spot.name}. ${spot[ageGroup]}`);
+
+    if (!discovered.includes(spot.id)) {
+      const next = [...discovered, spot.id];
       setDiscovered(next);
-      if (next.length === BONE_ZONES.length) {
+      if (next.length === SKELETON_HOTSPOTS.length) {
         playPowerUp();
       }
-      onLabProgress?.(next.length >= 5, `${next.length} / 5 bone teams found`);
+      onLabProgress?.(next.length >= 5, `${next.length} / 5 real bones inspected`);
     }
   };
-
-  const toggleDance = () => {
-    if (!interactive) return;
-    playBoneClack();
-    setDancing((d) => {
-      const next = !d;
-      if (next) speak('Wiggle those joints! Bones and joints let you dance!');
-      return next;
-    });
-  };
-
-  const scanY = 270 - (effectiveXray / 100) * 265;
 
   return (
     <div className="flex flex-col md:flex-row items-center gap-4 w-full">
-      {/* Rich Interactive X-Ray Stage */}
-      <div className="relative flex-1 flex flex-col items-center justify-center rounded-3xl p-4 border-4 border-sky-300 shadow-lg min-h-[300px] overflow-hidden bg-gradient-to-b from-slate-900 via-sky-950 to-indigo-950 w-full">
-        {/* Subtle grid & stars */}
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage:
-              'radial-gradient(#38BDF8 1px, transparent 1px)',
-            backgroundSize: '18px 18px',
-          }}
-        />
-        <div className="absolute top-3 left-3 flex items-center gap-2 z-10">
-          <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/50 text-cyan-200">
-            ✨ Magic X-Ray
+      {/* Realistic Medical Photography Viewport */}
+      <div className="relative flex-1 flex flex-col items-center justify-center rounded-3xl p-3 border-4 border-sky-400/70 shadow-xl bg-slate-950 min-h-[340px] w-full overflow-hidden">
+        <div className="w-full flex items-center justify-between gap-2 px-1 pb-2 z-10">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200">
+            {effectiveMode === 'hospital-xray'
+              ? '🩻 Clinical Chest Radiograph (X-Ray)'
+              : effectiveMode === 'xray-filter'
+                ? '🔬 Radiographic Bone Density Scan'
+                : '📸 Real Human Skeleton Photograph'}
           </span>
+          {interactive && (
+            <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-300 text-amber-950">
+              {discovered.length}/5 Inspected
+            </span>
+          )}
         </div>
-        {interactive && (
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-            <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-300 text-amber-950 shadow">
-              🦴 {discovered.length}/5 Found
-            </span>
-          </div>
-        )}
 
-        <svg
-          viewBox="0 0 240 280"
-          className={`w-60 h-68 select-none relative z-10 ${dancing ? 'anim-dance' : ''}`}
-        >
-          <defs>
-            <linearGradient id="boneGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="100%" stopColor="#DBEAFE" />
-            </linearGradient>
-            <linearGradient id="kidSkin" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FDE68A" />
-              <stop offset="100%" stopColor="#FBBF24" />
-            </linearGradient>
-            <linearGradient id="kidShirt" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#38BDF8" />
-              <stop offset="100%" stopColor="#6366F1" />
-            </linearGradient>
-            <clipPath id="xrayClip">
-              <rect x="0" y={scanY} width="240" height={280 - scanY} />
-            </clipPath>
-            <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* NORMAL CARTOON KID LAYER (Revealed when X-Ray slider is pulled down) */}
-          <g>
-            {/* Friendly Hair */}
-            <path d="M88 38 C88 12, 152 12, 152 38 Z" fill="#92400E" />
-            {/* Head */}
-            <circle cx="120" cy="46" r="28" fill="url(#kidSkin)" stroke="#D97706" strokeWidth="2.5" />
-            {/* Happy Eyes & Cheeks */}
-            <circle cx="110" cy="44" r="4" fill="#1E293B" />
-            <circle cx="130" cy="44" r="4" fill="#1E293B" />
-            <circle cx="111.5" cy="42.5" r="1.4" fill="#FFFFFF" />
-            <circle cx="131.5" cy="42.5" r="1.4" fill="#FFFFFF" />
-            <ellipse cx="102" cy="51" rx="4.5" ry="2.8" fill="#FB7185" opacity="0.6" />
-            <ellipse cx="138" cy="51" rx="4.5" ry="2.8" fill="#FB7185" opacity="0.6" />
-            <path d="M111 55 Q120 63 129 55" fill="none" stroke="#92400E" strokeWidth="2.5" strokeLinecap="round" />
-
-            {/* Shirt & Arms */}
-            <rect x="86" y="76" width="68" height="82" rx="24" fill="url(#kidShirt)" stroke="#312E81" strokeWidth="2.5" />
-            <text x="120" y="122" textAnchor="middle" fontSize="22">⭐</text>
-            <path d="M86 86 L52 148" stroke="#FCD34D" strokeWidth="18" strokeLinecap="round" />
-            <path d="M154 86 L188 148" stroke="#FCD34D" strokeWidth="18" strokeLinecap="round" />
-            {/* Shorts & Legs */}
-            <rect x="88" y="148" width="64" height="32" rx="12" fill="#0F766E" />
-            <path d="M103 176 L98 252" stroke="#FCD34D" strokeWidth="18" strokeLinecap="round" />
-            <path d="M137 176 L142 252" stroke="#FCD34D" strokeWidth="18" strokeLinecap="round" />
-            {/* Sneakers */}
-            <ellipse cx="95" cy="258" rx="15" ry="9" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
-            <ellipse cx="145" cy="258" rx="15" ry="9" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
-          </g>
-
-          {/* X-RAY SKELETON LAYER (Clipped by Magic X-Ray Scanner!) */}
-          <g clipPath="url(#xrayClip)">
-            {/* Dark cyan X-Ray body glow backdrop */}
-            <circle cx="120" cy="46" r="30" fill="#082F49" stroke="#38BDF8" strokeWidth="2" opacity="0.95" />
-            <rect x="82" y="74" width="76" height="90" rx="28" fill="#082F49" stroke="#38BDF8" strokeWidth="2" opacity="0.95" />
-            <path d="M84 86 L48 156" stroke="#082F49" strokeWidth="24" strokeLinecap="round" />
-            <path d="M156 86 L192 156" stroke="#082F49" strokeWidth="24" strokeLinecap="round" />
-            <path d="M103 162 L96 258" stroke="#082F49" strokeWidth="24" strokeLinecap="round" />
-            <path d="M137 162 L144 258" stroke="#082F49" strokeWidth="24" strokeLinecap="round" />
-
-            {/* SKULL */}
-            <g
-              onClick={() => handleSelect('skull')}
-              className={`${interactive ? 'cursor-pointer' : ''} ${activeId === 'skull' ? 'anim-wiggle' : ''}`}
-              filter={activeId === 'skull' ? 'url(#cyanGlow)' : undefined}
-            >
-              <circle
-                cx="120"
-                cy="44"
-                r="24"
-                fill={activeId === 'skull' ? '#FEF08A' : 'url(#boneGrad)'}
-                stroke={activeId === 'skull' ? '#F59E0B' : '#7DD3FC'}
-                strokeWidth="3"
-              />
-              <rect
-                x="107"
-                y="58"
-                width="26"
-                height="13"
-                rx="6"
-                fill={activeId === 'skull' ? '#FEF08A' : 'url(#boneGrad)'}
-                stroke={activeId === 'skull' ? '#F59E0B' : '#7DD3FC'}
-                strokeWidth="2.5"
-              />
-              {/* Cute Expressive Skull Eyes */}
-              <circle cx="110" cy="43" r="5.5" fill="#0F172A" />
-              <circle cx="130" cy="43" r="5.5" fill="#0F172A" />
-              <circle cx="112" cy="41" r="2" fill="#38BDF8" />
-              <circle cx="132" cy="41" r="2" fill="#38BDF8" />
-              <path d="M113 64h14M116 60v8M120 60v8M124 60v8" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" />
-            </g>
-
-            {/* SPINE */}
-            <g
-              onClick={() => handleSelect('spine')}
-              className={interactive ? 'cursor-pointer' : ''}
-              filter={activeId === 'spine' ? 'url(#cyanGlow)' : undefined}
-            >
-              {[76, 86, 96, 106, 116, 126, 136, 146].map((y) => (
-                <rect
-                  key={y}
-                  x="113"
-                  y={y}
-                  width="14"
-                  height="7.5"
-                  rx="3.5"
-                  fill={activeId === 'spine' ? '#38BDF8' : '#E0F2FE'}
-                  stroke={activeId === 'spine' ? '#FFFFFF' : '#38BDF8'}
-                  strokeWidth="1.5"
-                />
-              ))}
-            </g>
-
-            {/* RIB CAGE */}
-            <g
-              onClick={() => handleSelect('ribs')}
-              className={interactive ? 'cursor-pointer' : ''}
-              filter={activeId === 'ribs' ? 'url(#cyanGlow)' : undefined}
-            >
-              {[84, 96, 108, 120].map((y, idx) => (
-                <path
-                  key={y}
-                  d={`M112 ${y} C82 ${y - 3}, 80 ${y + 11}, 108 ${y + 12} M128 ${y} C158 ${y - 3}, 160 ${y + 11}, 132 ${y + 12}`}
-                  fill="none"
-                  stroke={activeId === 'ribs' ? '#FB7185' : '#F8FAFC'}
-                  strokeWidth={5.5 - idx * 0.3}
-                  strokeLinecap="round"
-                />
-              ))}
-              {/* Sternum */}
-              <rect
-                x="116"
-                y="84"
-                width="8"
-                height="36"
-                rx="4"
-                fill={activeId === 'ribs' ? '#FDA4AF' : '#E0F2FE'}
-              />
-            </g>
-
-            {/* PELVIS */}
-            <path
-              d="M92 148 Q120 162 148 148 Q144 170 120 166 Q96 170 92 148Z"
-              fill="url(#boneGrad)"
-              stroke="#7DD3FC"
-              strokeWidth="2.5"
+        {/* Photo Stage */}
+        <div className="relative w-full max-w-[260px] aspect-[536/900] max-h-[320px] rounded-2xl overflow-hidden border border-slate-700 bg-slate-900 shadow-inner flex items-center justify-center">
+          {effectiveMode === 'hospital-xray' ? (
+            <img
+              src="/images/anatomy/chest-xray.jpg"
+              alt="Real clinical posteroanterior chest X-ray showing ribs, clavicles, spine, and heart silhouette"
+              className="w-full h-full object-contain"
             />
+          ) : (
+            <>
+              <img
+                src="/images/anatomy/skeleton-real.jpg"
+                alt="Real museum photograph of a human skeleton"
+                className="w-full h-full object-cover transition-all duration-500"
+                style={
+                  effectiveMode === 'xray-filter'
+                    ? {
+                        filter:
+                          'invert(1) hue-rotate(175deg) saturate(2.4) contrast(1.35) brightness(0.95)',
+                      }
+                    : undefined
+                }
+              />
 
-            {/* ARMS & HANDS */}
-            <g
-              onClick={() => handleSelect('arms')}
-              className={interactive ? 'cursor-pointer' : ''}
-              filter={activeId === 'arms' ? 'url(#cyanGlow)' : undefined}
-            >
-              {/* Left arm */}
-              <line x1="88" y1="86" x2="64" y2="124" stroke={activeId === 'arms' ? '#34D399' : '#F8FAFC'} strokeWidth="9" strokeLinecap="round" />
-              <line x1="64" y1="124" x2="50" y2="158" stroke={activeId === 'arms' ? '#34D399' : '#F8FAFC'} strokeWidth="7.5" strokeLinecap="round" />
-              {/* Fingers */}
-              <path d="M50 158 L41 168 M50 158 L48 171 M50 158 L56 169" stroke={activeId === 'arms' ? '#34D399' : '#E0F2FE'} strokeWidth="3.5" strokeLinecap="round" />
-              {/* Right arm */}
-              <line x1="152" y1="86" x2="176" y2="124" stroke={activeId === 'arms' ? '#34D399' : '#F8FAFC'} strokeWidth="9" strokeLinecap="round" />
-              <line x1="176" y1="124" x2="190" y2="158" stroke={activeId === 'arms' ? '#34D399' : '#F8FAFC'} strokeWidth="7.5" strokeLinecap="round" />
-              <path d="M190 158 L199 168 M190 158 L192 171 M190 158 L184 169" stroke={activeId === 'arms' ? '#34D399' : '#E0F2FE'} strokeWidth="3.5" strokeLinecap="round" />
-              {/* Glowing elbow & shoulder joints */}
-              <circle cx="88" cy="86" r="5" fill="#FDE047" />
-              <circle cx="152" cy="86" r="5" fill="#FDE047" />
-              <circle cx="64" cy="124" r="5.5" fill="#FDE047" />
-              <circle cx="176" cy="124" r="5.5" fill="#FDE047" />
-            </g>
-
-            {/* LEGS (FEMUR + TIBIA + KNEECAPS) */}
-            <g
-              onClick={() => handleSelect('legs')}
-              className={interactive ? 'cursor-pointer' : ''}
-              filter={activeId === 'legs' ? 'url(#cyanGlow)' : undefined}
-            >
-              <line x1="103" y1="166" x2="98" y2="212" stroke={activeId === 'legs' ? '#C084FC' : '#F8FAFC'} strokeWidth="11" strokeLinecap="round" />
-              <line x1="98" y1="212" x2="95" y2="254" stroke={activeId === 'legs' ? '#C084FC' : '#F8FAFC'} strokeWidth="8.5" strokeLinecap="round" />
-              <line x1="137" y1="166" x2="142" y2="212" stroke={activeId === 'legs' ? '#C084FC' : '#F8FAFC'} strokeWidth="11" strokeLinecap="round" />
-              <line x1="142" y1="212" x2="145" y2="254" stroke={activeId === 'legs' ? '#C084FC' : '#F8FAFC'} strokeWidth="8.5" strokeLinecap="round" />
-              {/* Knee joints */}
-              <circle cx="98" cy="212" r="6.5" fill="#FDE047" stroke="#F59E0B" strokeWidth="2" />
-              <circle cx="142" cy="212" r="6.5" fill="#FDE047" stroke="#F59E0B" strokeWidth="2" />
-            </g>
-          </g>
-
-          {/* Glowing Laser Scan Line */}
-          {effectiveXray > 0 && effectiveXray < 100 && (
-            <g>
-              <line x1="20" y1={scanY} x2="220" y2={scanY} stroke="#22D3EE" strokeWidth="4" filter="url(#cyanGlow)" />
-              <rect x="20" y={scanY - 4} width="200" height="8" fill="#22D3EE" opacity="0.25" />
-            </g>
+              {/* Interactive Anatomical Pins on Real Skeleton Photo */}
+              {SKELETON_HOTSPOTS.map((spot, idx) => {
+                const isSelected = activeId === spot.id;
+                const isFound = discovered.includes(spot.id);
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    disabled={!interactive}
+                    onClick={() => handleSelectBone(spot)}
+                    style={{ left: `${spot.xPct}%`, top: `${spot.yPct}%` }}
+                    aria-label={`Inspect ${spot.name} (${spot.medicalTerm})`}
+                    aria-pressed={isSelected}
+                    className={`-translate-x-1/2 -translate-y-1/2 absolute w-8 h-8 rounded-full font-display font-bold text-xs flex items-center justify-center transition-all ${
+                      isSelected
+                        ? 'bg-amber-400 text-slate-950 ring-4 ring-amber-300/60 scale-125 z-20 shadow-lg'
+                        : isFound
+                          ? 'bg-emerald-500/90 text-white ring-2 ring-white z-10'
+                          : 'bg-sky-500/90 text-white ring-2 ring-white/90 hover:scale-110 z-10 animate-pulse'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </>
           )}
-
-          {/* Pop-up Sparkle Badge on bone click */}
-          {sparkleKey > 0 && interactive && (
-            <text
-              key={sparkleKey}
-              x="120"
-              y="26"
-              textAnchor="middle"
-              fontSize="16"
-              fontWeight="800"
-              fill="#FDE047"
-              className="anim-pop-up"
-            >
-              ✨ {activeZone.name}! ✨
-            </text>
-          )}
-        </svg>
-
-        {/* Interactive X-Ray Scanner Slider right below the character */}
-        {interactive && (
-          <div className="w-full max-w-xs mt-2 bg-slate-900/70 border border-cyan-400/40 rounded-2xl px-3.5 py-2.5 flex items-center gap-3 z-10">
-            <span className="text-xs font-extrabold text-cyan-200 whitespace-nowrap">
-              🔦 X-Ray
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={xrayScan}
-              onChange={(e) => setXrayScan(Number(e.target.value))}
-              className="kid-slider flex-1 bg-gradient-to-r from-amber-300 to-cyan-400"
-              aria-label="X-Ray Scanner Level"
-            />
-            <span className="text-xs font-extrabold text-amber-200 w-9 text-right">
-              {xrayScan}%
-            </span>
-          </div>
-        )}
+        </div>
       </div>
 
-      {/* Controls & Info Card */}
+      {/* Controls & Realistic Anatomy Readout */}
       <div className="flex-1 flex flex-col gap-3 w-full">
         {interactive && (
           <>
+            {/* Imaging Mode Switcher */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setViewMode('museum');
+                }}
+                className={`btn-chunky py-2 px-2 rounded-xl font-bold text-xs border-b-4 ${
+                  viewMode === 'museum'
+                    ? 'bg-sky-600 text-white border-sky-800'
+                    : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                📸 Real Photo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setViewMode('xray-filter');
+                }}
+                className={`btn-chunky py-2 px-2 rounded-xl font-bold text-xs border-b-4 ${
+                  viewMode === 'xray-filter'
+                    ? 'bg-cyan-600 text-white border-cyan-800'
+                    : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                🔬 X-Ray Filter
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setViewMode('hospital-xray');
+                  speak(
+                    ageGroup === 'little'
+                      ? 'This is a real hospital X-ray! White ribs wrap safely around the dark air-filled lungs!'
+                      : 'Real hospital chest radiograph! Dense bones block X-rays and look bright white, while air-filled lungs look dark.'
+                  );
+                }}
+                className={`btn-chunky py-2 px-2 rounded-xl font-bold text-xs border-b-4 ${
+                  viewMode === 'hospital-xray'
+                    ? 'bg-indigo-600 text-white border-indigo-800'
+                    : 'bg-white text-slate-700 border-slate-200'
+                }`}
+              >
+                🩻 Chest X-Ray
+              </button>
+            </div>
+
+            {/* Anatomical Region Buttons */}
             <div className="flex flex-wrap gap-2">
-              {BONE_ZONES.map((z) => {
-                const isSelected = activeId === z.id;
-                const isFound = discovered.includes(z.id);
+              {SKELETON_HOTSPOTS.map((spot, idx) => {
+                const isSelected = activeId === spot.id && viewMode !== 'hospital-xray';
+                const isFound = discovered.includes(spot.id);
                 return (
                   <button
-                    key={z.id}
+                    key={spot.id}
                     type="button"
-                    onClick={() => handleSelect(z.id)}
-                    className={`btn-chunky px-3.5 py-2.5 rounded-2xl border-b-4 font-bold text-sm flex items-center gap-1.5 ${
+                    onClick={() => handleSelectBone(spot)}
+                    className={`btn-chunky px-3 py-2 rounded-2xl border-b-4 font-bold text-xs sm:text-sm flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-sky-500 text-white border-sky-700 shadow-md scale-[1.02]'
+                        ? 'bg-sky-500 text-white border-sky-700 shadow-md'
                         : isFound
                           ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
                           : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300'
                     }`}
                   >
-                    <span className="text-lg">{z.emoji}</span>
-                    <span>{z.name}</span>
+                    <span className="w-5 h-5 rounded-full bg-slate-900/15 inline-flex items-center justify-center text-xs font-black">
+                      {idx + 1}
+                    </span>
+                    <span>{spot.name}</span>
                     {isFound && <span className="text-emerald-600 font-black">✓</span>}
                   </button>
                 );
               })}
             </div>
-
-            <button
-              type="button"
-              onClick={toggleDance}
-              className={`btn-chunky py-2.5 px-4 rounded-2xl font-display font-bold text-base border-b-4 flex items-center justify-center gap-2 ${
-                dancing
-                  ? 'bg-amber-400 text-amber-950 border-amber-600'
-                  : 'bg-indigo-500 text-white border-indigo-700'
-              }`}
-            >
-              {dancing ? '⏸️ Pause Skeleton Dance' : '💃 Make Skeleton Dance!'}
-            </button>
           </>
         )}
 
-        <div className="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm">
-          <div className="flex items-center gap-2 font-display text-lg font-bold text-sky-900 mb-1">
-            <span className="text-2xl">{activeZone.emoji}</span>
-            <span>{activeZone.name}</span>
-          </div>
-          <p className="text-slate-700 text-base leading-relaxed font-semibold">
-            {activeZone[ageGroup]}
-          </p>
+        <div className="bg-white rounded-2xl p-4 border-2 border-sky-200 shadow-sm space-y-1">
+          {effectiveMode === 'hospital-xray' ? (
+            <>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+                Real Hospital Chest Radiograph
+              </div>
+              <div className="font-display text-lg font-bold text-slate-900">
+                How Doctors See Inside Without Surgery
+              </div>
+              <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-semibold">
+                {ageGroup === 'little'
+                  ? 'In a real X-ray camera, hard calcium bones show up bright white! Count the curved white ribs hugging the dark lungs and the white heart shadow in the center!'
+                  : 'Calcium-dense ribs, clavicles, and vertebrae absorb X-ray beams and appear bright white, while air-filled lungs let rays pass through and appear dark.'}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-sky-600">
+                Anatomical Term: {activeSpot.medicalTerm}
+              </div>
+              <div className="font-display text-lg font-bold text-slate-900">
+                {activeSpot.name}
+              </div>
+              <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-semibold">
+                {activeSpot[ageGroup]}
+              </p>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -432,13 +306,61 @@ export const SkeletonVisual: React.FC<VisualProps> = ({
 };
 
 /* -------------------------------------------------------------------------- */
-/* 2. MIGHTY MUSCLES: FLEX SLIDER + WEIGHT LIFTING CHALLENGE                  */
+/* 2. MUSCULAR SYSTEM: REALISTIC 3D MUSCLE FIBERS, TENDONS & BIOMECHANICS     */
 /* -------------------------------------------------------------------------- */
-const LIFT_ITEMS = [
-  { id: 'feather', emoji: '🪶', label: 'Feather', weight: 'Super Light', effort: 1 },
-  { id: 'melon', emoji: '🍉', label: 'Watermelon', weight: 'Medium Heavy', effort: 2 },
-  { id: 'dumbbell', emoji: '🏋️', label: 'Super Weight', weight: 'Mega Heavy!', effort: 3 },
-] as const;
+interface MuscleStructure {
+  id: string;
+  name: string;
+  medicalTerm: string;
+  xPct: number;
+  yPct: number;
+  roleOnFlex: string;
+  little: string;
+  big: string;
+}
+
+const MUSCLE_STRUCTURES: MuscleStructure[] = [
+  {
+    id: 'biceps',
+    name: 'Bicep Muscle',
+    medicalTerm: 'Biceps Brachii (Agonist)',
+    xPct: 44,
+    yPct: 48,
+    roleOnFlex: 'CONTRACTING (Pulling Up)',
+    little: 'See the red stripes? Thousands of tiny muscle fibers bundle together to pull your forearm up!',
+    big: 'Biceps Brachii: Parallel striated muscle fibers shorten (contract) to pull on the radius bone and flex your elbow.',
+  },
+  {
+    id: 'triceps',
+    name: 'Tricep Muscle',
+    medicalTerm: 'Triceps Brachii (Antagonist)',
+    xPct: 28,
+    yPct: 48,
+    roleOnFlex: 'RELAXING (Lengthening)',
+    little: 'This muscle on the back of your arm relaxes when you bend, then pulls to straighten your arm back out!',
+    big: 'Triceps Brachii: The opposing partner on the back of your humerus—it contracts to pull your elbow straight.',
+  },
+  {
+    id: 'deltoid',
+    name: 'Shoulder Muscle',
+    medicalTerm: 'Deltoid & Clavicle Attachment',
+    xPct: 33,
+    yPct: 24,
+    roleOnFlex: 'STABILIZING SHOULDER',
+    little: 'Your thick shoulder muscle wraps over the ball joint so you can lift your whole arm high!',
+    big: 'Deltoid: Wraps over the ball-and-socket shoulder joint, anchoring to your collarbone (clavicle) and shoulder blade.',
+  },
+  {
+    id: 'tendons',
+    name: 'White Tendons',
+    medicalTerm: 'Fibrous Collagen Tendons',
+    xPct: 36,
+    yPct: 71,
+    roleOnFlex: 'TRANSMITTING FORCE TO BONE',
+    little: 'Look at the shiny white cords at the elbow and wrist! Those tough tendons tie red muscles onto hard bone!',
+    big: 'Collagen Tendons: Notice how red muscle fibers transition into glistening white tendons that anchor directly into bone.',
+  },
+];
 
 export const MusclesVisual: React.FC<VisualProps> = ({
   ageGroup,
@@ -446,217 +368,215 @@ export const MusclesVisual: React.FC<VisualProps> = ({
   interactive = true,
   onLabProgress,
 }) => {
-  const [flexPct, setFlexPct] = useState(15);
-  const [itemIdx, setItemIdx] = useState(1);
-  const [reps, setReps] = useState(0);
+  const [selectedId, setSelectedId] = useState<string>('biceps');
+  const [contractionPct, setContractionPct] = useState<number>(65);
+  const [inspected, setInspected] = useState<string[]>([]);
+
+  const activeId =
+    !interactive && sceneStep !== undefined
+      ? (['deltoid', 'biceps', 'triceps', 'tendons'][sceneStep % 4] ?? 'biceps')
+      : selectedId;
 
   const effectiveFlex =
-    !interactive && sceneStep !== undefined ? (sceneStep % 2 === 1 ? 95 : 10) : flexPct;
-  const item = LIFT_ITEMS[itemIdx];
-  const isFlexed = effectiveFlex >= 55;
+    !interactive && sceneStep !== undefined ? (sceneStep % 2 === 1 ? 90 : 25) : contractionPct;
 
-  const angle = -6 - (effectiveFlex / 100) * 72;
-  const bicepBulge = 90 - (effectiveFlex / 100) * 38;
-  const tricepBulge = 136 + ((100 - effectiveFlex) / 100) * 24;
+  const activeStruct =
+    MUSCLE_STRUCTURES.find((m) => m.id === activeId) ?? MUSCLE_STRUCTURES[0];
+  const isFlexing = effectiveFlex >= 50;
 
-  const triggerRep = (targetFlex: number) => {
+  const handleInspect = (m: MuscleStructure) => {
     if (!interactive) return;
     playTap();
-    setFlexPct(targetFlex);
-    const next = reps + 1;
-    setReps(next);
-    if (next === 3) playPowerUp();
-    speak(
-      targetFlex > 50
-        ? ageGroup === 'little'
-          ? `Flex! Your front bicep pulls the ${item.label} right up!`
-          : `Bicep contracts and pulls on the tendon to lift the ${item.label}!`
-        : ageGroup === 'little'
-          ? 'Relax! Now your back tricep pulls your arm straight again!'
-          : 'Your tricep contracts to pull the forearm straight while the bicep relaxes!'
-    );
-    onLabProgress?.(next >= 3, `${Math.min(next, 3)} / 3 muscle curls`);
+    setSelectedId(m.id);
+    speak(`${m.name}. ${m[ageGroup]}`);
+    if (!inspected.includes(m.id)) {
+      const next = [...inspected, m.id];
+      setInspected(next);
+      if (next.length >= 3) playPowerUp();
+      onLabProgress?.(next.length >= 3, `${next.length} / 4 structures examined`);
+    }
   };
 
   return (
     <div className="flex flex-col md:flex-row items-center gap-4 w-full">
-      <div className="relative flex-1 flex flex-col items-center justify-center bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 rounded-3xl p-4 border-4 border-orange-300 shadow-lg min-h-[290px] w-full">
-        <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 text-orange-800 font-extrabold text-xs border border-orange-200">
-          💪 Muscle Power: {effectiveFlex}%
+      {/* Realistic 3D Musculature Viewport */}
+      <div className="relative flex-1 flex flex-col items-center justify-center rounded-3xl p-3 border-4 border-orange-400/70 bg-slate-950 shadow-xl min-h-[330px] w-full overflow-hidden">
+        <div className="w-full flex items-center justify-between gap-2 px-1 pb-2 z-10">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-200">
+            🔬 Real Striated Muscle &amp; Tendon Anatomy
+          </span>
+          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-500 text-white">
+            Force: {effectiveFlex}%
+          </span>
         </div>
 
-        <svg viewBox="0 0 300 220" className="w-full max-w-[320px] h-56 select-none">
-          <defs>
-            <linearGradient id="bicepGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FB7185" />
-              <stop offset="50%" stopColor="#EF4444" />
-              <stop offset="100%" stopColor="#B91C1C" />
-            </linearGradient>
-            <linearGradient id="tricepGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FB923C" />
-              <stop offset="100%" stopColor="#C2410C" />
-            </linearGradient>
-          </defs>
-
-          {/* Upper arm skin sleeve */}
-          <rect x="24" y="88" width="136" height="64" rx="32" fill="#FDE68A" stroke="#F59E0B" strokeWidth="3" />
-          {/* Humerus bone */}
-          <rect x="40" y="113" width="112" height="14" rx="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2.5" />
-
-          {/* Tendon White Cords */}
-          <line x1="48" y1="114" x2="64" y2="112" stroke="#F8FAFC" strokeWidth="6" strokeLinecap="round" />
-          <line x1="132" y1="112" x2="152" y2="117" stroke="#F8FAFC" strokeWidth="6" strokeLinecap="round" />
-
-          {/* Bicep Muscle with fiber stripes */}
-          <path
-            d={`M56 113 Q96 ${bicepBulge} 138 113 Q96 117 56 113Z`}
-            fill="url(#bicepGrad)"
-            stroke="#991B1B"
-            strokeWidth="2.5"
-          />
-          <path
-            d={`M70 109 Q96 ${bicepBulge + 12} 124 109`}
-            fill="none"
-            stroke="#FECACA"
-            strokeWidth="2"
-            strokeDasharray="6 4"
-            opacity="0.8"
-          />
-
-          {/* Tricep Muscle */}
-          <path
-            d={`M56 127 Q96 ${tricepBulge} 138 127 Q96 124 56 127Z`}
-            fill="url(#tricepGrad)"
-            stroke="#9A3412"
-            strokeWidth="2.5"
-          />
-
-          {/* Forearm rotating around elbow (152, 120) */}
-          <g
+        <div className="relative w-full max-w-[300px] aspect-square rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
+          <img
+            src="/images/anatomy/muscles.jpg"
+            alt="Realistic 3D anatomical view of human shoulder, biceps, triceps, white tendons, and arm bones"
+            className="w-full h-full object-cover transition-transform duration-300"
             style={{
-              transformOrigin: '152px 120px',
-              transform: `rotate(${angle}deg)`,
-              transition: 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              transform: `scale(${1 + (effectiveFlex - 50) * 0.001})`,
+              filter: `saturate(${0.95 + (effectiveFlex / 100) * 0.35})`,
             }}
+          />
+
+          {/* Dynamic Biomechanical Force Vector Overlay */}
+          <svg
+            viewBox="0 0 100 100"
+            className="absolute inset-0 w-full h-full pointer-events-none"
           >
-            <rect x="142" y="99" width="108" height="42" rx="21" fill="#FDE68A" stroke="#F59E0B" strokeWidth="3" />
-            <rect x="150" y="114" width="88" height="12" rx="6" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
-            {/* Hand & Lifted Item */}
-            <circle cx="246" cy="120" r="18" fill="#FCD34D" stroke="#F59E0B" strokeWidth="3" />
-            <text x="248" y="128" textAnchor="middle" fontSize="26">
-              {item.emoji}
-            </text>
-          </g>
+            {isFlexing ? (
+              <g>
+                {/* Biceps contraction glow & inward force arrows */}
+                <ellipse
+                  cx="44"
+                  cy="47"
+                  rx="8"
+                  ry="16"
+                  fill="#EF4444"
+                  opacity={(effectiveFlex / 100) * 0.35}
+                />
+                <path
+                  d="M44 62 L44 35"
+                  stroke="#FDE047"
+                  strokeWidth="1.6"
+                  strokeDasharray="2.5 2"
+                />
+              </g>
+            ) : (
+              <g>
+                {/* Triceps extension highlight */}
+                <ellipse cx="28" cy="48" rx="7" ry="15" fill="#38BDF8" opacity="0.3" />
+                <path
+                  d="M28 36 L28 62"
+                  stroke="#38BDF8"
+                  strokeWidth="1.6"
+                  strokeDasharray="2.5 2"
+                />
+              </g>
+            )}
+          </svg>
 
-          {/* Glowing Elbow Joint */}
-          <circle cx="152" cy="120" r="10" fill="#38BDF8" stroke="#0369A1" strokeWidth="2.5" />
-          <circle cx="150" cy="118" r="3" fill="#FFFFFF" opacity="0.8" />
+          {/* Interactive Anatomical Hotspot Pins */}
+          {MUSCLE_STRUCTURES.map((m, idx) => {
+            const isSelected = activeId === m.id;
+            const isDone = inspected.includes(m.id);
+            return (
+              <button
+                key={m.id}
+                type="button"
+                disabled={!interactive}
+                onClick={() => handleInspect(m)}
+                style={{ left: `${m.xPct}%`, top: `${m.yPct}%` }}
+                aria-label={`Inspect ${m.name} (${m.medicalTerm})`}
+                aria-pressed={isSelected}
+                className={`-translate-x-1/2 -translate-y-1/2 absolute w-8 h-8 rounded-full font-display font-bold text-xs flex items-center justify-center transition-all ${
+                  isSelected
+                    ? 'bg-amber-400 text-slate-950 ring-4 ring-amber-300/60 scale-125 z-20 shadow-lg'
+                    : isDone
+                      ? 'bg-emerald-500 text-white ring-2 ring-white z-10'
+                      : 'bg-orange-500/95 text-white ring-2 ring-white hover:scale-110 z-10'
+                }`}
+              >
+                {idx + 1}
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Power Sparks when flexed high */}
-          {isFlexed && (
-            <g className="anim-pulse-glow">
-              <text x="96" y={bicepBulge - 6} textAnchor="middle" fontSize="15" fontWeight="900" fill="#DC2626">
-                {item.effort === 3 ? '⚡ MEGA PULL! 💦' : '✨ BICEP PULLING!'}
-              </text>
-            </g>
-          )}
-
-          <text x="96" y="182" textAnchor="middle" fontSize="11" fontWeight="800" fill="#9A3412">
-            TRICEP {isFlexed ? '(resting 😌)' : '(PULLING STRAIGHT! 💪)'}
-          </text>
-        </svg>
-
-        {/* Smooth Flex Slider */}
+        {/* Live Biomechanical Contraction Slider */}
         {interactive && (
-          <div className="w-full max-w-xs bg-white/90 rounded-2xl px-3.5 py-2 border-2 border-orange-200 flex items-center gap-2.5">
-            <span className="text-xs font-extrabold text-orange-800">Relax</span>
+          <div className="w-full max-w-[300px] mt-2.5 bg-slate-900 border border-orange-400/30 rounded-2xl px-3 py-2 flex items-center gap-2.5">
+            <span className="text-[11px] font-extrabold text-sky-300">Tricep Pull</span>
             <input
               type="range"
-              min={0}
+              min={10}
               max={100}
-              value={flexPct}
+              value={contractionPct}
               onChange={(e) => {
                 const v = Number(e.target.value);
-                setFlexPct(v);
-                if (v > 80 && reps < 3) {
-                  const next = reps + 1;
-                  setReps(next);
-                  if (next === 3) playCorrect();
-                  onLabProgress?.(next >= 3, `${Math.min(next, 3)} / 3 muscle curls`);
+                setContractionPct(v);
+                setSelectedId(v >= 50 ? 'biceps' : 'triceps');
+                if ((v >= 85 || v <= 20) && inspected.length < 3) {
+                  onLabProgress?.(true, 'Muscle pair tension tested!');
                 }
               }}
-              className="kid-slider flex-1 bg-gradient-to-r from-amber-200 to-red-500"
-              aria-label="Arm Flex Slider"
+              className="kid-slider flex-1 bg-gradient-to-r from-sky-400 via-amber-300 to-rose-500"
+              aria-label="Muscle Contraction Force"
             />
-            <span className="text-xs font-extrabold text-red-700">FLEX!</span>
+            <span className="text-[11px] font-extrabold text-rose-300">Bicep Pull</span>
           </div>
         )}
       </div>
 
-      {/* Interactive Controls */}
+      {/* Controls & Medical Anatomy Readout */}
       <div className="flex-1 flex flex-col gap-3 w-full">
         {interactive && (
-          <>
-            <div className="flex gap-2">
-              {LIFT_ITEMS.map((obj, idx) => (
+          <div className="grid grid-cols-2 gap-2">
+            {MUSCLE_STRUCTURES.map((m, idx) => {
+              const isSelected = activeId === m.id;
+              const isDone = inspected.includes(m.id);
+              return (
                 <button
-                  key={obj.id}
+                  key={m.id}
                   type="button"
-                  onClick={() => {
-                    playTap();
-                    setItemIdx(idx);
-                  }}
-                  className={`btn-chunky flex-1 py-2 px-2 rounded-2xl border-2 text-center ${
-                    itemIdx === idx
-                      ? 'bg-amber-200 border-amber-500 shadow-sm'
-                      : 'bg-white border-slate-200'
+                  onClick={() => handleInspect(m)}
+                  className={`btn-chunky p-2.5 rounded-2xl border-b-4 text-left font-bold text-xs sm:text-sm flex items-center gap-2 ${
+                    isSelected
+                      ? 'bg-orange-500 text-white border-orange-700 shadow-md'
+                      : isDone
+                        ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                        : 'bg-white text-slate-800 border-slate-200'
                   }`}
                 >
-                  <div className="text-2xl">{obj.emoji}</div>
-                  <div className="text-xs font-extrabold text-slate-800">{obj.label}</div>
+                  <span className="w-5 h-5 rounded-full bg-black/15 inline-flex items-center justify-center text-xs font-black shrink-0">
+                    {idx + 1}
+                  </span>
+                  <span className="truncate">{m.name}</span>
                 </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => triggerRep(95)}
-                className={`btn-chunky py-3.5 px-4 rounded-2xl font-display font-bold text-lg border-b-4 ${
-                  isFlexed
-                    ? 'bg-red-500 text-white border-red-700 shadow-md'
-                    : 'bg-white text-red-700 border-red-300'
-                }`}
-              >
-                💪 FLEX UP!
-              </button>
-              <button
-                type="button"
-                onClick={() => triggerRep(8)}
-                className={`btn-chunky py-3.5 px-4 rounded-2xl font-display font-bold text-lg border-b-4 ${
-                  !isFlexed
-                    ? 'bg-orange-500 text-white border-orange-700 shadow-md'
-                    : 'bg-white text-orange-700 border-orange-300'
-                }`}
-              >
-                🙌 STRETCH OUT!
-              </button>
-            </div>
-          </>
+              );
+            })}
+          </div>
         )}
 
-        <div className="bg-white rounded-2xl p-4 border-2 border-orange-200 shadow-sm space-y-2">
-          <div className="font-display font-bold text-orange-950 text-lg">
-            {isFlexed ? `💪 Bicep Pulling the ${item.label}!` : '🙌 Tricep Pulling Arm Straight!'}
+        {/* Agonist / Antagonist Live Telemetry */}
+        <div className="grid grid-cols-2 gap-2 text-xs font-extrabold">
+          <div
+            className={`rounded-xl p-2.5 border-2 ${
+              isFlexing
+                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : 'bg-slate-50 border-slate-200 text-slate-500'
+            }`}
+          >
+            <div>Biceps Brachii</div>
+            <div className="text-sm font-black">
+              {isFlexing ? '🔥 CONTRACTING' : '😌 Relaxed'}
+            </div>
+          </div>
+          <div
+            className={`rounded-xl p-2.5 border-2 ${
+              !isFlexing
+                ? 'bg-sky-50 border-sky-300 text-sky-900'
+                : 'bg-slate-50 border-slate-200 text-slate-500'
+            }`}
+          >
+            <div>Triceps Brachii</div>
+            <div className="text-sm font-black">
+              {!isFlexing ? '⚡ CONTRACTING' : '😌 Lengthening'}
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-4 border-2 border-orange-200 shadow-sm space-y-1">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-orange-600">
+            {activeStruct.medicalTerm}
+          </div>
+          <div className="font-display font-bold text-slate-900 text-lg">
+            {activeStruct.name}
           </div>
           <p className="text-slate-700 leading-relaxed font-semibold text-sm sm:text-base">
-            {isFlexed
-              ? ageGroup === 'little'
-                ? 'Look at the white tendon ropes! Your bicep gets short and bumpy to pull your bone up!'
-                : 'Your bicep contracts and pulls through white tendons onto your forearm bone while your tricep relaxes.'
-              : ageGroup === 'little'
-                ? 'Muscles can NEVER push! So your back tricep pulls your arm straight again!'
-                : 'Because muscle fibers only pull, your tricep contracts on the back to straighten your elbow.'}
+            {activeStruct[ageGroup]}
           </p>
         </div>
       </div>

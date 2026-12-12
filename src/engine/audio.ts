@@ -3,6 +3,9 @@ let sfxEnabled = true;
 
 export function setSoundEffectsEnabled(enabled: boolean): void {
   sfxEnabled = enabled;
+  if (!enabled) {
+    stopSpeaking();
+  }
 }
 
 function getAudioContext(): AudioContext | null {
@@ -178,6 +181,10 @@ export function stopSpeaking(): void {
 }
 
 export function speak(text: string, opts?: { rate?: number; onEnd?: () => void }): void {
+  if (!sfxEnabled) {
+    opts?.onEnd?.();
+    return;
+  }
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       opts?.onEnd?.();

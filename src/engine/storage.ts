@@ -53,17 +53,27 @@ export function createDefaultState(): AppState {
   };
 }
 
-export function loadAppState(): AppState {
+export function parseImportedState(raw: string): AppState | null {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return createDefaultState();
-    }
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
-      return createDefaultState();
+      return null;
     }
+    const validProfiles = parsed.profiles.every(
+      (p) =>
+        p &&
+        typeof p.id === 'string' &&
+        typeof p.name === 'string' &&
+        (p.ageGroup === 'little' || p.ageGroup === 'big') &&
+        Array.isArray(p.completedLessonIds) &&
+        Array.isArray(p.unlockedStickerIds) &&
+        typeof p.cardProgress === 'object' &&
+        p.cardProgress !== null &&
+        typeof p.dailyLogs === 'object' &&
+        p.dailyLogs !== null
+    );
+    if (!validProfiles) return null;
+
     const activeExists = parsed.profiles.some((p) => p.id === parsed.activeProfileId);
     return {
       version: 1,
@@ -74,6 +84,19 @@ export function loadAppState(): AppState {
         soundEffects: parsed.settings?.soundEffects ?? true,
       },
     };
+  } catch {
+    return null;
+  }
+}
+
+export function loadAppState(): AppState {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return createDefaultState();
+    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    return parseImportedState(raw) ?? createDefaultState();
   } catch {
     return createDefaultState();
   }

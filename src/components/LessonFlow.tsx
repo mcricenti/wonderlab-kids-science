@@ -60,15 +60,13 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   };
 
   const finishMission = () => {
-    const elapsedMin = Math.max(
-      lesson.estimatedMinutes[profile.ageGroup] - 1,
-      Math.round(((Date.now() - startTimeRef.current) / 60000) * 10) / 10
-    );
+    const rawMin = (Date.now() - startTimeRef.current) / 60000;
+    const elapsedMin = Math.min(15, Math.max(1, Math.round(rawMin * 10) / 10));
     const totalStars = starsThisRun + 10;
     setStarsThisRun(totalStars);
     const unlocked = onCompleteLesson({
       lessonId: lesson.id,
-      minutesSpent: Math.min(12, Math.max(4, elapsedMin)),
+      minutesSpent: elapsedMin,
       starsEarned: totalStars,
       cardsReviewed: cardsReviewedRef.current,
     });

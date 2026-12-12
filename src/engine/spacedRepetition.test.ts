@@ -11,7 +11,13 @@ import {
 } from './spacedRepetition';
 import { HUMAN_BODY_SEGMENT } from '../data/segments/humanBody';
 import { UPCOMING_SEGMENTS } from '../data/segments/upcomingSegments';
-import { createStarterProfiles, evaluateUnlockedStickers, recordActivityForToday } from './storage';
+import {
+  createDefaultState,
+  createStarterProfiles,
+  evaluateUnlockedStickers,
+  parseImportedState,
+  recordActivityForToday,
+} from './storage';
 import { STICKERS } from '../data/stickers';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -215,5 +221,17 @@ describe('curriculum data integrity', () => {
 
     expect(cardIds.size).toBe(28);
     expect(UPCOMING_SEGMENTS.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('validates imported backup JSON and rejects malformed payloads', () => {
+    const valid = createDefaultState();
+    valid.profiles[0].stars = 42;
+    const restored = parseImportedState(JSON.stringify(valid));
+    expect(restored).not.toBeNull();
+    expect(restored?.profiles[0].stars).toBe(42);
+
+    expect(parseImportedState('not-json')).toBeNull();
+    expect(parseImportedState(JSON.stringify({ profiles: [] }))).toBeNull();
+    expect(parseImportedState(JSON.stringify({ profiles: [{ id: 123 }] }))).toBeNull();
   });
 });

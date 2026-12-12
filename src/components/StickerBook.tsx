@@ -44,7 +44,7 @@ export const StickerBook: React.FC<StickerBookProps> = ({
           return (
             <div
               key={stk.id}
-              className={`rounded-3xl p-4 border-3 text-center flex flex-col items-center justify-between gap-2 transition ${
+              className={`rounded-3xl p-4 border-2 text-center flex flex-col items-center justify-between gap-2 transition ${
                 unlocked
                   ? `bg-gradient-to-br ${stk.colorClass} shadow-md`
                   : 'bg-slate-100 border-slate-200 opacity-75'
