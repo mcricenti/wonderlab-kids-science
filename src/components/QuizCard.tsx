@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Volume2, Lightbulb, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { AgeGroup, CardProgress, MasteryBox, QuizQuestion } from '../types/science';
 import { BOX_INTERVAL_DAYS, BOX_META } from '../engine/spacedRepetition';
-import { playCorrect, playTap, playTryAgain, speak, stopSpeaking } from '../engine/audio';
+import { playCorrect, playTap, playTryAgain, speak, stopSpeaking, unlockAudio } from '../engine/audio';
 
 interface QuizCardProps {
   question: QuizQuestion;
@@ -83,6 +83,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
           <button
             type="button"
             onClick={() => {
+              unlockAudio();
               playTap();
               speak(
                 `${question.prompt[ageGroup]}. Choices: ${options.join(', ')}`,

@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, Download, RotateCcw, ShieldCheck, Upload, Youtube } from 'lucide-react';
+import { ArrowLeft, Download, RotateCcw, ShieldCheck, Upload, Volume2, Youtube } from 'lucide-react';
 import type { AppState, Segment } from '../types/science';
 import { calculateSegmentMastery, getDueCards, getLocalDateKey } from '../engine/spacedRepetition';
 import { parseImportedState } from '../engine/storage';
+import { playFanfare, speak, unlockAudio } from '../engine/audio';
 
 interface ParentDashboardProps {
   state: AppState;
@@ -216,6 +217,17 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
         </label>
 
         <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              unlockAudio();
+              playFanfare();
+              speak('Sound and voice are working! Ready to explore science!');
+            }}
+            className="btn-chunky px-4 py-2.5 rounded-2xl bg-emerald-500 text-white font-display font-bold text-sm flex items-center gap-1.5"
+          >
+            <Volume2 className="w-4 h-4" /> Test Sound &amp; Voice
+          </button>
           <button
             type="button"
             onClick={onOpenProfiles}

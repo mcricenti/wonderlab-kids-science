@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { AgeGroup, Lesson } from '../../types/science';
-import { playBubblePop, playSpark, playTap, speak } from '../../engine/audio';
+import { playBubblePop, playSpark, playTap, speak, unlockAudio } from '../../engine/audio';
 
 interface FullBodyExplorerProps {
   ageGroup: AgeGroup;
@@ -88,6 +88,7 @@ export const FullBodyExplorer: React.FC<FullBodyExplorerProps> = ({
   const has = (id: string) => completedLessonIds.includes(id);
 
   const handleTapOrgan = (spot: (typeof HOTSPOTS)[number]) => {
+    unlockAudio();
     playSpark();
     setSelectedId(spot.lessonId);
     speak(`${spot.label}. ${spot[ageGroup]}`);
@@ -175,6 +176,7 @@ export const ProfessorPip: React.FC<{ message?: string }> = ({ message }) => {
   const [bouncing, setBouncing] = useState(false);
 
   const handleBoop = () => {
+    unlockAudio();
     playBubblePop();
     setBouncing(true);
     if (message) speak(message);

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play, Pause, Volume2, Sparkles, Youtube } from 'lucide-react';
 import type { AgeGroup, Lesson } from '../types/science';
 import { LessonVisualStage } from './visuals/BodyVisuals';
-import { playTap, speak, stopSpeaking } from '../engine/audio';
+import { playTap, speak, stopSpeaking, subscribeSpeaking, unlockAudio } from '../engine/audio';
 
 interface MiniShowPlayerProps {
   lesson: Lesson;
@@ -22,6 +22,9 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   const [slideIdx, setSlideIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(false);
   const [tab, setTab] = useState<'show' | 'video'>('show');
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => subscribeSpeaking(setIsSpeaking), []);
 
   const slide = lesson.slides[slideIdx];
   const isLast = slideIdx === lesson.slides.length - 1;
@@ -50,6 +53,11 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   }, [slideIdx, tab, autoPlay, autoReadAloud, ageGroup, slide, isLast, lesson.slides.length]);
 
   const handleReadSlide = () => {
+    unlockAudio();
+    if (isSpeaking) {
+      stopSpeaking();
+      return;
+    }
     playTap();
     speak(`${slide.title[ageGroup]}. ${slide.narration[ageGroup]}`, {
       rate: ageGroup === 'little' ? 0.92 : 0.98,
@@ -171,10 +179,14 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
               <button
                 type="button"
                 onClick={handleReadSlide}
-                className="btn-chunky px-3 py-1.5 rounded-xl bg-white border-2 border-slate-200 text-slate-800 font-bold text-sm flex items-center gap-1.5"
+                className={`btn-chunky px-3 py-1.5 rounded-xl border-2 font-bold text-sm flex items-center gap-1.5 ${
+                  isSpeaking
+                    ? 'bg-sky-500 border-sky-700 text-white'
+                    : 'bg-white border-slate-200 text-slate-800'
+                }`}
               >
-                <Volume2 className="w-4 h-4 text-sky-600" />
-                Read Aloud
+                <Volume2 className={`w-4 h-4 ${isSpeaking ? 'text-white animate-pulse' : 'text-sky-600'}`} />
+                {isSpeaking ? 'Stop Voice' : 'Read Aloud'}
               </button>
               <button
                 type="button"

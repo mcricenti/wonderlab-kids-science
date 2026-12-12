@@ -1,7 +1,7 @@
 import React from 'react';
 import { Volume2, VolumeX, Settings, Award, Brain } from 'lucide-react';
 import type { KidProfile } from '../types/science';
-import { playTap, stopSpeaking } from '../engine/audio';
+import { playSpark, playTap, setSoundEffectsEnabled, stopSpeaking, unlockAudio } from '../engine/audio';
 
 export type AppScreen = 'home' | 'lesson' | 'review' | 'stickers' | 'parent';
 
@@ -120,14 +120,24 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={() => {
-              stopSpeaking();
+              const nextEnabled = !soundEffects;
+              unlockAudio();
+              setSoundEffectsEnabled(nextEnabled);
+              if (nextEnabled) {
+                playSpark();
+              }
               onToggleSound();
             }}
-            className="p-2 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 hover:border-sky-300"
-            aria-label={soundEffects ? 'Mute sound effects' : 'Enable sound effects'}
-            title={soundEffects ? 'Sound On' : 'Sound Muted'}
+            className={`px-2.5 py-2 rounded-2xl border-2 flex items-center gap-1 text-xs font-bold ${
+              soundEffects
+                ? 'bg-white border-sky-200 text-sky-800 hover:border-sky-400'
+                : 'bg-rose-50 border-rose-300 text-rose-700'
+            }`}
+            aria-label={soundEffects ? 'Mute sound and voice' : 'Enable sound and voice'}
+            title={soundEffects ? 'Sound & Voice On' : 'Sound & Voice Muted'}
           >
             {soundEffects ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            <span className="hidden lg:inline">{soundEffects ? 'Sound On' : 'Muted'}</span>
           </button>
 
           <button
