@@ -25,10 +25,30 @@
 
 /* Chunky tactile 3D button style optimized for little fingers on iPad */
 .btn-chunky {
-  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
 }
 .btn-chunky:active {
-  transform: translateY(3px) scale(0.98);
+  transform: translateY(3px) scale(0.97);
+}
+
+/* Playful range slider for iPad kids */
+input[type='range'].kid-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  border-radius: 999px;
+  outline: none;
+}
+input[type='range'].kid-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 4px solid #f97316;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
 }
 
 /* Custom science SVG animations */
@@ -38,23 +58,13 @@
     transform: scale(1);
   }
   18% {
-    transform: scale(1.13);
+    transform: scale(1.14);
   }
   34% {
-    transform: scale(0.98);
+    transform: scale(0.96);
   }
   52% {
     transform: scale(1.09);
-  }
-}
-
-@keyframes breathe-in-out {
-  0%,
-  100% {
-    transform: scale(0.93);
-  }
-  50% {
-    transform: scale(1.08);
   }
 }
 
@@ -68,16 +78,32 @@
   }
 }
 
+@keyframes dance-bounce {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-8px) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-8px) rotate(5deg);
+  }
+}
+
 @keyframes wiggle-bone {
   0%,
   100% {
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-4deg);
+    transform: rotate(-5deg);
   }
   75% {
-    transform: rotate(4deg);
+    transform: rotate(5deg);
   }
 }
 
@@ -90,32 +116,94 @@
 @keyframes pulse-glow {
   0%,
   100% {
-    opacity: 0.7;
+    opacity: 0.82;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
+}
+
+@keyframes pop-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.95);
+  }
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(8px) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-28px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes germ-drift {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  33% {
+    transform: translate(7px, -6px) rotate(6deg);
+  }
+  66% {
+    transform: translate(-6px, 5px) rotate(-6deg);
+  }
+}
+
+@keyframes chew-jaw {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.anim-heartbeat-slow {
+  transform-origin: center;
+  animation: heartbeat 1.35s ease-in-out infinite;
 }
 
 .anim-heartbeat-rest {
   transform-origin: center;
-  animation: heartbeat 1.15s ease-in-out infinite;
+  animation: heartbeat 1.05s ease-in-out infinite;
 }
 
 .anim-heartbeat-fast {
   transform-origin: center;
-  animation: heartbeat 0.58s ease-in-out infinite;
+  animation: heartbeat 0.62s ease-in-out infinite;
 }
 
-.anim-breathe {
+.anim-heartbeat-turbo {
   transform-origin: center;
-  animation: breathe-in-out 3.6s ease-in-out infinite;
+  animation: heartbeat 0.42s ease-in-out infinite;
 }
 
 .anim-float {
   animation: float-bob 3s ease-in-out infinite;
+}
+
+.anim-dance {
+  transform-origin: center bottom;
+  animation: dance-bounce 0.65s ease-in-out infinite;
 }
 
 .anim-wiggle {
@@ -135,5 +223,21 @@
 
 .anim-pulse-glow {
   transform-origin: center;
-  animation: pulse-glow 1.8s ease-in-out infinite;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.anim-pop-up {
+  animation: pop-float-up 1s ease-out forwards;
+}
+
+.anim-bubble-rise {
+  animation: bubble-rise 2.2s ease-in-out infinite;
+}
+
+.anim-germ-drift {
+  animation: germ-drift 3.4s ease-in-out infinite;
+}
+
+.anim-chew {
+  animation: chew-jaw 0.45s ease-in-out infinite;
 }

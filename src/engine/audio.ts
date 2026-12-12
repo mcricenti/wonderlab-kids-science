@@ -79,8 +79,70 @@ export function playFanfare(): void {
 }
 
 export function playHeartbeat(): void {
-  playTone(110, 0.09, 'sine', 0.18, 0);
-  playTone(95, 0.13, 'sine', 0.15, 0.14);
+  playTone(115, 0.09, 'sine', 0.2, 0);
+  playTone(92, 0.13, 'sine', 0.16, 0.14);
+}
+
+export function playBoneClack(): void {
+  playTone(880, 0.05, 'triangle', 0.13, 0);
+  playTone(660, 0.06, 'triangle', 0.11, 0.05);
+}
+
+export function playBubblePop(): void {
+  if (!sfxEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const start = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(320, start);
+    osc.frequency.exponentialRampToValueAtTime(860, start + 0.11);
+    gain.gain.setValueAtTime(0.11, start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.13);
+  } catch {
+    // ignore
+  }
+}
+
+export function playWhoosh(inhale = true): void {
+  if (!sfxEnabled) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const start = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(inhale ? 240 : 420, start);
+    osc.frequency.exponentialRampToValueAtTime(inhale ? 440 : 210, start + 0.35);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.07, start + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.38);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.4);
+  } catch {
+    // ignore
+  }
+}
+
+export function playSpark(): void {
+  playTone(987.77, 0.07, 'sine', 0.1, 0);
+  playTone(1318.5, 0.11, 'triangle', 0.12, 0.06);
+}
+
+export function playPowerUp(): void {
+  playTone(440, 0.08, 'triangle', 0.11, 0);
+  playTone(554.37, 0.08, 'triangle', 0.11, 0.06);
+  playTone(659.25, 0.1, 'triangle', 0.12, 0.12);
+  playTone(880, 0.18, 'triangle', 0.14, 0.18);
 }
 
 export function playZap(): void {

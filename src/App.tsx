@@ -35,6 +35,10 @@ export function App() {
     setSoundEffectsEnabled(state.settings.soundEffects);
   }, [state.settings.soundEffects]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [screen, activeLesson?.id]);
+
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
 

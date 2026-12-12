@@ -8,7 +8,7 @@ import {
   getDueCards,
   getLocalDateKey,
 } from '../engine/spacedRepetition';
-import { FullBodyMap } from './visuals/BodyVisuals';
+import { FullBodyExplorer, ProfessorPip } from './visuals/BodyVisuals';
 import { playTap, unlockAudio } from '../engine/audio';
 
 interface HomeDashboardProps {
@@ -67,6 +67,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
             </div>
 
+            <div className="pt-1 max-w-md">
+              <ProfessorPip
+                message={
+                  profile.ageGroup === 'little'
+                    ? 'Tap Buddy’s glowing organs or press Start Mission to play!'
+                    : `Hi ${profile.name}! Tap any organ on Buddy to explore, or launch today’s mission!`
+                }
+              />
+            </div>
+
             <div className="flex flex-wrap gap-3 pt-1">
               <button
                 type="button"
@@ -98,17 +108,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
           </div>
 
-          {/* Interactive Body Map Status */}
-          <div className="bg-white/90 rounded-3xl p-4 text-slate-900 flex flex-col items-center shadow-lg shrink-0">
-            <FullBodyMap completedLessonIds={profile.completedLessonIds} />
-            <div className="text-center mt-1">
-              <div className="font-display font-bold text-lg text-rose-700">
-                {segMastery.percent}% Mastered
-              </div>
-              <div className="text-xs font-extrabold text-slate-500">
-                {profile.completedLessonIds.length} / {liveSegment.lessons.length} Body Systems
-              </div>
-            </div>
+          {/* Interactive Clickable Full-Body Explorer */}
+          <div className="shrink-0 w-full md:w-auto flex justify-center">
+            <FullBodyExplorer
+              ageGroup={profile.ageGroup}
+              completedLessonIds={profile.completedLessonIds}
+              lessons={liveSegment.lessons}
+              onJumpToLesson={(lesson) => {
+                unlockAudio();
+                onStartLesson(lesson, mission.targetLesson.id === lesson.id);
+              }}
+            />
           </div>
         </div>
       </section>
