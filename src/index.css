@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background-color: #fffaf0;
+    color: #1e293b;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+}
+
+/* Chunky tactile 3D button style optimized for little fingers on iPad */
+.btn-chunky {
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+}
+.btn-chunky:active {
+  transform: translateY(3px) scale(0.98);
+}
+
+/* Custom science SVG animations */
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.13);
+  }
+  34% {
+    transform: scale(0.98);
+  }
+  52% {
+    transform: scale(1.09);
+  }
+}
+
+@keyframes breathe-in-out {
+  0%,
+  100% {
+    transform: scale(0.93);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes float-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes wiggle-bone {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.anim-heartbeat-rest {
+  transform-origin: center;
+  animation: heartbeat 1.15s ease-in-out infinite;
+}
+
+.anim-heartbeat-fast {
+  transform-origin: center;
+  animation: heartbeat 0.58s ease-in-out infinite;
+}
+
+.anim-breathe {
+  transform-origin: center;
+  animation: breathe-in-out 3.6s ease-in-out infinite;
+}
+
+.anim-float {
+  animation: float-bob 3s ease-in-out infinite;
+}
+
+.anim-wiggle {
+  transform-origin: center;
+  animation: wiggle-bone 0.45s ease-in-out 2;
+}
+
+.anim-flow {
+  stroke-dasharray: 10 14;
+  animation: flow-dash 1.2s linear infinite;
+}
+
+.anim-flow-fast {
+  stroke-dasharray: 10 14;
+  animation: flow-dash 0.55s linear infinite;
+}
+
+.anim-pulse-glow {
+  transform-origin: center;
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}

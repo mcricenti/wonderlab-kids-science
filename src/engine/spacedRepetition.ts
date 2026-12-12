@@ -1,0 +1,266 @@
+import type {
+  CardProgress,
+  KidProfile,
+  Lesson,
+  MasteryBox,
+  MemoryCardDef,
+  QuizQuestion,
+  Segment,
+} from '../types/science';
+
+export const BOX_INTERVAL_DAYS: Record<MasteryBox, number> = {
+  0: 0,
+  1: 1,
+  2: 2,
+  3: 4,
+  4: 8,
+  5: 16,
+};
+
+export const BOX_META: Record<
+  MasteryBox,
+  { label: string; emoji: string; colorClass: string; badgeClass: string }
+> = {
+  0: {
+    label: 'New',
+    emoji: '🥚',
+    colorClass: 'text-slate-600',
+    badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+  },
+  1: {
+    label: 'Seed',
+    emoji: '🌱',
+    colorClass: 'text-lime-700',
+    badgeClass: 'bg-lime-100 text-lime-800 border-lime-300',
+  },
+  2: {
+    label: 'Sprout',
+    emoji: '🌿',
+    colorClass: 'text-emerald-700',
+    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  },
+  3: {
+    label: 'Bud',
+    emoji: '🌷',
+    colorClass: 'text-sky-700',
+    badgeClass: 'bg-sky-100 text-sky-800 border-sky-300',
+  },
+  4: {
+    label: 'Flower',
+    emoji: '🌻',
+    colorClass: 'text-amber-700',
+    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+  },
+  5: {
+    label: 'Super Star',
+    emoji: '⭐',
+    colorClass: 'text-purple-700',
+    badgeClass: 'bg-purple-100 text-purple-800 border-purple-300',
+  },
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function getLocalDateKey(now: number = Date.now()): string {
+  const d = new Date(now);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function isCardDue(progress: CardProgress | undefined, now: number = Date.now()): boolean {
+  if (!progress || progress.box === 0) return false;
+  return progress.nextReviewAt <= now;
+}
+
+/**
+ * Updates a memory card's Leitner/SM-2 state after a child answers it.
+ * - First-try correct: promotes up 1 box (max 5).
+ * - Needed retry / hint: resets to Box 1 ("Seed") so it returns tomorrow for reinforcement.
+ */
+export function reviewCard(
+  existing: CardProgress | undefined,
+  cardId: string,
+  firstTryCorrect: boolean,
+  now: number = Date.now()
+): CardProgress {
+  const prevBox: MasteryBox = existing?.box ?? 0;
+  let nextBox: MasteryBox;
+
+  if (firstTryCorrect) {
+    nextBox = (prevBox === 0 ? 2 : Math.min(5, prevBox + 1)) as MasteryBox;
+  } else {
+    nextBox = 1;
+  }
+
+  const intervalDays = BOX_INTERVAL_DAYS[nextBox];
+  const nextReviewAt = now + intervalDays * DAY_MS;
+
+  return {
+    cardId,
+    box: nextBox,
+    nextReviewAt,
+    lastReviewedAt: now,
+    correctCount: (existing?.correctCount ?? 0) + (firstTryCorrect ? 1 : 0),
+    attempts: (existing?.attempts ?? 0) + 1,
+    streak: firstTryCorrect ? (existing?.streak ?? 0) + 1 : 0,
+  };
+}
+
+export function getAllCardsFromSegment(segment: Segment): MemoryCardDef[] {
+  return segment.lessons.flatMap((lesson) => lesson.memoryCards);
+}
+
+export function getAllQuestionsFromSegment(segment: Segment): QuizQuestion[] {
+  return segment.lessons.flatMap((lesson) => lesson.quiz);
+}
+
+export function getDueCards(
+  profile: KidProfile,
+  segment: Segment,
+  now: number = Date.now()
+): MemoryCardDef[] {
+  const allCards = getAllCardsFromSegment(segment);
+  return allCards
+    .filter((card) => isCardDue(profile.cardProgress[card.id], now))
+    .sort((a, b) => {
+      const pa = profile.cardProgress[a.id];
+      const pb = profile.cardProgress[b.id];
+      const boxDiff = (pa?.box ?? 0) - (pb?.box ?? 0);
+      if (boxDiff !== 0) return boxDiff;
+      return (pa?.nextReviewAt ?? 0) - (pb?.nextReviewAt ?? 0);
+    });
+}
+
+export function getMasteredCardCount(profile: KidProfile, segment: Segment): number {
+  const allCards = getAllCardsFromSegment(segment);
+  return allCards.filter((card) => {
+    const p = profile.cardProgress[card.id];
+    return p && p.box >= 4;
+  }).length;
+}
+
+export function calculateLessonMastery(profile: KidProfile, lesson: Lesson): number {
+  const cards = lesson.memoryCards;
+  if (cards.length === 0) return 0;
+  const totalScore = cards.reduce((sum, card) => {
+    const box = profile.cardProgress[card.id]?.box ?? 0;
+    return sum + box / 5;
+  }, 0);
+  return Math.round((totalScore / cards.length) * 100);
+}
+
+export function calculateSegmentMastery(profile: KidProfile, segment: Segment): {
+  percent: number;
+  learnedCount: number;
+  masteredCount: number;
+  totalCards: number;
+  boxCounts: Record<MasteryBox, number>;
+} {
+  const allCards = getAllCardsFromSegment(segment);
+  const boxCounts: Record<MasteryBox, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+  if (allCards.length === 0) {
+    return { percent: 0, learnedCount: 0, masteredCount: 0, totalCards: 0, boxCounts };
+  }
+
+  let scoreSum = 0;
+  let learnedCount = 0;
+  let masteredCount = 0;
+
+  for (const card of allCards) {
+    const box = profile.cardProgress[card.id]?.box ?? 0;
+    boxCounts[box] += 1;
+    if (box > 0) learnedCount += 1;
+    if (box >= 4) masteredCount += 1;
+    scoreSum += box / 5;
+  }
+
+  return {
+    percent: Math.round((scoreSum / allCards.length) * 100),
+    learnedCount,
+    masteredCount,
+    totalCards: allCards.length,
+    boxCounts,
+  };
+}
+
+export interface DailyMissionPlan {
+  mode: 'lesson' | 'mastery-review';
+  targetLesson: Lesson;
+  warmUpDueCards: MemoryCardDef[];
+  warmUpQuestions: QuizQuestion[];
+  estimatedMinutes: number;
+  headline: string;
+  subheadline: string;
+}
+
+/**
+ * Builds today's 8-10 minute science mission:
+ * 1. Pulls up to 3-4 due spaced-repetition review cards as a warm-up.
+ * 2. Selects the next uncompleted lesson, or if all lessons are done, enters Mastery Review mode
+ *    highlighting the lesson with the lowest mastery score.
+ */
+export function buildDailyMission(
+  profile: KidProfile,
+  segment: Segment,
+  now: number = Date.now()
+): DailyMissionPlan {
+  const dueCards = getDueCards(profile, segment, now);
+  const allQuestions = getAllQuestionsFromSegment(segment);
+  const questionByCardId = new Map(allQuestions.map((q) => [q.cardId, q]));
+
+  const nextLesson = segment.lessons.find(
+    (lesson) => !profile.completedLessonIds.includes(lesson.id)
+  );
+
+  if (nextLesson) {
+    const warmUpDueCards = dueCards.filter((c) => c.lessonId !== nextLesson.id).slice(0, 3);
+    const warmUpQuestions = warmUpDueCards
+      .map((c) => questionByCardId.get(c.id))
+      .filter((q): q is QuizQuestion => Boolean(q));
+
+    const baseMin = nextLesson.estimatedMinutes[profile.ageGroup];
+    const extraReviewMin = warmUpQuestions.length > 0 ? 1 : 0;
+
+    return {
+      mode: 'lesson',
+      targetLesson: nextLesson,
+      warmUpDueCards,
+      warmUpQuestions,
+      estimatedMinutes: Math.min(10, Math.max(8, baseMin + extraReviewMin)),
+      headline: `Today's Mission: ${nextLesson.title}`,
+      subheadline:
+        warmUpQuestions.length > 0
+          ? `${warmUpQuestions.length} quick review${warmUpQuestions.length > 1 ? 's' : ''} + 1 fun new system!`
+          : `Watch the mini-show, play in the lab, and earn your ${nextLesson.emoji} sticker!`,
+    };
+  }
+
+  // All lessons completed: pick due cards first, or lowest-mastery lesson for review
+  const sortedByMastery = [...segment.lessons].sort(
+    (a, b) => calculateLessonMastery(profile, a) - calculateLessonMastery(profile, b)
+  );
+  const focusLesson = sortedByMastery[0] ?? segment.lessons[0];
+  const warmUpDueCards = dueCards.slice(0, 5);
+  const warmUpQuestions = warmUpDueCards
+    .map((c) => questionByCardId.get(c.id))
+    .filter((q): q is QuizQuestion => Boolean(q));
+
+  return {
+    mode: 'mastery-review',
+    targetLesson: focusLesson,
+    warmUpDueCards,
+    warmUpQuestions,
+    estimatedMinutes: 8,
+    headline:
+      warmUpQuestions.length > 0
+        ? `Memory Power-Up: ${warmUpQuestions.length} Cards Due!`
+        : `Mastery Replay: ${focusLesson.title}`,
+    subheadline:
+      warmUpQuestions.length > 0
+        ? 'Keep your brain muscles strong and level up your Memory Garden!'
+        : 'You finished all 7 systems! Replay your favorite lab or boost mastery to 100%!',
+  };
+}

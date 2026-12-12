@@ -1,0 +1,282 @@
+import React, { useState } from 'react';
+import { Play, Sparkles, Clock, CheckCircle2, Lock, Brain } from 'lucide-react';
+import type { KidProfile, Lesson, Segment } from '../types/science';
+import {
+  buildDailyMission,
+  calculateLessonMastery,
+  calculateSegmentMastery,
+  getDueCards,
+  getLocalDateKey,
+} from '../engine/spacedRepetition';
+import { FullBodyMap } from './visuals/BodyVisuals';
+import { playTap, unlockAudio } from '../engine/audio';
+
+interface HomeDashboardProps {
+  profile: KidProfile;
+  liveSegment: Segment;
+  upcomingSegments: Segment[];
+  onStartLesson: (lesson: Lesson, includeWarmUp: boolean) => void;
+  onOpenReview: () => void;
+}
+
+export const HomeDashboard: React.FC<HomeDashboardProps> = ({
+  profile,
+  liveSegment,
+  upcomingSegments,
+  onStartLesson,
+  onOpenReview,
+}) => {
+  const [selectedUpcoming, setSelectedUpcoming] = useState<Segment | null>(null);
+  const now = Date.now();
+  const mission = buildDailyMission(profile, liveSegment, now);
+  const segMastery = calculateSegmentMastery(profile, liveSegment);
+  const dueCards = getDueCards(profile, liveSegment, now);
+  const todayMinutes = profile.dailyLogs[getLocalDateKey(now)]?.minutesSpent ?? 0;
+  const dailyGoalPct = Math.min(100, Math.round((todayMinutes / 10) * 100));
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-5 space-y-7">
+      {/* HERO: TODAY'S 8-10 MIN MISSION */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-400 p-5 sm:p-7 text-white shadow-xl border-b-8 border-rose-700/40">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-3 flex-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+              <Sparkles className="w-4 h-4" />
+              Segment 1 • {liveSegment.title}
+            </div>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
+              {mission.headline}
+            </h1>
+            <p className="text-white/95 font-bold text-base sm:text-lg max-w-xl">
+              {mission.subheadline}
+            </p>
+
+            {/* Daily 8-10 Min Goal Meter */}
+            <div className="bg-white/20 rounded-2xl p-3 max-w-md space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-extrabold">
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" /> Today’s 8–10 Min Science Goal
+                </span>
+                <span>{todayMinutes} / 10 min</span>
+              </div>
+              <div className="h-3 rounded-full bg-white/30 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-amber-300 transition-all duration-500"
+                  style={{ width: `${dailyGoalPct}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudio();
+                  playTap();
+                  onStartLesson(mission.targetLesson, true);
+                }}
+                className="btn-chunky px-6 py-4 rounded-2xl bg-amber-300 hover:bg-amber-200 text-amber-950 font-display font-bold text-xl border-b-4 border-amber-500 shadow-lg flex items-center gap-2.5"
+              >
+                <Play className="w-6 h-6 fill-amber-950" />
+                Start Today’s Mission (~{mission.estimatedMinutes} min)
+              </button>
+
+              {dueCards.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    unlockAudio();
+                    playTap();
+                    onOpenReview();
+                  }}
+                  className="btn-chunky px-5 py-4 rounded-2xl bg-white/95 text-rose-900 font-display font-bold text-lg border-b-4 border-rose-200 flex items-center gap-2"
+                >
+                  <Brain className="w-5 h-5 text-emerald-600" />
+                  Memory Boost ({dueCards.length} due)
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Interactive Body Map Status */}
+          <div className="bg-white/90 rounded-3xl p-4 text-slate-900 flex flex-col items-center shadow-lg shrink-0">
+            <FullBodyMap completedLessonIds={profile.completedLessonIds} />
+            <div className="text-center mt-1">
+              <div className="font-display font-bold text-lg text-rose-700">
+                {segMastery.percent}% Mastered
+              </div>
+              <div className="text-xs font-extrabold text-slate-500">
+                {profile.completedLessonIds.length} / {liveSegment.lessons.length} Body Systems
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* HUMAN BODY 7-SYSTEM PATH */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              🫀 Human Body Adventure Path
+            </h2>
+            <p className="text-slate-600 font-semibold text-sm sm:text-base">
+              Tap any body system to watch its mini-show, play in the interactive lab, and boost mastery!
+            </p>
+          </div>
+          <div className="px-4 py-2 rounded-2xl bg-white border-2 border-emerald-200 font-display font-bold text-emerald-900 text-sm">
+            🌱 {segMastery.masteredCount}/{segMastery.totalCards} Cards Mastered
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {liveSegment.lessons.map((lesson) => {
+            const done = profile.completedLessonIds.includes(lesson.id);
+            const lessonMastery = calculateLessonMastery(profile, lesson);
+            const isNextUp = mission.targetLesson.id === lesson.id;
+
+            return (
+              <button
+                key={lesson.id}
+                type="button"
+                onClick={() => {
+                  unlockAudio();
+                  playTap();
+                  onStartLesson(lesson, isNextUp);
+                }}
+                className={`btn-chunky text-left rounded-3xl p-5 border-4 transition flex flex-col justify-between gap-4 shadow-sm ${
+                  lesson.theme.bg
+                } ${isNextUp ? 'border-amber-400 ring-4 ring-amber-200/70' : lesson.theme.border}`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-4xl">{lesson.emoji}</span>
+                    <div className="flex items-center gap-1.5">
+                      {isNextUp && (
+                        <span className="px-2.5 py-1 rounded-full bg-amber-300 text-amber-950 font-extrabold text-xs">
+                          NEXT UP
+                        </span>
+                      )}
+                      {done && (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-white font-extrabold text-xs flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Done
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="font-display text-xl font-bold text-slate-900">
+                    {lesson.order}. {lesson.title}
+                  </div>
+                  <p className="text-sm font-semibold text-slate-700">
+                    {lesson.subtitle[profile.ageGroup]}
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 w-full">
+                  <div className="flex items-center justify-between text-xs font-extrabold text-slate-600">
+                    <span>Mastery</span>
+                    <span>{lessonMastery}%</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-white/80 overflow-hidden border border-slate-200">
+                    <div
+                      className={`h-full rounded-full ${lesson.theme.accent} transition-all`}
+                      style={{ width: `${lessonMastery}%` }}
+                    />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* FUTURE SEGMENTS GALAXY ROADMAP */}
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            🌌 Science Galaxy: Coming Next!
+          </h2>
+          <p className="text-slate-600 font-semibold text-sm sm:text-base">
+            Tap any future segment to preview the upcoming 8–10 minute adventures!
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          {upcomingSegments.map((seg) => (
+            <button
+              key={seg.id}
+              type="button"
+              onClick={() => {
+                playTap();
+                setSelectedUpcoming(seg);
+              }}
+              className="btn-chunky text-left rounded-3xl p-4 bg-white border-2 border-slate-200 hover:border-indigo-300 shadow-sm flex flex-col justify-between gap-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-3xl">{seg.emoji}</span>
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-extrabold flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> Soon
+                </span>
+              </div>
+              <div>
+                <div className="font-display font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                  {seg.title}
+                </div>
+                <p className="text-xs text-slate-500 font-semibold mt-0.5 line-clamp-2">
+                  {seg.tagline}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Upcoming Segment Preview Modal */}
+      {selectedUpcoming && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setSelectedUpcoming(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-indigo-300 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center text-4xl">
+                {selectedUpcoming.emoji}
+              </div>
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
+                  Segment {selectedUpcoming.order} Preview
+                </span>
+                <h3 className="font-display text-2xl font-bold text-slate-900">
+                  {selectedUpcoming.title}
+                </h3>
+              </div>
+            </div>
+            <p className="text-slate-700 font-semibold">{selectedUpcoming.tagline}</p>
+            {selectedUpcoming.previewTopics && (
+              <div className="bg-indigo-50 rounded-2xl p-4 space-y-1.5">
+                <div className="font-display font-bold text-indigo-950 text-sm">
+                  Planned Daily Missions:
+                </div>
+                <ul className="space-y-1 text-sm font-bold text-indigo-900">
+                  {selectedUpcoming.previewTopics.map((t) => (
+                    <li key={t}>✨ {t}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedUpcoming(null)}
+              className="btn-chunky w-full py-3 rounded-2xl bg-indigo-500 text-white font-display font-bold text-lg border-b-4 border-indigo-700"
+            >
+              Awesome! Close Preview
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

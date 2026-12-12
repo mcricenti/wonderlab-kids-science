@@ -1,0 +1,170 @@
+export type AgeGroup = 'little' | 'big';
+
+export interface AgeText {
+  /** Age ~5 friendly, simple, playful phrasing */
+  little: string;
+  /** Age ~8 richer vocabulary and curiosity-building phrasing */
+  big: string;
+}
+
+export type InteractiveLabId =
+  | 'skeleton'
+  | 'muscles'
+  | 'heart'
+  | 'lungs'
+  | 'digestion'
+  | 'brain'
+  | 'immune';
+
+export interface StorySlide {
+  id: string;
+  title: AgeText;
+  narration: AgeText;
+  /** Scene step passed into the animated SVG visual so it evolves with the story */
+  sceneStep: number;
+  whoaFact?: AgeText;
+}
+
+export interface QuizQuestion {
+  id: string;
+  /** Links to a MemoryCardDef for spaced repetition */
+  cardId: string;
+  prompt: AgeText;
+  options: {
+    little: string[];
+    big: string[];
+  };
+  /** Index into the options array for the respective age group */
+  correctIndex: {
+    little: number;
+    big: number;
+  };
+  hint: AgeText;
+  explanation: AgeText;
+}
+
+export interface MemoryCardDef {
+  id: string;
+  lessonId: string;
+  segmentId: string;
+  title: string;
+  emoji: string;
+  factSummary: AgeText;
+}
+
+export interface BonusVideo {
+  youtubeId: string;
+  title: string;
+  channel: string;
+}
+
+export interface Lesson {
+  id: string;
+  order: number;
+  title: string;
+  subtitle: AgeText;
+  emoji: string;
+  labId: InteractiveLabId;
+  /** Tailwind / hex theme palette */
+  theme: {
+    bg: string;
+    border: string;
+    accent: string;
+    badgeBg: string;
+    text: string;
+    hex: string;
+  };
+  estimatedMinutes: {
+    little: number;
+    big: number;
+  };
+  slides: StorySlide[];
+  labPrompt: AgeText;
+  bonusVideo?: BonusVideo;
+  memoryCards: MemoryCardDef[];
+  quiz: QuizQuestion[];
+}
+
+export interface Segment {
+  id: string;
+  order: number;
+  title: string;
+  tagline: string;
+  emoji: string;
+  accentHex: string;
+  gradientClass: string;
+  status: 'live' | 'coming-soon';
+  lessons: Lesson[];
+  previewTopics?: string[];
+}
+
+export interface StickerDef {
+  id: string;
+  title: string;
+  emoji: string;
+  description: string;
+  colorClass: string;
+  unlockCondition:
+    | { type: 'lesson'; lessonId: string }
+    | { type: 'streak'; days: number }
+    | { type: 'masteredCards'; count: number }
+    | { type: 'segmentMastery'; segmentId: string };
+}
+
+/**
+ * Leitner + SM-2 hybrid box levels:
+ * 0 = New (not learned yet)
+ * 1 = Seed (review in 1 day)
+ * 2 = Sprout (review in 2 days)
+ * 3 = Bud (review in 4 days)
+ * 4 = Flower (review in 8 days)
+ * 5 = Super Star / Mastered (review in 16 days)
+ */
+export type MasteryBox = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface CardProgress {
+  cardId: string;
+  box: MasteryBox;
+  /** Epoch ms when the card is next due for spaced repetition */
+  nextReviewAt: number;
+  lastReviewedAt: number;
+  correctCount: number;
+  attempts: number;
+  streak: number;
+}
+
+export interface DailyLog {
+  /** YYYY-MM-DD in local time */
+  date: string;
+  minutesSpent: number;
+  missionsCompleted: number;
+  cardsReviewed: number;
+}
+
+export interface KidProfile {
+  id: string;
+  name: string;
+  age: number;
+  ageGroup: AgeGroup;
+  avatar: string;
+  autoReadAloud: boolean;
+  stars: number;
+  streakDays: number;
+  lastActiveDate: string | null;
+  completedLessonIds: string[];
+  unlockedStickerIds: string[];
+  cardProgress: Record<string, CardProgress>;
+  dailyLogs: Record<string, DailyLog>;
+}
+
+export interface AppSettings {
+  enableBonusVideos: boolean;
+  soundEffects: boolean;
+}
+
+export interface AppState {
+  version: number;
+  activeProfileId: string;
+  profiles: KidProfile[];
+  settings: AppSettings;
+}

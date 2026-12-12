@@ -1,0 +1,61 @@
+# WonderLab Science 🔬
+
+A tablet-first (iPad PWA) science learning app designed for **5-year-old** and **8-year-old** explorers, built around **8–10 minute daily science missions**, **spaced repetition**, **interactive animated visuals**, and **mastery tracking**.
+
+---
+
+## Features
+
+- **Two Age Modes & Multi-Profile (`localStorage`)**:
+  - **Little Explorer (Age 5)**: Shorter playful phrasing, automatic read-aloud narration (`speechSynthesis`), and 3-choice quizzes.
+  - **Junior Scientist (Age 8)**: Richer science vocabulary, "Whoa Fact!" cards, optional tap-to-read, and 4-choice quizzes.
+  - Parents/kids can edit names, avatars, and add additional profiles anytime.
+- **8–10 Minute Daily Mission Flow**:
+  1. **Memory Warm-Up**: Reviews due spaced-repetition cards from earlier days.
+  2. **Animated Mini-Show**: 4 narrated interactive cartoon-theater slides (plus optional kid-safe SciShow Kids & Dr. Binocs bonus videos toggleable in Parent Settings).
+  3. **Hands-On Science Lab**: Interactive animated SVG experiments for every system (tap bones, flex/relax bicep & tricep pairs, pump resting vs. exercise heartbeats, inflate lungs & diaphragm, track an apple through digestion, zap sensory nerves to the brain, and zap germs with white blood cells!).
+  4. **Brain Boost Quiz & Spaced Repetition**: Leitner/SM-2 hybrid (Boxes 1–5: Seed 1d → Sprout 2d → Bud 4d → Flower 8d → Super Star 16d). Missing a question provides an instant hint and resets the card to Box 1 so it returns tomorrow.
+- **Segment 1 (Live): The Human Body & Its Systems** (7 discrete lessons, 28 memory cards, 12 collectible stickers).
+- **11 Planned Future Segments**: Modularly structured in `src/data/segments/upcomingSegments.ts`.
+- **iPad Home Screen App (PWA)**: Configured with `manifest.webmanifest`, `apple-touch-icon.png`, and touch-friendly controls.
+
+---
+
+## Using on iPad
+
+1. Open the deployed Cloudflare URL in **Safari** on the iPad.
+2. Tap the **Share** button (square with upward arrow).
+3. Tap **Add to Home Screen** → **Add**.
+4. WonderLab launches full-screen like a native kids' app!
+
+---
+
+## Development & Testing
+
+```bash
+npm install
+npm run dev        # Local Vite dev server
+npm run test       # Run Vitest spaced-repetition & curriculum tests
+npm run typecheck  # TypeScript check
+npm run build      # Production build into ./dist
+```
+
+---
+
+## Deploying to Cloudflare
+
+This project uses the Cloudflare CLI (`cf`) and `cloudflare.config.ts` with **Workers Static Assets** (`notFoundHandling: "single-page-application"`):
+
+```bash
+npm run build
+npx cf auth login   # First time only
+npx cf deploy
+```
+
+---
+
+## Adding New Science Segments
+
+1. Create a new file in `src/data/segments/<topic>.ts` implementing the `Segment` interface (`src/types/science.ts`), with discrete 8–10 minute `Lesson` entries, `StorySlide[]`, `MemoryCardDef[]`, and `QuizQuestion[]`.
+2. Add any new interactive visual/lab component in `src/components/visuals/` and wire its `labId`.
+3. Register the live segment in `src/data/segments/index.ts`.

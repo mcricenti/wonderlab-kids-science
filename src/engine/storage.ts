@@ -1,0 +1,181 @@
+import type { AppState, KidProfile, Segment, StickerDef } from '../types/science';
+import { getLocalDateKey, getMasteredCardCount, calculateSegmentMastery } from './spacedRepetition';
+
+export const STORAGE_KEY = 'wonderlab_science_state_v1';
+
+export const AVATAR_CHOICES = ['🦁', '🚀', '🦕', '🦄', '🦊', '🐼', '🐙', '🦉'];
+
+export function createStarterProfiles(): KidProfile[] {
+  return [
+    {
+      id: 'kid-little',
+      name: 'Little Explorer',
+      age: 5,
+      ageGroup: 'little',
+      avatar: '🦕',
+      autoReadAloud: true,
+      stars: 0,
+      streakDays: 0,
+      lastActiveDate: null,
+      completedLessonIds: [],
+      unlockedStickerIds: [],
+      cardProgress: {},
+      dailyLogs: {},
+    },
+    {
+      id: 'kid-big',
+      name: 'Junior Scientist',
+      age: 8,
+      ageGroup: 'big',
+      avatar: '🚀',
+      autoReadAloud: false,
+      stars: 0,
+      streakDays: 0,
+      lastActiveDate: null,
+      completedLessonIds: [],
+      unlockedStickerIds: [],
+      cardProgress: {},
+      dailyLogs: {},
+    },
+  ];
+}
+
+export function createDefaultState(): AppState {
+  const profiles = createStarterProfiles();
+  return {
+    version: 1,
+    activeProfileId: profiles[1].id,
+    profiles,
+    settings: {
+      enableBonusVideos: true,
+      soundEffects: true,
+    },
+  };
+}
+
+export function loadAppState(): AppState {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return createDefaultState();
+    }
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
+      return createDefaultState();
+    }
+    const activeExists = parsed.profiles.some((p) => p.id === parsed.activeProfileId);
+    return {
+      version: 1,
+      activeProfileId: activeExists ? (parsed.activeProfileId as string) : parsed.profiles[0].id,
+      profiles: parsed.profiles,
+      settings: {
+        enableBonusVideos: parsed.settings?.enableBonusVideos ?? true,
+        soundEffects: parsed.settings?.soundEffects ?? true,
+      },
+    };
+  } catch {
+    return createDefaultState();
+  }
+}
+
+export function saveAppState(state: AppState): void {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch {
+    // Ignore quota / private mode storage errors safely
+  }
+}
+
+export function getPreviousDateKey(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - 1);
+  return getLocalDateKey(dt.getTime());
+}
+
+export function recordActivityForToday(
+  profile: KidProfile,
+  opts: {
+    minutesDelta: number;
+    missionCompleted?: boolean;
+    cardsReviewedDelta?: number;
+    starsDelta?: number;
+    completedLessonId?: string;
+    now?: number;
+  }
+): KidProfile {
+  const now = opts.now ?? Date.now();
+  const today = getLocalDateKey(now);
+  const yesterday = getPreviousDateKey(today);
+
+  let nextStreak = profile.streakDays;
+  if (profile.lastActiveDate === today) {
+    nextStreak = Math.max(1, profile.streakDays);
+  } else if (profile.lastActiveDate === yesterday) {
+    nextStreak = profile.streakDays + 1;
+  } else {
+    nextStreak = 1;
+  }
+
+  const existingLog = profile.dailyLogs[today] ?? {
+    date: today,
+    minutesSpent: 0,
+    missionsCompleted: 0,
+    cardsReviewed: 0,
+  };
+
+  const completedLessonIds =
+    opts.completedLessonId && !profile.completedLessonIds.includes(opts.completedLessonId)
+      ? [...profile.completedLessonIds, opts.completedLessonId]
+      : profile.completedLessonIds;
+
+  return {
+    ...profile,
+    stars: profile.stars + (opts.starsDelta ?? 0),
+    streakDays: nextStreak,
+    lastActiveDate: today,
+    completedLessonIds,
+    dailyLogs: {
+      ...profile.dailyLogs,
+      [today]: {
+        date: today,
+        minutesSpent: Math.round((existingLog.minutesSpent + opts.minutesDelta) * 10) / 10,
+        missionsCompleted: existingLog.missionsCompleted + (opts.missionCompleted ? 1 : 0),
+        cardsReviewed: existingLog.cardsReviewed + (opts.cardsReviewedDelta ?? 0),
+      },
+    },
+  };
+}
+
+export function evaluateUnlockedStickers(
+  profile: KidProfile,
+  stickers: StickerDef[],
+  segment: Segment
+): string[] {
+  const current = new Set(profile.unlockedStickerIds);
+  const masteredCount = getMasteredCardCount(profile, segment);
+  const segMastery = calculateSegmentMastery(profile, segment);
+
+  for (const sticker of stickers) {
+    if (current.has(sticker.id)) continue;
+    const cond = sticker.unlockCondition;
+    if (cond.type === 'lesson' && profile.completedLessonIds.includes(cond.lessonId)) {
+      current.add(sticker.id);
+    } else if (cond.type === 'streak' && profile.streakDays >= cond.days) {
+      current.add(sticker.id);
+    } else if (cond.type === 'masteredCards' && masteredCount >= cond.count) {
+      current.add(sticker.id);
+    } else if (
+      cond.type === 'segmentMastery' &&
+      cond.segmentId === segment.id &&
+      segMastery.percent >= 85
+    ) {
+      current.add(sticker.id);
+    }
+  }
+
+  return Array.from(current);
+}
