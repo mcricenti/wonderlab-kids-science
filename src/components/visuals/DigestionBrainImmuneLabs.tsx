@@ -133,15 +133,19 @@ export const DigestionVisual: React.FC<VisualProps> = ({
                 style={{ left: `${st.xPct}%`, top: `${st.yPct}%` }}
                 aria-label={`Station ${idx + 1}: ${st.name}`}
                 aria-pressed={isCurrent}
-                className={`-translate-x-1/2 -translate-y-1/2 absolute rounded-full flex items-center justify-center transition-all ${
-                  isCurrent
-                    ? 'w-10 h-10 bg-amber-400 ring-4 ring-rose-500 scale-115 z-20 shadow-xl text-xl'
-                    : isDone
-                      ? 'w-7 h-7 bg-emerald-500 text-white font-bold text-xs ring-2 ring-white z-10'
-                      : 'w-7 h-7 bg-slate-900/80 text-white font-bold text-xs ring-2 ring-white z-10 hover:scale-110'
-                }`}
+                className="-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 flex items-center justify-center focus:outline-none"
               >
-                {isCurrent ? (idx === 4 ? '⚡' : snack.emoji) : idx + 1}
+                <span
+                  className={`rounded-full flex items-center justify-center transition-all ${
+                    isCurrent
+                      ? 'w-7 h-7 bg-amber-300/85 ring-2 ring-rose-600 shadow-lg text-sm z-20'
+                      : isDone
+                        ? 'w-5 h-5 bg-emerald-600/85 text-white font-bold text-[10px] border border-white z-10'
+                        : 'w-5 h-5 bg-slate-900/75 text-white font-bold text-[10px] border border-white z-10 hover:scale-110'
+                  }`}
+                >
+                  {isCurrent ? (idx === 4 ? '⚡' : snack.emoji) : idx + 1}
+                </span>
               </button>
             );
           })}
@@ -373,13 +377,17 @@ export const BrainVisual: React.FC<VisualProps> = ({
                   style={{ left: `${r.xPct}%`, top: `${r.yPct}%` }}
                   aria-label={`Activate ${r.lobeName}`}
                   aria-pressed={isSelected}
-                  className={`-translate-x-1/2 -translate-y-1/2 absolute rounded-full flex items-center justify-center transition-all ${
-                    isSelected
-                      ? 'w-11 h-11 bg-amber-300 ring-4 ring-cyan-300 scale-115 z-20 shadow-xl text-xl'
-                      : 'w-8 h-8 bg-slate-950/85 text-white ring-2 ring-white text-sm hover:scale-110 z-10'
-                  }`}
+                  className="-translate-x-1/2 -translate-y-1/2 absolute w-10 h-10 flex items-center justify-center focus:outline-none"
                 >
-                  {r.emoji}
+                  <span
+                    className={`rounded-full flex items-center justify-center transition-all ${
+                      isSelected
+                        ? 'w-8 h-8 bg-cyan-400/20 border-2 border-amber-300 shadow-[0_0_14px_#fbbf24] text-sm z-20'
+                        : 'w-5 h-5 bg-slate-950/70 text-white border border-white/85 text-[11px] hover:scale-110 z-10'
+                    }`}
+                  >
+                    {r.emoji}
+                  </span>
                 </button>
               );
             })}
@@ -612,13 +620,17 @@ export const ImmuneVisual: React.FC<VisualProps> = ({
                     onClick={() => handleTagTarget(t.id)}
                     style={{ left: `${t.xPct}%`, top: `${t.yPct}%` }}
                     aria-label={tagged ? `${t.label} neutralized` : `Deploy antibody to ${t.label}`}
-                    className={`-translate-x-1/2 -translate-y-1/2 absolute rounded-full flex items-center justify-center transition-all ${
-                      tagged
-                        ? 'w-9 h-9 bg-emerald-500/90 text-white ring-2 ring-white font-bold text-sm z-10'
-                        : 'w-10 h-10 bg-rose-500/80 text-white ring-4 ring-amber-300 animate-pulse font-black text-xs z-20 hover:scale-110'
-                    }`}
+                    className="-translate-x-1/2 -translate-y-1/2 absolute w-10 h-10 flex items-center justify-center focus:outline-none"
                   >
-                    {tagged ? '✓' : '🎯'}
+                    <span
+                      className={`rounded-full flex items-center justify-center transition-all ${
+                        tagged
+                          ? 'w-6 h-6 bg-emerald-500/80 text-white border border-white font-bold text-xs z-10'
+                          : 'w-8 h-8 bg-transparent border-2 border-dashed border-amber-300 shadow-[0_0_10px_#fbbf24] animate-pulse text-[11px] z-20 hover:scale-110'
+                      }`}
+                    >
+                      {tagged ? '✓' : '+'}
+                    </span>
                   </button>
                 );
               })}

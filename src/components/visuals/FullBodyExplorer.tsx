@@ -123,15 +123,21 @@ export const FullBodyExplorer: React.FC<FullBodyExplorerProps> = ({
               style={{ left: `${spot.xPct}%`, top: `${spot.yPct}%` }}
               aria-label={`Inspect ${spot.label}`}
               aria-pressed={isSelected}
-              className={`-translate-x-1/2 -translate-y-1/2 absolute rounded-full flex items-center justify-center transition-all ${
-                isSelected
-                  ? 'w-9 h-9 bg-amber-400 text-slate-950 ring-4 ring-amber-200 scale-120 z-20 shadow-xl text-base'
-                  : completed
-                    ? 'w-7 h-7 bg-emerald-500/90 text-white ring-2 ring-white text-xs z-10'
-                    : 'w-7 h-7 bg-sky-500/85 text-white ring-2 ring-white/90 text-xs hover:scale-110 z-10'
-              }`}
+              className="-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 flex items-center justify-center group focus:outline-none"
             >
-              {spot.emoji}
+              <span
+                className={`rounded-full flex items-center justify-center transition-all ${
+                  isSelected
+                    ? 'w-6 h-6 bg-amber-400/25 border-2 border-amber-300 shadow-[0_0_12px_#fbbf24] scale-110 z-20'
+                    : completed
+                      ? 'w-3.5 h-3.5 bg-emerald-400/80 border border-white shadow z-10 group-hover:scale-125'
+                      : 'w-3.5 h-3.5 bg-sky-400/85 border border-white shadow z-10 group-hover:scale-125'
+                }`}
+              >
+                {isSelected && (
+                  <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
+                )}
+              </span>
             </button>
           );
         })}

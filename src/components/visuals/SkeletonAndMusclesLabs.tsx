@@ -169,15 +169,19 @@ export const SkeletonVisual: React.FC<VisualProps> = ({
                     style={{ left: `${spot.xPct}%`, top: `${spot.yPct}%` }}
                     aria-label={`Inspect ${spot.name} (${spot.medicalTerm})`}
                     aria-pressed={isSelected}
-                    className={`-translate-x-1/2 -translate-y-1/2 absolute w-8 h-8 rounded-full font-display font-bold text-xs flex items-center justify-center transition-all ${
-                      isSelected
-                        ? 'bg-amber-400 text-slate-950 ring-4 ring-amber-300/60 scale-125 z-20 shadow-lg'
-                        : isFound
-                          ? 'bg-emerald-500/90 text-white ring-2 ring-white z-10'
-                          : 'bg-sky-500/90 text-white ring-2 ring-white/90 hover:scale-110 z-10 animate-pulse'
-                    }`}
+                    className="-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 flex items-center justify-center focus:outline-none"
                   >
-                    {idx + 1}
+                    <span
+                      className={`rounded-full font-display font-bold text-[10px] flex items-center justify-center transition-all ${
+                        isSelected
+                          ? 'w-7 h-7 bg-amber-400/25 text-amber-200 border-2 border-amber-300 shadow-[0_0_12px_#fbbf24] z-20'
+                          : isFound
+                            ? 'w-5 h-5 bg-emerald-600/80 text-white border border-white z-10'
+                            : 'w-5 h-5 bg-slate-950/75 text-sky-200 border border-sky-300 hover:scale-110 z-10'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
                   </button>
                 );
               })}
@@ -471,15 +475,19 @@ export const MusclesVisual: React.FC<VisualProps> = ({
                 style={{ left: `${m.xPct}%`, top: `${m.yPct}%` }}
                 aria-label={`Inspect ${m.name} (${m.medicalTerm})`}
                 aria-pressed={isSelected}
-                className={`-translate-x-1/2 -translate-y-1/2 absolute w-8 h-8 rounded-full font-display font-bold text-xs flex items-center justify-center transition-all ${
-                  isSelected
-                    ? 'bg-amber-400 text-slate-950 ring-4 ring-amber-300/60 scale-125 z-20 shadow-lg'
-                    : isDone
-                      ? 'bg-emerald-500 text-white ring-2 ring-white z-10'
-                      : 'bg-orange-500/95 text-white ring-2 ring-white hover:scale-110 z-10'
-                }`}
+                className="-translate-x-1/2 -translate-y-1/2 absolute w-9 h-9 flex items-center justify-center focus:outline-none"
               >
-                {idx + 1}
+                <span
+                  className={`rounded-full font-display font-bold text-[10px] flex items-center justify-center transition-all ${
+                    isSelected
+                      ? 'w-7 h-7 bg-amber-400/20 text-amber-200 border-2 border-amber-300 shadow-[0_0_12px_#fbbf24] z-20'
+                      : isDone
+                        ? 'w-5 h-5 bg-emerald-600/80 text-white border border-white z-10'
+                        : 'w-5 h-5 bg-slate-950/75 text-orange-200 border border-orange-300 hover:scale-110 z-10'
+                  }`}
+                >
+                  {idx + 1}
+                </span>
               </button>
             );
           })}
