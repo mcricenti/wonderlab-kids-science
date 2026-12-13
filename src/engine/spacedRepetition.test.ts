@@ -200,6 +200,8 @@ describe('curriculum data integrity', () => {
 
     for (const lesson of HUMAN_BODY_SEGMENT.lessons) {
       expect(lesson.slides.length).toBeGreaterThanOrEqual(4);
+      expect(lesson.videos.length).toBeGreaterThanOrEqual(2);
+      expect(lesson.gallery.length).toBeGreaterThanOrEqual(2);
       expect(lesson.memoryCards).toHaveLength(4);
       expect(lesson.quiz).toHaveLength(4);
 

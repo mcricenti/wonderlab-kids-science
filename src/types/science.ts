@@ -16,12 +16,31 @@ export type InteractiveLabId =
   | 'brain'
   | 'immune';
 
+export interface PhotoGalleryItem {
+  src: string;
+  title: string;
+  badge: string;
+  caption: AgeText;
+  darkBg?: boolean;
+}
+
+export interface ScienceWord {
+  term: string;
+  pronunciation: string;
+  meaning: AgeText;
+}
+
 export interface StorySlide {
   id: string;
   title: AgeText;
   narration: AgeText;
-  /** Scene step passed into the animated SVG visual so it evolves with the story */
+  /** Scene step passed into the animated stage when no dedicated photo is set */
   sceneStep: number;
+  /** Optional dedicated real medical photo / X-ray / MRI / SEM for this specific slide */
+  photo?: PhotoGalleryItem;
+  scienceWord?: ScienceWord;
+  /** Quick 10-second physical experiment kids can try on their own body right now */
+  tryItNow?: AgeText;
   whoaFact?: AgeText;
 }
 
@@ -56,6 +75,8 @@ export interface BonusVideo {
   youtubeId: string;
   title: string;
   channel: string;
+  summary: string;
+  bestFor: 'all' | 'little' | 'big';
 }
 
 export interface Lesson {
@@ -80,6 +101,11 @@ export interface Lesson {
   };
   slides: StorySlide[];
   labPrompt: AgeText;
+  /** Curated real photographs, X-rays, MRI scans, and 3D cross-sections for this lesson */
+  gallery: PhotoGalleryItem[];
+  /** Multiple verified kid-safe educational videos for this lesson */
+  videos: BonusVideo[];
+  /** Legacy single-video accessor kept optional for compatibility */
   bonusVideo?: BonusVideo;
   memoryCards: MemoryCardDef[];
   quiz: QuizQuestion[];

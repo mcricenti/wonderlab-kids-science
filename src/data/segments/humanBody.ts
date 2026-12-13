@@ -10,13 +10,16 @@ export const HUMAN_BODY_SEGMENT: Segment = {
   gradientClass: 'from-rose-400 via-pink-500 to-orange-400',
   status: 'live',
   lessons: [
+    /* ---------------------------------------------------------------------- */
+    /* 1. SKELETAL SYSTEM                                                     */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-skeleton',
       order: 1,
       title: 'The Super Skeleton',
       subtitle: {
-        little: '206 strong bones that hold you up!',
-        big: 'Your 206-bone frame, armor, and joint hinges',
+        little: '206 strong bones that hold you up and protect you!',
+        big: 'Your 206-bone frame, growth plates, joints & living marrow',
       },
       emoji: '🦴',
       labId: 'skeleton',
@@ -28,79 +31,208 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         text: 'text-sky-900',
         hex: '#0EA5E9',
       },
-      estimatedMinutes: { little: 8, big: 9 },
-      bonusVideo: {
-        youtubeId: 'vRuh9aBwUdM',
-        title: 'Your Super Skeleton!',
-        channel: 'SciShow Kids',
-      },
+      estimatedMinutes: { little: 8, big: 10 },
+      videos: [
+        {
+          youtubeId: 'vRuh9aBwUdM',
+          title: 'Your Super Skeleton!',
+          channel: 'SciShow Kids',
+          summary: 'Jessi and Squeaks explore why we have bones, how joints bend, and how skeletons keep us standing tall.',
+          bestFor: 'all',
+        },
+        {
+          youtubeId: 'VHCCgrNSSOg',
+          title: 'The Skeletal System — Bones for Kids',
+          channel: 'Smile and Learn',
+          summary: 'A guided tour of the skull, spine, ribs, femur, and how calcium and exercise keep bones super strong.',
+          bestFor: 'big',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/skeleton-real.jpg',
+          title: 'Real Mounted Human Skeleton',
+          badge: '📸 Museum Photograph',
+          darkBg: true,
+          caption: {
+            little: 'Look at the real skull, curved ribs, stacked backbone, and long arm and leg bones!',
+            big: 'Real human skeleton photograph: notice how the skull, 12 pairs of ribs, spine, pelvis, and limbs fit together like precision architecture.',
+          },
+        },
+        {
+          src: '/images/anatomy/hand-xray-kid.jpg',
+          title: 'Real X-Ray of an 8-Year-Old’s Hand!',
+          badge: '🩻 Real Kid X-Ray',
+          darkBg: true,
+          caption: {
+            little: 'Count all 27 tiny bones in a kid’s hand! See the little dark gaps near the wrist? That is where kid bones are still growing!',
+            big: 'Actual radiograph of an 8-year-old’s hand! Notice the dark lines near the bone ends—those are cartilage growth plates (epiphyseal plates) where new bone grows taller!',
+          },
+        },
+        {
+          src: '/images/anatomy/chest-xray.jpg',
+          title: 'Real Hospital Chest X-Ray',
+          badge: '🩻 Clinical Radiograph',
+          darkBg: true,
+          caption: {
+            little: 'White ribs wrap around your dark air-filled lungs and the bright heart shadow in the middle!',
+            big: 'Clinical posteroanterior chest radiograph: dense calcium bones absorb X-rays (white) while air-filled lungs let rays pass right through (dark).',
+          },
+        },
+        {
+          src: '/images/anatomy/bones-types.jpg',
+          title: 'The 5 Shapes of Human Bones',
+          badge: '🔬 3D Medical Chart',
+          darkBg: false,
+          caption: {
+            little: 'Bones come in cool shapes! Long bones for legs, flat bones for ribs, and bumpy bones for your spine!',
+            big: 'Scientists classify bones by shape: Long (femur), Short (wrist carpals), Flat (sternum & skull), Irregular (vertebrae), and Sesamoid (kneecap/patella).',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Tap all 5 bone groups on Buddy to hear what they do!',
-        big: 'Tap each of the 5 bone regions on the skeleton to unlock its science secret!',
+        little: 'Tap all 5 numbered bones on the real skeleton photo, and switch to Chest X-Ray!',
+        big: 'Inspect all 5 skeletal regions on the real photograph, test the X-Ray Filter, and compare with the Hospital Chest X-Ray!',
       },
       slides: [
         {
           id: 'hb-skel-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/skeleton-real.jpg',
+            title: 'Real Human Skeleton Photograph',
+            badge: '📸 Real Photo',
+            darkBg: true,
+            caption: {
+              little: 'Your 206 bones are your strong frame inside!',
+              big: 'An adult human skeleton has 206 living bones supporting every muscle and organ.',
+            },
+          },
           title: {
             little: 'Meet Your Inner Frame!',
-            big: 'Why Do We Have a Skeleton?',
+            big: 'Your Living 206-Bone Framework',
           },
           narration: {
             little:
               'If you had no bones, you would be as floppy as a jellyfish! Your skeleton is your strong frame inside that helps you stand tall, jump, and hug!',
             big:
-              'Without bones, your body would flop like a puddle of jelly! Your skeletal system gives you shape, lets you stand upright, and works like a sturdy building frame.',
+              'Without bones, your body would collapse like a jellyfish! Your skeletal system provides a rigid internal scaffold (endoskeleton) so you can stand upright, sprint, and climb.',
+          },
+          tryItNow: {
+            little: 'Gently tap your knuckles and your shin—feel how rock-hard your bones are under your skin!',
+            big: 'Feel along your collarbone (clavicle) from your neck to your shoulder—it acts like a strut holding your shoulders wide!',
           },
           whoaFact: {
             little: 'Babies are born with around 300 soft bones, and some join together as you grow!',
-            big: 'Grown-ups have 206 bones, while babies start with about 300! Many fuse together as you grow.',
+            big: 'Babies start with ~300 softer bones; many fuse together as you grow into 206 adult bones!',
           },
         },
         {
           id: 'hb-skel-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/chest-xray.jpg',
+            title: 'Real Hospital Chest X-Ray',
+            badge: '🩻 Real X-Ray',
+            darkBg: true,
+            caption: {
+              little: 'See the white rib cage wrapping around the lungs and heart!',
+              big: 'Hard calcium ribs block X-rays to show bright white armor around your heart and lungs.',
+            },
+          },
           title: {
             little: 'Built-In Body Armor!',
-            big: 'Bones as Living Armor',
+            big: 'Bones as Living Protective Armor',
           },
           narration: {
             little:
-              'Your skull is like a hard bike helmet for your brain. And your rib cage is like a cozy shield protecting your heart and lungs!',
+              'Your skull is like a hard bike helmet for your brain. And look at this real X-ray: your rib cage is like a cozy shield protecting your heart and lungs!',
             big:
-              'Some bones act like knight armor. Your skull shields your delicate brain, while your curved rib cage wraps around your heart and lungs like a protective cage.',
+              'Certain bones act like medieval armor. Your 22-bone skull shields your delicate brain, while 12 pairs of curved ribs wrap around your heart and lungs like a shock-absorbing cage.',
+          },
+          scienceWord: {
+            term: 'Vertebrae',
+            pronunciation: 'VUR-tuh-bray',
+            meaning: {
+              little: 'The 33 bumpy stacked bones that build your backbone!',
+              big: 'The 33 interlocking ring-shaped bones of your spine that protect your spinal cord.',
+            },
+          },
+          tryItNow: {
+            little: 'Take a giant deep breath with your hands on your sides—feel your ribs expand outward!',
+            big: 'Run your fingers down the middle of your back to feel the ridges of your stacked vertebrae!',
           },
         },
         {
           id: 'hb-skel-s3',
           sceneStep: 2,
+          photo: {
+            src: '/images/anatomy/hand-xray-kid.jpg',
+            title: 'Real X-Ray of an 8-Year-Old’s Hand!',
+            badge: '🩻 Kid Hand X-Ray',
+            darkBg: true,
+            caption: {
+              little: 'Look at all 27 tiny bones and bendy finger joints in a real kid’s hand!',
+              big: 'See the dark lines near the bone ends? Those are growth plates where kids’ bones actively grow longer!',
+            },
+          },
           title: {
-            little: 'Bendy Hinges Called Joints',
-            big: 'Joints Let You Bend & Twist',
+            little: 'Bendy Hinges & Growing Kid Bones!',
+            big: 'Joints & Kids’ Cartilage Growth Plates',
           },
           narration: {
             little:
-              'Bones are hard, so how do you wave or bend your knees? Where two bones meet, there is a bendy spot called a joint—just like a door hinge!',
+              'Bones are hard, so how do you wave or wiggle your fingers? Where two bones meet is a bendy spot called a joint! Look at this real kid hand X-ray—each hand has 27 tiny bones!',
             big:
-              'Solid bones cannot bend on their own! Instead, two bones meet at a joint—like hinges in your knees and elbows or a swivel ball-and-socket in your shoulders and hips.',
+              'Solid bones cannot bend on their own—they meet at joints (like hinge knees/elbows and ball-and-socket shoulders). Even cooler: look at the dark gaps in this 8-year-old’s hand X-ray—those are growth plates turning soft cartilage into new bone as you grow!',
+          },
+          scienceWord: {
+            term: 'Cartilage',
+            pronunciation: 'KAR-tih-lij',
+            meaning: {
+              little: 'Smooth, rubbery padding between bones (and inside your ears and nose tip)!',
+              big: 'Flexible, smooth connective tissue that cushions joints and forms kids’ bone growth plates.',
+            },
+          },
+          tryItNow: {
+            little: 'Wiggle the tip of your nose and bend your ear—that stretchy stuff is cartilage!',
+            big: 'Open and close your fingers while watching the back of your hand—27 bones and dozens of tiny joints moving in sync!',
           },
         },
         {
           id: 'hb-skel-s4',
           sceneStep: 3,
+          photo: {
+            src: '/images/anatomy/bones-types.jpg',
+            title: 'The 5 Shapes of Human Bones',
+            badge: '🔬 3D Medical Chart',
+            darkBg: false,
+            caption: {
+              little: 'Long bones, flat bones, tiny wrist bones, and even your kneecap!',
+              big: 'Each bone shape is engineered for a specific job: leverage, armor, flexibility, or tendon protection.',
+            },
+          },
           title: {
-            little: 'Bones Are Alive!',
-            big: 'Inside Your Living Bones',
+            little: 'Bones Are Alive Inside!',
+            big: 'Living Bone Marrow: Your Blood Factory',
           },
           narration: {
             little:
-              'Surprise! Your bones are alive! Inside big bones is soft bone marrow that makes brand-new blood cells every single day!',
+              'Surprise! Your bones are alive! Inside your big bones is soft, spongy bone marrow that makes millions of brand-new red and white blood cells every single day!',
             big:
-              'Bones look dry in cartoons, but yours are living tissue! Inside large bones lives spongy bone marrow—a tiny factory that builds millions of fresh blood cells every day.',
+              'Bones look dry in Halloween pictures, but yours are living, blood-rich tissue! Inside long and flat bones lives spongy red bone marrow—a 24/7 factory producing millions of fresh blood cells every second.',
+          },
+          scienceWord: {
+            term: 'Bone Marrow',
+            pronunciation: 'Bohn MAIR-oh',
+            meaning: {
+              little: 'Soft jelly-like center inside big bones that makes brand-new blood cells!',
+              big: 'Spongy tissue inside bones containing stem cells that manufacture red blood cells, white blood cells, and platelets.',
+            },
           },
           whoaFact: {
-            little: 'The tiniest bone in your whole body hides inside your ear!',
-            big: 'Your smallest bone (the stapes in your ear) is smaller than a grain of rice, and your longest is your femur (thigh bone)!',
+            little: 'The tiniest bone in your whole body hides inside your ear—smaller than a grain of rice!',
+            big: 'Your smallest bone (the stapes in your middle ear) is 3 mm tiny, while your longest is your femur (thigh bone)!',
           },
         },
       ],
@@ -113,7 +245,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🦴',
           factSummary: {
             little: 'Grown-ups have 206 bones inside their skeleton!',
-            big: 'An adult human skeleton has 206 living bones.',
+            big: 'An adult human skeleton has 206 living bones (babies start with ~300).',
           },
         },
         {
@@ -124,7 +256,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🪖',
           factSummary: {
             little: 'Your skull protects your brain like a helmet.',
-            big: 'The skull acts as hard armor protecting your brain.',
+            big: 'The skull (cranium) acts as hard armor protecting your brain.',
           },
         },
         {
@@ -135,7 +267,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🛡️',
           factSummary: {
             little: 'Your rib cage protects your heart and lungs.',
-            big: 'Your rib cage forms a protective shield around your heart and lungs.',
+            big: '12 pairs of ribs form a protective shield around your heart and lungs.',
           },
         },
         {
@@ -165,11 +297,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'Tap the top of your head—that hard bone!',
-            big: 'Think of the round bony dome at the very top of your skeleton.',
+            big: 'Think of the 22 fused bones forming a bony dome at the top of your skeleton.',
           },
           explanation: {
             little: 'Yay! Your skull is a tough bone helmet keeping your brain safe!',
-            big: 'Spot on! Your skull is made of fused bones that wrap safely around your brain.',
+            big: 'Spot on! Your skull (cranium) wraps completely around your delicate brain.',
           },
         },
         {
@@ -177,7 +309,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-skel-ribs',
           prompt: {
             little: 'What important organs does your rib cage hug and protect?',
-            big: 'Which vital organs sit safely inside your rib cage?',
+            big: 'Which vital organs sit safely inside your thoracic rib cage?',
           },
           options: {
             little: ['Your heart and lungs', 'Your shoes and socks', 'Your ears and nose'],
@@ -190,12 +322,12 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           correctIndex: { little: 0, big: 1 },
           hint: {
-            little: 'Take a deep breath and feel your chest move!',
-            big: 'Feel your chest—what beats and breathes behind your ribs?',
+            little: 'Remember the real chest X-ray—what beats and breathes inside the white ribs?',
+            big: 'Feel your chest—what pumps and inflates behind your 12 pairs of ribs?',
           },
           explanation: {
             little: 'Yes! Your rib cage wraps around your heart and lungs like a shield!',
-            big: 'Exactly! Your 12 pairs of ribs create a bouncy cage around your heart and lungs.',
+            big: 'Exactly! Your 12 pairs of curved ribs protect both your heart and your lungs.',
           },
         },
         {
@@ -216,7 +348,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Awesome! Knees, elbows, and ankles are all bendy joints!',
-            big: 'Nice work! Joints are where bones meet and glide smoothly so you can move.',
+            big: 'Nice work! Joints are cushioned by smooth cartilage so bones glide without grinding.',
           },
         },
         {
@@ -237,18 +369,22 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Woohoo! Grown-ups have 206 bones working together!',
-            big: 'Correct! 206 bones—and more than half of them are in your hands and feet!',
+            big: 'Correct! 206 bones—and over half of them are in your hands and feet!',
           },
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 2. MUSCULAR SYSTEM                                                     */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-muscles',
       order: 2,
       title: 'Mighty Muscles',
       subtitle: {
-        little: '600+ stretchy engines that move your bones!',
-        big: 'How muscle pairs pull, blink, and power every move',
+        little: '600+ stretchy engines that pull your bones!',
+        big: 'Striated fibers, collagen tendons & pull-only muscle pairs',
       },
       emoji: '💪',
       labId: 'muscles',
@@ -260,79 +396,158 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         text: 'text-orange-950',
         hex: '#F97316',
       },
-      estimatedMinutes: { little: 8, big: 9 },
-      bonusVideo: {
-        youtubeId: 'j918PoWWaB0',
-        title: 'How Our Bodies Move',
-        channel: 'SciShow Kids',
-      },
+      estimatedMinutes: { little: 8, big: 10 },
+      videos: [
+        {
+          youtubeId: 'j918PoWWaB0',
+          title: 'How Do Our Bodies Move?',
+          channel: 'SciShow Kids',
+          summary: 'Learn how muscles, tendons, and bones team up every time you jump, wave, or run!',
+          bestFor: 'all',
+        },
+        {
+          youtubeId: 'Vnj9Ay6xmOk',
+          title: 'How Your Muscles Grow? — Dr. Binocs',
+          channel: 'Peekaboo Kidz',
+          summary: 'Discover what happens to microscopic muscle fibers when you play, exercise, eat protein, and sleep!',
+          bestFor: 'big',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/muscles.jpg',
+          title: 'Real 3D Arm Muscles & White Tendons',
+          badge: '🔬 3D Anatomy',
+          darkBg: true,
+          caption: {
+            little: 'See the red striped muscles and shiny white tendon ropes attaching them to the arm bone!',
+            big: 'Notice the striated red fibers of the deltoid, biceps brachii, and triceps brachii transitioning into pearly white collagen tendons.',
+          },
+        },
+        {
+          src: '/images/anatomy/muscle-fibers.jpg',
+          title: 'Zoom Inside a Skeletal Muscle Bundle',
+          badge: '🔬 Microscopic Zoom',
+          darkBg: false,
+          caption: {
+            little: 'One big muscle is actually made of thousands of tiny stretchy threads bundled together like a rope!',
+            big: 'A skeletal muscle is packed with bundles (fascicles) of thread-like muscle fibers containing microscopic sliding filaments that pull together!',
+          },
+        },
+        {
+          src: '/images/anatomy/full-body.jpg',
+          title: 'Muscles Wrapping the Whole Body',
+          badge: '🔬 Full-Body View',
+          darkBg: true,
+          caption: {
+            little: 'Strong muscles wrap around your arms, legs, shoulders, and core so you can sprint and climb!',
+            big: 'Over 600 skeletal muscles cover your frame—your biggest is the gluteus maximus in your hip, and your strongest by force is your jaw muscle!',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Tap FLEX and RELAX to watch the arm muscles take turns pulling!',
-        big: 'Experiment with FLEX and RELAX to see why muscles always work in pull-only pairs!',
+        little: 'Tap the 4 numbered spots on the real arm muscles and slide the Pull Force bar!',
+        big: 'Inspect all 4 real anatomical structures (Biceps, Triceps, Deltoid, Tendons) and test agonist vs. antagonist pull tension!',
       },
       slides: [
         {
           id: 'hb-musc-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/muscles.jpg',
+            title: 'Realistic 3D Arm Musculature',
+            badge: '🔬 3D Anatomy',
+            darkBg: true,
+            caption: {
+              little: 'Over 600 red stretchy muscles power every move you make!',
+              big: 'Skeletal muscles attach across joints via tough white tendons to pull bones like levers.',
+            },
+          },
           title: {
-            little: 'Your Body’s Movers!',
-            big: 'Over 600 Mighty Muscles',
+            little: 'Your Body’s 600+ Movers!',
+            big: 'Over 600 Mighty Skeletal Muscles',
           },
           narration: {
             little:
-              'Bones cannot move by themselves—they need helpers! You have more than 600 stretchy muscles attached to your bones to help you run, smile, and wiggle!',
+              'Bones cannot move by themselves—they need helpers! You have more than 600 stretchy red muscles strapped onto your bones so you can run, hug, blink, and grin!',
             big:
-              'Your skeleton is the frame, but muscles are the engines! You have over 600 skeletal muscles strapped to your bones so you can sprint, climb, and even smile.',
+              'Your skeleton is the rigid frame, but muscles are the biological engines! Over 600 skeletal muscles wrap around your bones, turning food energy into pulling force.',
+          },
+          tryItNow: {
+            little: 'Smile as wide as you can, then wiggle your eyebrows—you just used over 15 tiny face muscles!',
+            big: 'Clench your jaw gently while touching your cheeks—that bulging muscle (the masseter) is your strongest muscle by bite force!',
           },
         },
         {
           id: 'hb-musc-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/muscle-fibers.jpg',
+            title: 'Zoom Inside a Skeletal Muscle',
+            badge: '🔬 Microscopic Zoom',
+            darkBg: false,
+            caption: {
+              little: 'Like a giant rope made of thousands of tiny stretchy strings!',
+              big: 'Muscle → Fascicle → Muscle Fiber: microscopic strands slide past each other to contract.',
+            },
+          },
           title: {
-            little: 'Muscles Only Pull!',
-            big: 'The Pull-Only Secret',
+            little: 'Muscles Only Pull — Never Push!',
+            big: 'How Muscle Fibers Contract & Pull',
           },
           narration: {
             little:
-              'Here is a cool trick: muscles can PULL, just like pulling a rope, but they can never push! When you flex your arm, your front muscle gets short and bumpy!',
+              'Here is a wild secret: muscles can ONLY pull, like pulling a rope—they can NEVER push! Inside every muscle are thousands of tiny threads tied to your bones by tough white cords called tendons.',
             big:
-              'Here is a wild rule of physics in your body: muscles can only PULL (contract)—they never push! When your bicep contracts, it shortens and pulls your forearm up.',
+              'Look at this zoom inside a real muscle: bundles of microscopic fibers slide together to shorten (contract) and pull on white collagen tendons anchored into bone. Because fibers can only pull, muscles never push!',
           },
-          whoaFact: {
-            little: 'Rope-like cords called tendons tie your muscles tightly to your bones!',
-            big: 'Strong white cords called tendons anchor your muscles onto your bones. Feel the thick tendon behind your ankle!',
+          scienceWord: {
+            term: 'Tendon',
+            pronunciation: 'TEN-dun',
+            meaning: {
+              little: 'Super-strong white rope that ties a red muscle tightly onto a hard bone!',
+              big: 'Tough, fibrous cord of collagen tissue that anchors skeletal muscle to bone.',
+            },
+          },
+          tryItNow: {
+            little: 'Pinch the thick cord right above the back of your heel—that is your giant Achilles tendon!',
+            big: 'Feel behind your ankle (Achilles tendon) and inside your elbow crease while flexing—those firm cords are real tendons pulling bone!',
           },
         },
         {
           id: 'hb-musc-s3',
           sceneStep: 2,
           title: {
-            little: 'Muscle Teamwork!',
-            big: 'Antagonistic Muscle Pairs',
+            little: 'Buddy Muscle Teamwork!',
+            big: 'Agonist & Antagonist Muscle Pairs',
           },
           narration: {
             little:
-              'Because muscles only pull, they work in buddy pairs! One muscle pulls your arm UP, and the buddy muscle on the back pulls your arm straight again!',
+              'Since muscles can only pull, they work in buddy pairs! Your front bicep pulls your arm UP, and your back tricep pulls your arm straight again!',
             big:
-              'Since muscles cannot push, they work in teams! When your bicep pulls your arm up, your tricep relaxes. To straighten your arm, your tricep pulls while your bicep relaxes!',
+              'Because muscles only pull, every bending joint needs an opposing pair! When your biceps brachii contracts to bend your elbow, your triceps brachii relaxes. To straighten your arm, they switch roles!',
+          },
+          tryItNow: {
+            little: 'Put one hand on the front of your upper arm and flex—feel your bicep get short and bumpy!',
+            big: 'Hold both the front (bicep) and back (tricep) of your upper arm while bending and straightening—feel them take turns tightening!',
           },
         },
         {
           id: 'hb-musc-s4',
           sceneStep: 3,
           title: {
-            little: 'Muscles That Work While You Sleep',
-            big: 'Voluntary vs. Involuntary Muscles',
+            little: '3 Types of Muscles — Even While You Sleep!',
+            big: 'Skeletal, Smooth & Cardiac Muscles',
           },
           narration: {
             little:
-              'You choose when to jump or wave. But some muscles, like your heart and tummy, work automatically all day and night without you even thinking!',
+              'You choose when to jump with skeletal muscles. But smooth muscles in your tummy and your cardiac heart muscle work automatically all day and night while you sleep!',
             big:
-              'You control voluntary muscles when you kick a ball. Meanwhile, smooth muscles in your stomach and your cardiac heart muscle work automatically 24/7!',
+              'You have 3 distinct muscle types: Voluntary Skeletal muscle (moves bones), Involuntary Smooth muscle (squeezes food through your stomach & intestines), and Cardiac muscle (your tireless heart!).',
           },
           whoaFact: {
-            little: 'Your hardest-working muscle is your heart—it never takes a nap!',
-            big: 'Your eye muscles move more than 100,000 times a day, and your heart muscle never rests for your entire life!',
+            little: 'When you play hard and sleep well, your body repairs tiny muscle threads to make them even stronger!',
+            big: 'Exercise creates microscopic tears in muscle fibers—then protein and sleep rebuild them thicker and stronger!',
           },
         },
       ],
@@ -345,7 +560,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '💪',
           factSummary: {
             little: 'You have over 600 muscles helping your body move!',
-            big: 'Over 600 muscles work together to move every part of your body.',
+            big: 'Over 600 skeletal muscles work together to move every part of your body.',
           },
         },
         {
@@ -356,7 +571,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🪢',
           factSummary: {
             little: 'Muscles always pull on bones—they never push.',
-            big: 'Muscles only contract (pull) on bones; they work in pairs to pull both ways.',
+            big: 'Muscles only contract (pull) on bones; they work in opposing pairs.',
           },
         },
         {
@@ -367,7 +582,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🔗',
           factSummary: {
             little: 'Tendons connect your muscles to your bones.',
-            big: 'Tendons are tough cords that attach muscles to bones.',
+            big: 'Collagen tendons are tough cords that attach muscles to bones.',
           },
         },
         {
@@ -378,7 +593,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '💓',
           factSummary: {
             little: 'Your heart and tummy muscles work on their own!',
-            big: 'Involuntary muscles like your heart and stomach work without you thinking.',
+            big: 'Involuntary cardiac and smooth muscles work automatically 24/7.',
           },
         },
       ],
@@ -388,7 +603,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-musc-pull',
           prompt: {
             little: 'Can a muscle push a bone, or can it ONLY pull a bone?',
-            big: 'How do muscles move your bones?',
+            big: 'How do skeletal muscles move your bones?',
           },
           options: {
             little: ['Only PULL!', 'Only push!', 'They fly like birds!'],
@@ -406,19 +621,19 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'You got it! Muscles only pull, so they team up in pairs!',
-            big: 'Correct! Muscles only pull, which is why your bicep and tricep work as a pair.',
+            big: 'Correct! Muscles only contract (pull), which is why biceps and triceps work as an opposing pair.',
           },
         },
         {
           id: 'q-musc-2',
           cardId: 'card-musc-tendon',
           prompt: {
-            little: 'What strong cord ties a muscle to a bone?',
-            big: 'What tough, rope-like tissue connects a muscle to a bone?',
+            little: 'What strong white cord ties a muscle to a bone?',
+            big: 'What tough, rope-like collagen tissue connects a muscle to a bone?',
           },
           options: {
             little: ['A Tendon', 'A Shoelace', 'A Feather'],
-            big: ['A Cartilage', 'A Tendon', 'A Vein', 'A Rib'],
+            big: ['Cartilage', 'A Tendon', 'A Vein', 'A Rib'],
           },
           correctIndex: { little: 0, big: 1 },
           hint: {
@@ -427,7 +642,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Awesome! Tendons hold muscles tightly onto bones!',
-            big: 'Right! Tendons act like super-strong cables connecting muscles to bones.',
+            big: 'Right! Tendons transmit pulling force from muscle fibers straight to bone.',
           },
         },
         {
@@ -435,7 +650,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-musc-count',
           prompt: {
             little: 'About how many muscles are inside your body?',
-            big: 'Roughly how many muscles do you have in your body?',
+            big: 'Roughly how many skeletal muscles do you have in your body?',
           },
           options: {
             little: ['Over 600 muscles!', 'Just 2 muscles', 'Only 10 muscles'],
@@ -448,7 +663,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Yes! Over 600 muscles help you run, blink, and grin!',
-            big: 'Nailed it! Over 600 muscles power every tiny blink and giant leap.',
+            big: 'Nailed it! Over 600 skeletal muscles power every blink, smile, and sprint.',
           },
         },
         {
@@ -460,32 +675,31 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           options: {
             little: ['Your Heart', 'Your Thumb', 'Your Foot'],
-            big: [
-              'Your bicep',
-              'Your calf muscle',
-              'Your heart',
-              'Your finger muscle',
-            ],
+            big: ['Your bicep', 'Your calf muscle', 'Your heart', 'Your finger muscle'],
           },
           correctIndex: { little: 0, big: 2 },
           hint: {
             little: 'Put your hand on your chest—thump-thump!',
-            big: 'It pumps blood every second without you ever telling it to!',
+            big: 'Cardiac muscle pumps blood every second without you thinking about it!',
           },
           explanation: {
             little: 'Great job! Your heart muscle pumps all day and all night!',
-            big: 'Spot on! Your cardiac heart muscle beats automatically nonstop!',
+            big: 'Spot on! Your cardiac heart muscle beats automatically nonstop for your whole life!',
           },
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 3. CIRCULATORY SYSTEM & HEART                                          */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-heart',
       order: 3,
       title: 'The Pumping Heart',
       subtitle: {
         little: 'Thump-thump! Your heart delivers oxygen everywhere!',
-        big: 'Your Circulatory Highway: heart, blood vessels & oxygen',
+        big: '4 chambers, one-way valves, 60,000 miles of vessels & blood cells',
       },
       emoji: '❤️',
       labId: 'heart',
@@ -498,74 +712,163 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         hex: '#F43F5E',
       },
       estimatedMinutes: { little: 8, big: 10 },
-      bonusVideo: {
-        youtubeId: 'tF9-jLZNM10',
-        title: 'How to Feel Your Heart Beat',
-        channel: 'SciShow Kids',
-      },
+      videos: [
+        {
+          youtubeId: 'tF9-jLZNM10',
+          title: 'How to Feel Your Heart Beat',
+          channel: 'SciShow Kids',
+          summary: 'Find your own pulse and discover why your heart beats faster when you jump and play!',
+          bestFor: 'little',
+        },
+        {
+          youtubeId: '_eVG45_iF9U',
+          title: 'How Your Heart Works',
+          channel: 'Nemours KidsHealth',
+          summary: 'Follow a drop of blood through the heart’s four rooms (atria & ventricles), lungs, arteries, and veins!',
+          bestFor: 'all',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/heart-3d.jpg',
+          title: '3D Anterior Surface of the Human Heart',
+          badge: '🫀 3D Anatomy',
+          darkBg: false,
+          caption: {
+            little: 'See the giant red Arch of Aorta on top sending fresh blood out, and the blue Vena Cava bringing blood back!',
+            big: 'Notice the branching coronary arteries right on the outside of the heart—they feed the hard-working heart muscle itself!',
+          },
+        },
+        {
+          src: '/images/anatomy/heart-chambers.jpg',
+          title: 'Cutaway Inside All 4 Heart Chambers!',
+          badge: '🔬 3D Cross-Section',
+          darkBg: false,
+          caption: {
+            little: 'Peek inside! Your heart has 4 cozy rooms and one-way doors (valves) that make the "lub-dub" sound!',
+            big: 'Blue deoxygenated blood enters the Right Atrium → Right Ventricle → Lungs; bright red oxygenated blood returns to the Left Atrium → powerful Left Ventricle → Aorta!',
+          },
+        },
+        {
+          src: '/images/anatomy/blood-cells-sem.jpg',
+          title: 'Real Blood Cells Under an Electron Microscope',
+          badge: '🔬 Real NCI SEM Photo',
+          darkBg: true,
+          caption: {
+            little: 'Left: Red Blood Cell (carries oxygen)! Middle: Yellow Platelet (stops bleeding)! Right: Blue White Blood Cell (fights germs)!',
+            big: 'Actual National Cancer Institute SEM micrograph: biconcave erythrocyte (red), clotting thrombocyte/platelet (yellow), and immune leukocyte (blue).',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Switch between Resting and Jumping Jacks, and tap the Heart to pump!',
-        big: 'Compare Resting vs. Exercise heart rate and trace red & blue blood cells!',
+        little: 'Test all 4 speeds on the real 3D heart, watch the green EKG line, and view Real Blood Cells!',
+        big: 'Compare cardiac output (L/min) and live ECG waveforms from 60 to 170 BPM, then switch to the NCI Electron Micrograph!',
       },
       slides: [
         {
           id: 'hb-heart-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/heart-3d.jpg',
+            title: '3D Anterior Human Heart',
+            badge: '🫀 3D Anatomy',
+            darkBg: false,
+            caption: {
+              little: 'About the size of your fist—beating 100,000 times a day!',
+              big: 'A hollow muscular double-pump with major vessels (Aorta, Vena Cava, Pulmonary Trunk) at the top.',
+            },
+          },
           title: {
             little: 'A Fist-Sized Superhero Pump',
-            big: 'Meet Your Circulatory Pump',
+            big: 'Your Tireless Muscular Double-Pump',
           },
           narration: {
             little:
               'Make a fist with your hand—that is how big your heart is! Every single thump-thump squeezes blood through tiny tubes to every corner of your body!',
             big:
-              'Clench your fist: your heart is roughly that size! It is a mighty hollow muscle that pumps blood on a continuous loop through your entire body.',
+              'Clench your fist: your heart is roughly that size! Sitting slightly left of center behind your sternum, it beats about 100,000 times every day—over 35 million times a year!',
+          },
+          tryItNow: {
+            little: 'Place your hand flat over the center-left of your chest and sit super still—can you feel it thump?',
+            big: 'Press 2 gentle fingers (not your thumb!) on the side of your neck under your jaw to feel your real arterial pulse!',
           },
         },
         {
           id: 'hb-heart-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/heart-chambers.jpg',
+            title: 'Inside the 4 Chambers & Valves',
+            badge: '🔬 3D Cutaway',
+            darkBg: false,
+            caption: {
+              little: 'Two rooms on top (Atria) and two strong rooms on the bottom (Ventricles)!',
+              big: 'One-way valves (Tricuspid, Pulmonary, Mitral, Aortic) snap shut after each squeeze—creating the "lub-dub" heartbeat!',
+            },
+          },
           title: {
-            little: 'The Blood Delivery Truck',
-            big: 'Red Blood Cells Carry Oxygen',
+            little: '4 Rooms & One-Way Doors Inside!',
+            big: 'Inside the 4 Chambers & Heart Valves',
           },
           narration: {
             little:
-              'What is blood delivering? Oxygen from your lungs and yummy energy from your food! Red blood cells are like tiny delivery trucks zooming down blood highways!',
+              'Peek inside this real 3D cutaway! Your heart has 4 rooms—2 upstairs and 2 downstairs—with little one-way flap doors called valves that snap shut to make the "lub-dub" sound!',
             big:
-              'Why does blood travel everywhere? Red blood cells pick up fresh oxygen in your lungs and deliver it—along with nutrients—to every muscle, brain cell, and toe!',
+              'Your heart is actually TWO side-by-side pumps! The right side pumps used blood to your lungs for oxygen. The thicker left side blasts fresh oxygen-rich blood through your entire body. One-way valves prevent blood from flowing backward!',
           },
-          whoaFact: {
-            little: 'If you lined up all your blood tubes, they could wrap around Earth twice!',
-            big: 'You have about 60,000 miles of blood vessels inside you—enough to circle planet Earth more than twice!',
+          scienceWord: {
+            term: 'Ventricle',
+            pronunciation: 'VEN-trih-kul',
+            meaning: {
+              little: 'The two strong bottom rooms of your heart that squeeze blood out!',
+              big: 'The muscular lower chambers of the heart that pump blood to the lungs (right) and the body (left).',
+            },
           },
         },
         {
           id: 'hb-heart-s3',
           sceneStep: 2,
+          photo: {
+            src: '/images/anatomy/blood-cells-sem.jpg',
+            title: 'Real Blood Cells (Electron Microscope)',
+            badge: '🔬 Real NCI SEM',
+            darkBg: true,
+            caption: {
+              little: 'Red donut cells carry oxygen, yellow platelets make scabs, and blue white cells fight germs!',
+              big: 'A single drop of blood holds about 5 million biconcave red blood cells packed with iron-rich hemoglobin!',
+            },
+          },
           title: {
-            little: 'Two-Way Blood Roads',
-            big: 'Arteries Go Away, Veins Return',
+            little: 'Zoom Into Real Blood Cells!',
+            big: 'Red Cells, Platelets & White Blood Cells',
           },
           narration: {
             little:
-              'Blood travels out of your heart on fast roads called arteries, and comes back home to get more oxygen on return roads called veins!',
+              'Look at this REAL microscope picture! Red blood cells look like squishy red donuts carrying fresh oxygen. Yellow platelets patch up scraped knees, and blue white blood cells chase germs!',
             big:
-              'Your circulatory system has two main highways: Arteries carry oxygen-rich blood AWAY from the heart, while Veins bring used blood BACK to the heart and lungs.',
+              'This real National Cancer Institute electron micrograph shows the 3 heroes in every drop of blood: iron-rich red blood cells (carrying O₂), sticky platelets (sealing cuts), and white blood cells (immune defense)!',
+          },
+          whoaFact: {
+            little: 'If you lined up all your blood tubes, they could wrap around planet Earth MORE than twice!',
+            big: 'You have ~60,000 miles of arteries, veins, and microscopic capillaries—enough to circle Earth twice!',
           },
         },
         {
           id: 'hb-heart-s4',
           sceneStep: 3,
           title: {
-            little: 'Fast Beats When You Play!',
-            big: 'Why Exercise Speeds Up Your Heart',
+            little: 'Arteries Go Away, Veins Come Back!',
+            big: 'Arteries, Veins & Exercise Heart Rate',
           },
           narration: {
             little:
-              'When you run or do jumping jacks, your muscles get hungry for extra oxygen! So your heart pumps faster—thump-thump-thump—to keep up!',
+              'Remember this easy trick: A is for Artery, A is for AWAY from the heart! Veins bring blood BACK home. When you run and jump, your heart speeds up to bring extra oxygen!',
             big:
-              'When you sprint or dance, your muscles burn more energy and need extra oxygen fast. Your brain signals your heart to beat faster and push more blood!',
+              'Arteries carry high-pressure oxygenated blood AWAY from the heart; Veins return used blood BACK. When you sprint, muscles burn more fuel and demand oxygen fast—doubling or tripling your cardiac output!',
+          },
+          tryItNow: {
+            little: 'Do 10 big jumping jacks right now, then feel your chest—did your heartbeat speed up?!',
+            big: 'Count your pulse for 10 seconds sitting down, then do 15 jumping jacks and count again—multiply by 6 for your BPM!',
           },
         },
       ],
@@ -578,7 +881,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '✊',
           factSummary: {
             little: 'Your heart is about the size of your own closed fist.',
-            big: 'Your heart muscle is roughly the size of your clenched fist.',
+            big: 'Your 4-chambered heart muscle is roughly the size of your clenched fist.',
           },
         },
         {
@@ -588,8 +891,8 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           title: 'Oxygen Delivery',
           emoji: '🚚',
           factSummary: {
-            little: 'Blood carries fresh oxygen and food energy to your body.',
-            big: 'Red blood cells transport oxygen from the lungs to every cell in your body.',
+            little: 'Red blood cells carry fresh oxygen and food energy to your body.',
+            big: 'Biconcave red blood cells carry oxygen via hemoglobin to every cell.',
           },
         },
         {
@@ -611,7 +914,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🏃',
           factSummary: {
             little: 'Running makes your heart beat faster to bring extra oxygen.',
-            big: 'Exercise makes your heart pump faster so working muscles get extra oxygen.',
+            big: 'Exercise boosts heart rate and cardiac output to fuel working muscles.',
           },
         },
       ],
@@ -634,7 +937,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Yes! Your heart is about the size of your own fist!',
-            big: 'Right on! As you grow bigger, your heart grows along with your fist.',
+            big: 'Right on! And inside that fist-sized pump sit 4 muscular chambers and 4 one-way valves.',
           },
         },
         {
@@ -655,7 +958,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Woohoo! Red blood cells carry fresh oxygen to every part of you!',
-            big: 'Correct! Red blood cells carry oxygen from your lungs to power every cell.',
+            big: 'Correct! Iron-rich hemoglobin inside red blood cells binds oxygen in your lungs.',
           },
         },
         {
@@ -676,7 +979,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Awesome! A for Artery, A for Away!',
-            big: 'Spot on! Arteries go Away from the heart, and veins bring blood back.',
+            big: 'Spot on! Arteries (like the giant Aorta) go Away from the heart, and Veins bring blood back.',
           },
         },
         {
@@ -702,18 +1005,22 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Yes! Your heart pumps faster to cheer on your running muscles!',
-            big: 'Exactly! Working muscles demand more oxygen, so your heart speeds up delivery.',
+            big: 'Exactly! Working muscles demand more oxygen, so your heart speeds up cardiac output.',
           },
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 4. RESPIRATORY SYSTEM & LUNGS                                          */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-lungs',
       order: 4,
       title: 'Breathe In, Breathe Out',
       subtitle: {
         little: 'Spongy pink lungs that fill up like balloons!',
-        big: 'Your Respiratory System: trachea, lungs & diaphragm',
+        big: 'Trachea, bronchial tree, 300M alveoli & diaphragm mechanics',
       },
       emoji: '🫁',
       labId: 'lungs',
@@ -725,75 +1032,172 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         text: 'text-teal-950',
         hex: '#14B8A6',
       },
-      estimatedMinutes: { little: 8, big: 9 },
-      bonusVideo: {
-        youtubeId: 'mOKmjYwfDGU',
-        title: 'The Respiratory System',
-        channel: 'The Dr. Binocs Show (Peekaboo Kidz)',
-      },
+      estimatedMinutes: { little: 8, big: 10 },
+      videos: [
+        {
+          youtubeId: 'mOKmjYwfDGU',
+          title: 'The Respiratory System — Dr. Binocs',
+          channel: 'Peekaboo Kidz',
+          summary: 'Follow a breath of air down your windpipe into your lungs and watch the diaphragm in action!',
+          bestFor: 'little',
+        },
+        {
+          youtubeId: '0giiDDBJVQU',
+          title: 'How Your Lungs Work',
+          channel: 'Nemours KidsHealth',
+          summary: 'Explore the trachea, bronchioles, microscopic alveoli air sacs, and how voice boxes make sound!',
+          bestFor: 'all',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/lungs.jpg',
+          title: '3D Lungs, Bronchial Tree & Diaphragm',
+          badge: '🫁 3D Anatomy',
+          darkBg: true,
+          caption: {
+            little: 'See the white ringed windpipe, the pink branching air tree inside both lungs, and the curved diaphragm muscle underneath!',
+            big: 'Notice the ringed cartilaginous trachea, branching bronchial tree, the smaller 2-lobed left lung (cardiac notch), and the muscular thoracic diaphragm.',
+          },
+        },
+        {
+          src: '/images/anatomy/trachea-alveoli.jpg',
+          title: 'Close-Up of Trachea & Bronchial Airways',
+          badge: '🔬 3D Medical Chart',
+          darkBg: false,
+          caption: {
+            little: 'Air tubes branch smaller and smaller until they reach millions of tiny bubbles called alveoli!',
+            big: 'Detailed anatomy of the larynx (voice box), C-shaped tracheal rings, primary bronchi, and microscopic alveoli where O₂ enters the blood.',
+          },
+        },
+        {
+          src: '/images/anatomy/chest-xray.jpg',
+          title: 'Real Lungs on a Hospital X-Ray',
+          badge: '🩻 Real X-Ray',
+          darkBg: true,
+          caption: {
+            little: 'The two big dark shapes inside the white ribs are real air-filled lungs!',
+            big: 'Because air lets X-rays pass right through, healthy inflated lungs look dark on a real radiograph while the dome of the diaphragm curves cleanly below.',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Press BREATHE IN and BREATHE OUT to watch your lungs and belly muscle move!',
-        big: 'Control Inhalation and Exhalation to see how your diaphragm drives every breath!',
+        little: 'Press Inhale and Exhale to watch the real 3D lungs expand, and tap all 4 numbered spots!',
+        big: 'Control the Spirometer (1,200–2,400 mL) and inspect the trachea, bronchial tree, cardiac notch, and diaphragm!',
       },
       slides: [
         {
           id: 'hb-lung-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/lungs.jpg',
+            title: '3D Lungs, Trachea & Diaphragm',
+            badge: '🫁 3D Anatomy',
+            darkBg: true,
+            caption: {
+              little: 'Two spongy pink lungs fill up with fresh air 20,000 times a day!',
+              big: 'Air descends the ringed trachea into two spongy lungs; your left lung is slightly smaller to leave space for your heart.',
+            },
+          },
           title: {
             little: 'Two Spongy Air Heroes',
-            big: 'Your Spongy Pair of Lungs',
+            big: 'Your Spongy Pair of Lungs & Windpipe',
           },
           narration: {
             little:
-              'Take a big, deep breath! Where did that air go? Down your windpipe into two squishy, pink sponges inside your chest called your lungs!',
+              'Take a big, deep breath! Where did that air go? Down your ringed windpipe into two squishy, pink sponges inside your chest called your lungs!',
             big:
-              'When you inhale, air travels through your nose or mouth, down your ribbed windpipe (trachea), and fills two spongy pink lungs inside your chest.',
+              'Every breath enters your nose (which warms and filters dust!), travels down your cartilaginous windpipe (trachea), and fills two spongy pink lungs inside your rib cage.',
           },
           whoaFact: {
             little: 'Your left lung is a tiny bit smaller to leave cozy room for your heart!',
-            big: 'Your left lung is slightly smaller than your right lung—making extra space for your heart!',
+            big: 'Your right lung has 3 lobes, while your left lung has 2 lobes and a curved "cardiac notch" to fit your heart!',
           },
         },
         {
           id: 'hb-lung-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/trachea-alveoli.jpg',
+            title: 'Inside the Trachea & Airway Tree',
+            badge: '🔬 3D Medical Zoom',
+            darkBg: false,
+            caption: {
+              little: 'Your airway branches like an upside-down tree into tiny air bubbles!',
+              big: 'Bronchi branch over 20 times into microscopic alveoli sacs wrapped in tiny blood capillaries.',
+            },
+          },
           title: {
-            little: 'The Secret Breathing Muscle',
-            big: 'How Your Diaphragm Works',
+            little: '300 Million Tiny Air Bubbles!',
+            big: 'Alveoli: Where Oxygen Jumps Into Blood',
           },
           narration: {
             little:
-              'Under your lungs lives a flat dome muscle called your diaphragm. When it pulls DOWN, your lungs puff up with air! When it pushes UP, air whooshes out!',
+              'Inside your lungs, air tubes branch like a tree into 300 million microscopic bubbles called alveoli! They hand fresh OXYGEN to your blood and breathe out waste CARBON DIOXIDE that trees love!',
             big:
-              'Lungs have no muscles of their own! A dome-shaped muscle beneath them called the diaphragm pulls downward to suck air in, then relaxes upward to push air out.',
+              'Your airways branch like an inverted tree ending in ~300 million grape-like sacs called alveoli. Their walls are only one cell thick—allowing fresh O₂ to diffuse into red blood cells while waste CO₂ exits!',
+          },
+          scienceWord: {
+            term: 'Alveoli',
+            pronunciation: 'al-VEE-oh-lye',
+            meaning: {
+              little: 'Millions of tiny grape-like air bubbles inside your lungs!',
+              big: 'Microscopic air sacs at the tips of bronchioles where oxygen and carbon dioxide swap with the blood.',
+            },
           },
         },
         {
           id: 'hb-lung-s3',
           sceneStep: 2,
           title: {
-            little: 'Good Air In, Waste Air Out',
-            big: 'Trading Oxygen for Carbon Dioxide',
+            little: 'The Secret Breathing Muscle',
+            big: 'How Your Diaphragm Powers Every Breath',
           },
           narration: {
             little:
-              'Your body keeps the fresh OXYGEN from the air you breathe in, and breathes out leftover gas called CARBON DIOXIDE—which trees love to breathe!',
+              'Under your lungs lives a flat dome muscle called your diaphragm. When it pulls DOWN, your lungs puff up with air! When it pushes UP, air whooshes out!',
             big:
-              'Inside millions of tiny air bubbles (alveoli), your lungs trade fresh Oxygen into your blood and collect waste gas called Carbon Dioxide for you to exhale!',
+              'Lungs have no muscles of their own! A dome-shaped sheet of muscle underneath—your diaphragm—flattens downward to lower air pressure so outside air rushes in, then relaxes upward to exhale.',
+          },
+          scienceWord: {
+            term: 'Diaphragm',
+            pronunciation: 'DY-uh-fram',
+            meaning: {
+              little: 'The curved muscle floor under your lungs that pulls air in and pushes it out!',
+              big: 'The dome-shaped breathing muscle separating your chest from your belly.',
+            },
+          },
+          tryItNow: {
+            little: 'Put your hand on your belly and take a giant belly breath—feel your belly puff out as your diaphragm pulls down!',
+            big: 'Place one hand on your lower ribs and inhale slowly—feel your diaphragm and intercostal rib muscles expand your chest!',
           },
         },
         {
           id: 'hb-lung-s4',
           sceneStep: 3,
+          photo: {
+            src: '/images/anatomy/chest-xray.jpg',
+            title: 'Real Air-Filled Lungs on X-Ray',
+            badge: '🩻 Real X-Ray',
+            darkBg: true,
+            caption: {
+              little: 'Air flowing back up your windpipe also wiggles your voice box so you can sing!',
+              big: 'Exhaled air vibrates vocal cords inside your larynx (at the top of the trachea) to create speech and music!',
+            },
+          },
           title: {
             little: 'Voice Box Magic!',
-            big: 'How Air Helps You Sing & Speak',
+            big: 'How Exhaled Air Lets You Speak & Sing',
           },
           narration: {
             little:
-              'Put two fingers gently on your throat and hum! Air rushing past tiny flaps in your throat makes them wiggle so you can talk, laugh, and sing!',
+              'Air rushing back up your windpipe also passes two stretchy bands in your throat—your voice box! When they wiggle, you can talk, whisper, laugh, and sing!',
             big:
-              'As air flows back up your trachea, it vibrates vocal cords in your voice box (larynx). That vibration is what creates your voice when you speak or sing!',
+              'At the top of your trachea sits your larynx (voice box) holding two elastic vocal cords. Exhaled air vibrates them hundreds of times per second to create your unique voice!',
+          },
+          tryItNow: {
+            little: 'Put two fingers gently on the front of your throat and hum "Mmmmm!"—feel the buzz!',
+            big: 'Touch your throat while humming a low note, then a high note—feel your vocal cords tighten to vibrate faster!',
           },
         },
       ],
@@ -805,8 +1209,8 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           title: 'The Windpipe (Trachea)',
           emoji: '🌬️',
           factSummary: {
-            little: 'Air slides down your windpipe to reach your lungs.',
-            big: 'Your trachea (windpipe) is the ringed tube carrying air to your lungs.',
+            little: 'Air slides down your ringed windpipe to reach your lungs.',
+            big: 'Your trachea (windpipe) is the cartilage-ringed tube carrying air to your lungs.',
           },
         },
         {
@@ -828,7 +1232,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🌳',
           factSummary: {
             little: 'We breathe IN oxygen and breathe OUT carbon dioxide.',
-            big: 'Lungs absorb oxygen into the blood and exhale waste carbon dioxide.',
+            big: 'Alveoli absorb oxygen into blood and exhale waste carbon dioxide.',
           },
         },
         {
@@ -839,7 +1243,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🫁',
           factSummary: {
             little: 'Your left lung is smaller to leave room for your heart!',
-            big: 'Your left lung is slightly smaller than your right lung to make space for your heart.',
+            big: 'Your left lung has 2 lobes and a cardiac notch to make space for your heart.',
           },
         },
       ],
@@ -861,8 +1265,8 @@ export const HUMAN_BODY_SEGMENT: Segment = {
             big: 'Starts with "Dia..." and sits right under your rib cage!',
           },
           explanation: {
-            little: 'Hooray! Your diaphragm helps fill your lungs like bellows!',
-            big: 'Correct! When your diaphragm flattens down, air rushes into your lungs.',
+            little: 'Hooray! Your diaphragm pulls down to fill your lungs with air!',
+            big: 'Correct! When your diaphragm flattens down, chest pressure drops and air rushes in.',
           },
         },
         {
@@ -870,7 +1274,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-lung-co2',
           prompt: {
             little: 'When you breathe OUT, what waste gas leaves your lungs (that trees love)?',
-            big: 'Which gas do your lungs breathe out as waste for plants to use?',
+            big: 'Which waste gas do your alveoli exhale for plants and trees to absorb?',
           },
           options: {
             little: ['Carbon Dioxide', 'Orange Soda', 'Snowflakes'],
@@ -879,11 +1283,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'It starts with C—Carbon Di-ox-ide!',
-            big: 'Abbreviated CO₂—plants absorb it to make food!',
+            big: 'Abbreviated CO₂—plants absorb it during photosynthesis!',
           },
           explanation: {
             little: 'Great job! You breathe in oxygen and breathe out carbon dioxide!',
-            big: 'Spot on! You exhale carbon dioxide, and plants turn it right back into oxygen!',
+            big: 'Spot on! You exhale CO₂, and plants turn it right back into fresh O₂!',
           },
         },
         {
@@ -891,7 +1295,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-lung-trachea',
           prompt: {
             little: 'What is the air tube in your throat called that leads to your lungs?',
-            big: 'What is the scientific name for your windpipe?',
+            big: 'What is the scientific name for your cartilage-ringed windpipe?',
           },
           options: {
             little: ['Windpipe (Trachea)', 'Leg Bone', 'Garden Hose'],
@@ -900,11 +1304,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 0 },
           hint: {
             little: 'Wind goes down this pipe!',
-            big: 'It has firm C-shaped rings you can feel on the front of your neck.',
+            big: 'It has firm C-shaped cartilage rings you can feel on the front of your neck.',
           },
           explanation: {
             little: 'Yes! Air slides right down your windpipe into your lungs!',
-            big: 'Nice! Your trachea keeps your airway open like a ribbed vacuum hose.',
+            big: 'Nice! Your trachea keeps your airway open on every single breath.',
           },
         },
         {
@@ -912,7 +1316,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-lung-heartspace',
           prompt: {
             little: 'Why is your left lung a tiny bit smaller than your right lung?',
-            big: 'Why is your left lung slightly smaller than your right lung?',
+            big: 'Why does your left lung have 2 lobes and a curved notch?',
           },
           options: {
             little: [
@@ -934,18 +1338,22 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Aww! Your left lung makes cozy room for your heart!',
-            big: 'Exactly right! That cozy notch is called the cardiac notch.',
+            big: 'Exactly right! That curved indent is called the cardiac notch.',
           },
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 5. DIGESTIVE SYSTEM                                                    */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-digestion',
       order: 5,
       title: 'The Food Adventure',
       subtitle: {
-        little: 'Follow an apple through your tummy & intestines!',
-        big: 'Your Digestive System: turning food into body fuel',
+        little: 'Follow real food through your tummy & intestines!',
+        big: 'Enzymes, peristalsis, gastric acid & 20-foot intestinal villi',
       },
       emoji: '🍎',
       labId: 'digestion',
@@ -958,28 +1366,79 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         hex: '#F59E0B',
       },
       estimatedMinutes: { little: 8, big: 10 },
-      bonusVideo: {
-        youtubeId: 'ZBZWgrfZFbU',
-        title: 'The Digestive System',
-        channel: 'The Dr. Binocs Show (Peekaboo Kidz)',
-      },
+      videos: [
+        {
+          youtubeId: 'ZBZWgrfZFbU',
+          title: 'The Digestive System — Dr. Binocs',
+          channel: 'Peekaboo Kidz',
+          summary: 'Join Dr. Binocs on an animated ride from your mouth and esophagus all the way through your intestines!',
+          bestFor: 'little',
+        },
+        {
+          youtubeId: 'Og5xAdC8EUI',
+          title: 'How Your Digestive System Works',
+          channel: 'TED-Ed',
+          summary: 'A fascinating deep dive into enzymes, stomach acid, liver bile, and how food turns into energy for every cell!',
+          bestFor: 'big',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/digestion-3d.jpg',
+          title: 'Complete 3D Human Digestive System',
+          badge: '🔬 3D Anatomy',
+          darkBg: false,
+          caption: {
+            little: 'Trace the whole food trail: Mouth → Esophagus → Stomach (under the brown Liver) → Small Intestine → Large Intestine!',
+            big: 'Full gastrointestinal tract inside a translucent torso: notice how the liver, gallbladder, and yellow pancreas connect to help digest fats and sugars!',
+          },
+        },
+        {
+          src: '/images/anatomy/small-intestine-villi.jpg',
+          title: 'Zoom Inside the Small Intestine Wall!',
+          badge: '🔬 3D Cross-Section',
+          darkBg: false,
+          caption: {
+            little: 'Look at the velvety bumps inside your small intestine! Tiny finger-like villi soak up vitamins and pass them right into your blood!',
+            big: 'Cross-section of the small intestine wall showing folded mucosal rings covered in millions of microscopic villi—giving it the surface area of a tennis court!',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Tap "Next Stop!" to follow Mr. Apple from your mouth to super energy!',
-        big: 'Step through all 5 digestive stations to watch nutrients turn into fuel!',
+        little: 'Pick a real snack and tap all 5 stops on the 3D human body to charge Fuel to 100%!',
+        big: 'Trace a food bolus across all 5 GI stations on the 3D anatomy model and read each organ’s pH and metric!',
       },
       slides: [
         {
           id: 'hb-dig-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/digestion-3d.jpg',
+            title: 'Complete 3D Digestive System',
+            badge: '🔬 3D Anatomy',
+            darkBg: false,
+            caption: {
+              little: 'A 30-foot-long food factory packed neatly inside your belly!',
+              big: 'From mouth to exit, your digestive tract is a continuous ~30-foot muscular assembly line.',
+            },
+          },
           title: {
             little: 'Chomp, Chew & Slide!',
-            big: 'Station 1: Mouth & Esophagus',
+            big: 'Station 1: Mouth, Saliva & Peristalsis',
           },
           narration: {
             little:
-              'Your food adventure starts in your mouth! Teeth mash food up and spit makes it mushy. Then it slides down a smooth food slide called your esophagus!',
+              'Your food adventure starts in your mouth! Teeth mash food up and spit makes it mushy. Then it slides down a smooth muscular slide called your esophagus!',
             big:
-              'Digestion begins with your teeth and saliva breaking food into soft mush. When you swallow, ring-like muscles squeeze it down your esophagus—even upside down!',
+              'Digestion begins the moment you chew! Salivary glands release enzymes that start turning starches into sugar. Then ring-like muscles squeeze food down your esophagus—a wave called peristalsis that even works upside down!',
+          },
+          scienceWord: {
+            term: 'Peristalsis',
+            pronunciation: 'per-ih-STAL-sis',
+            meaning: {
+              little: 'Squeezing muscle waves that push food down like squeezing a toothpaste tube!',
+              big: 'Involuntary waves of smooth muscle contractions that move food along your esophagus and intestines.',
+            },
           },
         },
         {
@@ -987,45 +1446,67 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           sceneStep: 1,
           title: {
             little: 'The Bubbly Tummy Blender',
-            big: 'Station 2: Stomach Churn & Acid',
+            big: 'Station 2: Stomach Acid, Liver & Pancreas',
           },
           narration: {
             little:
-              'Plop! Food lands in your stretchy stomach bag! Special tummy juices churn and squish it into smooth soup—and kill sneaky germs on your food!',
+              'Plop! Food lands in your stretchy J-shaped stomach bag! Special tummy juices churn and squish it into smooth soup—and kill sneaky germs on your food!',
             big:
-              'Your stomach acts like a warm, muscular blender! Strong stomach acid and enzymes break food into liquid soup while wiping out harmful bacteria.',
+              'Your muscular stomach churns food for 2–4 hours with strong hydrochloric acid (pH ~2!) and enzymes. Right next door, your liver makes bile to break up fats while your pancreas adds super-enzymes!',
+          },
+          tryItNow: {
+            little: 'Put your hand just below your left ribs—that is right where your J-shaped stomach sits!',
+            big: 'After eating a snack, listen closely to your belly—those gurgling sounds are smooth muscles churning food and gas!',
           },
         },
         {
           id: 'hb-dig-s3',
           sceneStep: 2,
+          photo: {
+            src: '/images/anatomy/small-intestine-villi.jpg',
+            title: 'Inside the Small Intestine Wall',
+            badge: '🔬 3D Villi Zoom',
+            darkBg: false,
+            caption: {
+              little: 'Velvety folds soak up vitamins and sugar straight into your blood!',
+              big: 'Millions of finger-like villi dramatically multiply surface area for rapid nutrient absorption.',
+            },
+          },
           title: {
-            little: 'The Super-Long Nutrient Tunnel',
-            big: 'Station 3: The Small Intestine',
+            little: 'The 20-Foot Nutrient Tunnel!',
+            big: 'Station 3: Small Intestine & Microscopic Villi',
           },
           narration: {
             little:
-              'Next is the winding Small Intestine! It is curled up like a garden hose, and it grabs all the good vitamins and energy to send into your blood!',
+              'Look inside the winding Small Intestine! Even though it is called "small," it is taller than a giraffe if uncurled—and its velvety bumps soak up all your vitamins and energy for your blood!',
             big:
-              'Don’t let the name fool you—your Small Intestine is over 20 feet long when stretched out! Tiny finger-like villi absorb vitamins, sugar, and protein into your bloodstream.',
+              'Uncurled, an adult’s small intestine stretches ~20 feet! Its inner wall is lined with millions of velvety, finger-like projections called villi packed with tiny blood vessels that absorb glucose, amino acids, and vitamins.',
+          },
+          scienceWord: {
+            term: 'Villi',
+            pronunciation: 'VIL-eye',
+            meaning: {
+              little: 'Millions of tiny soft fingers lining your small intestine to grab food energy!',
+              big: 'Microscopic finger-like projections on the small intestine wall that absorb nutrients into blood.',
+            },
           },
           whoaFact: {
-            little: 'Your small intestine is taller than a giraffe if you uncurl it!',
-            big: 'Uncurled, an adult’s small intestine stretches about 20 feet—taller than a full-grown giraffe!',
+            little: 'Your small intestine is taller than a full-grown giraffe if you uncurl it!',
+            big: 'If you flattened out all the microscopic folds and villi inside your small intestine, they would cover a whole tennis court!',
           },
         },
         {
           id: 'hb-dig-s4',
           sceneStep: 3,
           title: {
-            little: 'Water Saver & Goodbye!',
-            big: 'Station 4: The Large Intestine',
+            little: 'Water Saver & Friendly Gut Helpers!',
+            big: 'Station 4: Large Intestine & Microbiome',
           },
           narration: {
             little:
-              'Last stop is the Large Intestine! It sips back the leftover water so your body stays hydrated, and packs up what you do not need to leave when you use the potty!',
+              'Last stop is the wider Large Intestine! It sips back leftover water so your body stays hydrated, and billions of friendly tummy helpers make extra vitamins before waste leaves!',
             big:
-              'Whatever your body cannot use enters the wider Large Intestine, which absorbs remaining water and electrolytes before packing up solid waste to exit the body.',
+              'Leftover fiber and water enter the 5-foot Large Intestine (colon), which reclaims water and electrolytes. Trillions of friendly gut bacteria live here, helping break down plant fiber and synthesize vitamin K!',
           },
         },
       ],
@@ -1038,7 +1519,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🛝',
           factSummary: {
             little: 'Your esophagus squeezes food from your mouth down to your stomach.',
-            big: 'The esophagus is the muscular tube that pushes chewed food to the stomach.',
+            big: 'The esophagus uses muscular peristalsis waves to push food to the stomach.',
           },
         },
         {
@@ -1049,7 +1530,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🥣',
           factSummary: {
             little: 'Your stomach uses special juices to turn food into soupy energy.',
-            big: 'Stomach muscles churn food with acid and enzymes into liquid nutrients.',
+            big: 'Stomach muscles churn food with pH 2 acid and enzymes into liquid chyme.',
           },
         },
         {
@@ -1060,7 +1541,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🌀',
           factSummary: {
             little: 'Your super-long small intestine grabs the good vitamins for your blood!',
-            big: 'The ~20-foot small intestine absorbs nutrients into your bloodstream.',
+            big: 'Microscopic villi inside the 20-foot small intestine absorb nutrients into blood.',
           },
         },
         {
@@ -1071,7 +1552,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '💧',
           factSummary: {
             little: 'Your large intestine saves leftover water for your body.',
-            big: 'The large intestine absorbs remaining water before waste leaves the body.',
+            big: 'The large intestine (colon) absorbs remaining water before waste exits.',
           },
         },
       ],
@@ -1081,7 +1562,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-dig-esophagus',
           prompt: {
             little: 'What is the food tube called that carries swallowed food down to your stomach?',
-            big: 'Which muscular tube connects your throat to your stomach?',
+            big: 'Which muscular tube uses peristalsis to move food from your throat to your stomach?',
           },
           options: {
             little: ['Esophagus', 'Windpipe', 'Shoulder'],
@@ -1094,7 +1575,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Woohoo! Food rides the esophagus slide straight to your stomach!',
-            big: 'Right! Smooth waves of muscle push food down your esophagus.',
+            big: 'Right! Peristalsis waves push food down your esophagus even if you were hanging upside down!',
           },
         },
         {
@@ -1120,11 +1601,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'Think of a food blender!',
-            big: 'Tummy acid + squeezing muscles make a smooth liquid soup.',
+            big: 'Gastric acid + squeezing smooth muscles make a liquid soup called chyme.',
           },
           explanation: {
             little: 'Yes! Your stomach is an awesome food blender!',
-            big: 'Correct! Stomach acid breaks down food and stops germs in their tracks.',
+            big: 'Correct! Stomach acid digests proteins and destroys harmful germs on food.',
           },
         },
         {
@@ -1132,16 +1613,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-dig-small',
           prompt: {
             little: 'Which winding tunnel grabs all the good vitamins to put into your blood?',
-            big: 'Where are most nutrients and vitamins absorbed into your bloodstream?',
+            big: 'Where do microscopic villi absorb most nutrients into your bloodstream?',
           },
           options: {
             little: ['The Small Intestine', 'The Ear', 'The Kneecap'],
-            big: [
-              'The Esophagus',
-              'The Small Intestine',
-              'The Rib Cage',
-              'The Windpipe',
-            ],
+            big: ['The Esophagus', 'The Small Intestine', 'The Rib Cage', 'The Windpipe'],
           },
           correctIndex: { little: 0, big: 1 },
           hint: {
@@ -1150,7 +1626,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'You nailed it! Your small intestine absorbs super fuel for your body!',
-            big: 'Awesome! Tiny villi inside the small intestine soak up nutrients like sponges.',
+            big: 'Awesome! Millions of villi inside the small intestine soak up nutrients into capillaries.',
           },
         },
         {
@@ -1158,7 +1634,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-dig-large',
           prompt: {
             little: 'What helpful thing does the Large Intestine soak up before waste leaves?',
-            big: 'What is the main job of your Large Intestine?',
+            big: 'What is the main job of your Large Intestine (colon)?',
           },
           options: {
             little: ['Water!', 'Sand!', 'Music!'],
@@ -1176,18 +1652,22 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Yay! Your large intestine saves water so your body stays healthy!',
-            big: 'Spot on! Saving that leftover water keeps you hydrated every day.',
+            big: 'Spot on! Saving water keeps your whole body hydrated every day.',
           },
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 6. BRAIN & NERVOUS SYSTEM                                              */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-brain',
       order: 6,
       title: 'The Brain Command Center',
       subtitle: {
         little: 'Lightning-fast messages from your senses to your brain!',
-        big: 'Your Nervous System: neurons, spinal cord & 5 senses',
+        big: 'Cerebral lobes, 86B neurons, brain MRI & 200 mph reflexes',
       },
       emoji: '🧠',
       labId: 'brain',
@@ -1200,74 +1680,179 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         hex: '#A855F7',
       },
       estimatedMinutes: { little: 8, big: 10 },
-      bonusVideo: {
-        youtubeId: 'ndDpjT0_IM0',
-        title: 'How Your Brain Works?',
-        channel: 'The Dr. Binocs Show (Peekaboo Kidz)',
-      },
+      videos: [
+        {
+          youtubeId: 'ndDpjT0_IM0',
+          title: 'How Your Brain Works? — Dr. Binocs',
+          channel: 'Peekaboo Kidz',
+          summary: 'Explore the cerebrum, cerebellum, brainstem, and how your brain controls thoughts, memories, and senses!',
+          bestFor: 'little',
+        },
+        {
+          youtubeId: '-nH4MRvO-10',
+          title: 'How Your Brain Works',
+          channel: 'Nemours KidsHealth',
+          summary: 'See how neurons fire electrical signals down your spinal cord and how different brain parts team up!',
+          bestFor: 'all',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/brain-photo.jpg',
+          title: 'Real Human Brain Photograph (Side View)',
+          badge: '📸 Real Photograph',
+          darkBg: true,
+          caption: {
+            little: 'Look at all the squishy wrinkles! Those folds pack tons of brainpower safely inside your skull!',
+            big: 'Actual lateral photograph of a human brain: notice the deeply folded cerebral cortex (gyri & sulci) and the finely ridged cerebellum tucked underneath.',
+          },
+        },
+        {
+          src: '/images/anatomy/brain-lobes.jpg',
+          title: '3D Functional Brain Lobes Map',
+          badge: '🗺️ 3D Cortex Map',
+          darkBg: false,
+          caption: {
+            little: 'Different neighborhoods of your brain do different jobs: seeing at the back, hearing on the sides, thinking in front!',
+            big: 'Color-coded cerebral lobes: Frontal (planning & movement), Parietal (touch), Occipital (vision), Temporal (hearing & memory), plus Cerebellum & Brainstem.',
+          },
+        },
+        {
+          src: '/images/anatomy/brain-mri.jpg',
+          title: 'Real Hospital Brain MRI Scan',
+          badge: '🧲 Real MRI Scan',
+          darkBg: true,
+          caption: {
+            little: 'A giant magnet camera took this real slice-picture right through a living person’s head—spot the nose, tongue, and folded brain!',
+            big: 'Sagittal T1-weighted MRI scan of a living human head: doctors use safe magnetic fields (no X-rays!) to inspect the cerebral cortex, corpus callosum, brainstem, and cerebellum.',
+          },
+        },
+        {
+          src: '/images/anatomy/neuron-3d.jpg',
+          title: 'Close-Up of One Real Nerve Cell (Neuron)',
+          badge: '⚡ 3D Microscopic Cell',
+          darkBg: false,
+          caption: {
+            little: 'Your brain has 86 BILLION star-shaped cells like this! Electricity zips down the long tail to talk to the next cell!',
+            big: 'Multipolar Neuron: branch-like dendrites receive signals, the long axon fires an electrical impulse insulated by myelin sheaths at over 200 mph!',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Tap a sense button to zap a message straight up the nerves to your brain!',
-        big: 'Trigger all 5 sensory inputs to watch electrical signals race to the brain!',
+        little: 'Tap all 5 glowing spots on the real brain photo, switch to 3D Lobe Labels, and try the Reflex Test!',
+        big: 'Map all 5 cortical regions on the real human brain photograph, toggle the 3D Lobe Map, and clock your nerve speed in ms!',
       },
       slides: [
         {
           id: 'hb-brain-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/brain-photo.jpg',
+            title: 'Real Human Brain Photograph',
+            badge: '📸 Real Photo',
+            darkBg: true,
+            caption: {
+              little: 'Wrinkly folds pack super brainpower inside your skull!',
+              big: 'A 3-pound supercomputer with deeply folded cerebral cortex tissue.',
+            },
+          },
           title: {
             little: 'The Boss Inside Your Skull',
-            big: 'Your 3-Pound Supercomputer',
+            big: 'Your 3-Pound Folded Supercomputer',
           },
           narration: {
             little:
-              'Inside your skull lives your squishy, wrinkly brain! It is the boss of your whole body—helping you think, dream, laugh, and remember your favorite games!',
+              'Look at this real photograph of a human brain! Why is it so wrinkly? Folding it up packs WAY more smart brain surface neatly inside your skull!',
             big:
-              'Your wrinkly, 3-pound brain is faster than any computer on Earth. It controls everything from solving puzzles and remembering songs to keeping your heart beating!',
+              'Your 3-pound brain is faster than any supercomputer. Its deep folds (gyri and sulci) dramatically increase surface area—packing ~86 billion nerve cells into a space the size of two fists!',
+          },
+          whoaFact: {
+            little: 'Your brain has around 86 BILLION tiny star-shaped brain cells!',
+            big: '86 billion neurons form over 100 TRILLION connections—more connections than stars in the Milky Way!',
           },
         },
         {
           id: 'hb-brain-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/neuron-3d.jpg',
+            title: 'Zoom Into One Nerve Cell (Neuron)',
+            badge: '⚡ 3D Cell Zoom',
+            darkBg: false,
+            caption: {
+              little: 'Tiny electrical sparks zip down the insulated wire tail!',
+              big: 'Dendrites receive signals → Cell Body → Myelinated Axon fires electrical impulses at 200+ mph!',
+            },
+          },
           title: {
             little: 'Lightning Wires Called Nerves',
-            big: 'Neurons & The Spinal Cord Highway',
+            big: 'Neurons & Your Spinal Cord Superhighway',
           },
           narration: {
             little:
-              'How does your brain talk to your toes? Through tiny electric wires called NERVES that zoom down your backbone and reach every inch of your skin!',
+              'How does your brain talk to your toes? Through tiny electric wires called NERVES that zoom down your spinal cord inside your backbone faster than a race car!',
             big:
-              'Billions of nerve cells called neurons carry tiny electrical zaps at over 200 miles per hour! Most messages zoom down your Spinal Cord, tucked safely inside your spine.',
+              'Look at one neuron up close: tree-like dendrites catch signals and fire tiny electrical impulses down a coated cable (axon) at over 200 miles per hour—traveling via your spinal cord protected inside your spine!',
           },
-          whoaFact: {
-            little: 'Your brain has around 86 BILLION tiny star-shaped brain cells!',
-            big: 'Your brain holds roughly 86 billion neurons—almost as many stars as in the Milky Way galaxy!',
+          scienceWord: {
+            term: 'Neuron',
+            pronunciation: 'NOO-ron',
+            meaning: {
+              little: 'A star-shaped brain and nerve cell that sends super-fast electrical zaps!',
+              big: 'An electrically excitable nerve cell that transmits signals throughout your brain and body.',
+            },
           },
         },
         {
           id: 'hb-brain-s3',
           sceneStep: 2,
+          photo: {
+            src: '/images/anatomy/brain-lobes.jpg',
+            title: '3D Functional Brain Lobes',
+            badge: '🗺️ 3D Lobes Map',
+            darkBg: false,
+            caption: {
+              little: 'Eyes send pictures to the BACK, ears to the SIDES, and touch to the TOP!',
+              big: 'Specialized cortical lobes decode vision (Occipital), hearing (Temporal), touch (Parietal), and thinking (Frontal).',
+            },
+          },
           title: {
-            little: 'Your 5 Super Senses',
-            big: 'Senses Send Live Reports',
+            little: 'Your 5 Super Senses & Brain Map!',
+            big: 'Specialized Brain Lobes & Sensory Cortex',
           },
           narration: {
             little:
-              'Your eyes, ears, nose, tongue, and skin are scouts! They send instant pictures, sounds, smells, tastes, and touches straight to your brain!',
+              'Your eyes, ears, nose, tongue, and skin are scouts! Surprise: your eyes send pictures to the VERY BACK of your brain, while your ears send music to the sides!',
             big:
-              'Your 5 senses—sight, hearing, smell, taste, and touch—act like scouts, converting light, sound waves, and textures into nerve signals your brain decodes in milliseconds.',
+              'Different lobes specialize in different superpowers: your Occipital Lobe (back) decodes vision, Temporal Lobe (sides) decodes hearing & language, Parietal Lobe (top) feels touch, and your Cerebellum coordinates balance!',
+          },
+          tryItNow: {
+            little: 'Try balancing on one foot for 5 seconds—your Cerebellum at the back of your head is working super hard!',
+            big: 'Close your eyes and touch your nose with your pointer finger—your Parietal Lobe & Cerebellum track your limb position without seeing!',
           },
         },
         {
           id: 'hb-brain-s4',
           sceneStep: 3,
+          photo: {
+            src: '/images/anatomy/brain-mri.jpg',
+            title: 'Real Hospital Brain MRI Scan',
+            badge: '🧲 Real MRI Scan',
+            darkBg: true,
+            caption: {
+              little: 'Sleeping helps your brain save everything you learned today!',
+              big: 'During sleep, neurons replay daytime memories to strengthen synaptic pathways for long-term mastery.',
+            },
+          },
           title: {
-            little: 'Sleep Helps Your Brain Grow!',
-            big: 'Why Sleep Supercharges Memory',
+            little: 'Sleep Supercharges Your Brain!',
+            big: 'MRI Scans & Why Sleep Locks In Memory',
           },
           narration: {
             little:
-              'When you sleep at night, your brain organizes everything you learned today—like tidying up a toy shelf so you remember it tomorrow!',
+              'Look at this real magnet picture (MRI) of a living brain! When you sleep at night, your brain tidies up and saves everything you learned today so you remember it tomorrow!',
             big:
-              'While you sleep, your brain replays what you practiced today, strengthens neuron connections, and washes away tired waste—which is why sleep makes spaced repetition work!',
+              'Doctors use safe magnetic MRI scanners like this to see inside living brains. And neuroscience shows that while you sleep, your brain replays what you practiced—physically strengthening neuron pathways for spaced repetition!',
           },
         },
       ],
@@ -1280,7 +1865,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🧠',
           factSummary: {
             little: 'Your brain is the command center that thinks, remembers, and guides your body.',
-            big: 'The brain is the control center for thoughts, memories, feelings, and movement.',
+            big: 'The folded cerebral cortex controls thoughts, senses, memories, and movement.',
           },
         },
         {
@@ -1291,7 +1876,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '⚡',
           factSummary: {
             little: 'Nerves carry super-fast zap messages between your brain and body.',
-            big: 'Neurons send tiny electrical signals faster than a race car along your nerves.',
+            big: 'Neurons fire electrical signals at 200+ mph along insulated axons.',
           },
         },
         {
@@ -1302,7 +1887,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🛤️',
           factSummary: {
             little: 'Your spinal cord hides safely inside your backbone like a big message cable.',
-            big: 'The spinal cord is the main nerve superhighway protected inside your spine.',
+            big: 'The spinal cord is the main nerve superhighway protected inside your vertebrae.',
           },
         },
         {
@@ -1313,7 +1898,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '😴',
           factSummary: {
             little: 'Sleeping helps your brain save and remember what you learned!',
-            big: 'Sleep strengthens brain connections so memories stick for the long run.',
+            big: 'Sleep strengthens neuron connections so memories stick long-term.',
           },
         },
       ],
@@ -1323,7 +1908,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-brain-nerves',
           prompt: {
             little: 'What carry lightning-fast messages from your fingers all the way to your brain?',
-            big: 'What cells carry high-speed electrical messages throughout your nervous system?',
+            big: 'What cells carry 200+ mph electrical messages throughout your nervous system?',
           },
           options: {
             little: ['Nerves', 'Balloons', 'Ribs'],
@@ -1332,11 +1917,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'They work like tiny electric wires—starts with N!',
-            big: 'Starts with "Neur..." and sparks with tiny electrical signals!',
+            big: 'Starts with "Neur..." and sparks along insulated axons!',
           },
           explanation: {
             little: 'Zap! Your nerves send messages faster than a speeding rocket!',
-            big: 'Spot on! Neurons zip signals across your body in fractions of a second.',
+            big: 'Spot on! Neurons zip electrical signals across your body in milliseconds.',
           },
         },
         {
@@ -1357,7 +1942,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Yes! Your backbone protects your spinal cord superhighway!',
-            big: 'Correct! Your vertebrae stack up like protective rings around the spinal cord.',
+            big: 'Correct! Your 33 stacked vertebrae surround and protect the spinal cord.',
           },
         },
         {
@@ -1378,7 +1963,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Woohoo! Your wrinkly brain is the amazing boss!',
-            big: 'Nailed it! Every thought, memory, and giggle starts in your brain.',
+            big: 'Nailed it! Every thought, sensory image, and memory happens in your brain.',
           },
         },
         {
@@ -1413,13 +1998,17 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         },
       ],
     },
+
+    /* ---------------------------------------------------------------------- */
+    /* 7. IMMUNE SYSTEM                                                       */
+    /* ---------------------------------------------------------------------- */
     {
       id: 'hb-immune',
       order: 7,
       title: 'The Germ-Fighting Team',
       subtitle: {
-        little: 'Meet the tiny white blood cell superheroes inside you!',
-        big: 'Your Immune System: white blood cells, antibodies & defense',
+        little: 'Meet the real microscopic white blood cell defenders!',
+        big: 'Skin barrier, 5 leukocyte types, phagocytosis & immune memory',
       },
       emoji: '🛡️',
       labId: 'immune',
@@ -1431,75 +2020,174 @@ export const HUMAN_BODY_SEGMENT: Segment = {
         text: 'text-emerald-950',
         hex: '#10B981',
       },
-      estimatedMinutes: { little: 8, big: 9 },
-      bonusVideo: {
-        youtubeId: 'IKpg9JEJrHI',
-        title: 'Why Do We Get Sick?',
-        channel: 'SciShow Kids',
-      },
+      estimatedMinutes: { little: 8, big: 10 },
+      videos: [
+        {
+          youtubeId: 'IKpg9JEJrHI',
+          title: 'Why Do We Get Sick?',
+          channel: 'SciShow Kids',
+          summary: 'Discover what microscopic germs are, how white blood cells fight them, and why fevers and sneezes help!',
+          bestFor: 'little',
+        },
+        {
+          youtubeId: '4uzNnKm41W8',
+          title: 'Colds, the Flu, and You',
+          channel: 'SciShow Kids',
+          summary: 'Learn how viruses spread, how your immune system remembers invaders, and how soap & sleep keep you healthy!',
+          bestFor: 'all',
+        },
+      ],
+      gallery: [
+        {
+          src: '/images/anatomy/skin-layers-3d.jpg',
+          title: '3D Cutaway of Your Skin "Castle Wall"',
+          badge: '🔬 3D Skin Layers',
+          darkBg: true,
+          caption: {
+            little: 'Your skin has 3 tough waterproof layers that block millions of germs from ever getting inside!',
+            big: 'Epidermis (outer shield), Dermis (blood vessels, nerves & hair roots), and Hypodermis (cushioning fat layer)—your body’s largest organ!',
+          },
+        },
+        {
+          src: '/images/anatomy/immune-sem.jpg',
+          title: 'Real White Blood Cell Capturing Bacteria (10,000×)',
+          badge: '🔬 Real NIH/NIAID SEM',
+          darkBg: true,
+          caption: {
+            little: 'REAL microscope photo! Watch the blue White Blood Cell wrap sticky arms around two red germs to gobble them up!',
+            big: 'Actual NIAID Scanning Electron Micrograph: a human Neutrophil (blue) performing phagocytosis—extending pseudopods to engulf invading bacteria (red).',
+          },
+        },
+        {
+          src: '/images/anatomy/white-blood-cells-3d.jpg',
+          title: 'Meet the 5 Real White Blood Cell Specialists',
+          badge: '🔬 3D Medical Chart',
+          darkBg: false,
+          caption: {
+            little: 'You don’t just have one defender—you have a whole superhero squad of 5 different white blood cell types!',
+            big: 'Neutrophils (fast first responders), Lymphocytes (B-cells & T-cells making antibodies), Monocytes/Macrophages (big eaters), Eosinophils & Basophils.',
+          },
+        },
+        {
+          src: '/images/anatomy/blood-cells-sem.jpg',
+          title: 'Red Cell, Platelet & White Cell Together',
+          badge: '🔬 Real NCI SEM',
+          darkBg: true,
+          caption: {
+            little: 'See the fuzzy blue White Blood Cell patrolling right alongside the smooth red oxygen cell!',
+            big: 'Actual NCI electron micrograph showing how textured leukocytes ride the same bloodstream as biconcave red blood cells and platelets.',
+          },
+        },
+      ],
       labPrompt: {
-        little: 'Tap 5 sneaky germs to send your superhero White Blood Cells to zap them!',
-        big: 'Defend the bloodstream! Tap 5 invading germs to deploy White Blood Cells!',
+        little: 'Tap all 5 yellow targeting circles on the REAL 10,000× microscope photo, and inspect Blood Cells!',
+        big: 'Tag all 5 phagocytosis targets on the real NIH/NIAID electron micrograph and compare leukocyte vs. erythrocyte morphology!',
       },
       slides: [
         {
           id: 'hb-imm-s1',
           sceneStep: 0,
+          photo: {
+            src: '/images/anatomy/skin-layers-3d.jpg',
+            title: '3D Human Skin Layers',
+            badge: '🔬 3D Skin Cutaway',
+            darkBg: true,
+            caption: {
+              little: 'Your waterproof skin is your very first castle wall against germs!',
+              big: 'Epidermis, Dermis, and Hypodermis form a self-healing waterproof barrier.',
+            },
+          },
           title: {
-            little: 'Your Body’s Castle Walls',
+            little: 'Your Body’s Waterproof Castle Wall',
             big: 'First Line of Defense: Skin & Mucus',
           },
           narration: {
             little:
-              'Tiny invisible germs float around in the world. Luckily, your skin is like a strong castle wall that keeps most germs outside!',
+              'Tiny invisible germs float around everywhere. Luckily, look at your real skin up close—it is a 3-layer waterproof castle wall that keeps almost all germs outside!',
             big:
-              'Your immune system starts with clever barriers! Your skin acts like a waterproof brick wall, while sticky mucus in your nose traps dust and germs before they reach your lungs.',
+              'Your immune system starts with smart physical barriers! Three layers of living skin (epidermis, dermis, hypodermis) lock out bacteria, while sticky nose mucus and stomach acid trap any germs that sneak in.',
+          },
+          tryItNow: {
+            little: 'Look closely at the back of your hand—your skin is actually the BIGGEST organ on your entire body!',
+            big: 'Pinch the soft skin on the back of your hand—even if you scrape it, skin stem cells and platelets seal and rebuild the wall in days!',
           },
         },
         {
           id: 'hb-imm-s2',
           sceneStep: 1,
+          photo: {
+            src: '/images/anatomy/immune-sem.jpg',
+            title: 'Real Neutrophil Capturing Bacteria (10,000×)',
+            badge: '🔬 Real NIH SEM',
+            darkBg: true,
+            caption: {
+              little: 'Blue White Blood Cell wrapping its arms around red bacteria!',
+              big: 'Actual NIH/NIAID Scanning Electron Micrograph of phagocytosis in action!',
+            },
+          },
           title: {
-            little: 'Superhero White Blood Cells!',
-            big: 'White Blood Cells on Patrol',
+            little: 'Superhero White Blood Cells In Action!',
+            big: 'Phagocytosis: Real White Blood Cells on Patrol',
           },
           narration: {
             little:
-              'If a germ sneaks past your nose or a scraped knee, superhero WHITE BLOOD CELLS zoom through your blood, chase the germs, and gobble them right up!',
+              'Look at this REAL 10,000× electron microscope photo! When a germ sneaks inside, superhero WHITE BLOOD CELLS (colored blue) stretch out sticky arms, trap the red germs, and gobble them up!',
             big:
-              'When germs sneak inside, your body sends out White Blood Cells—specialized defenders riding your bloodstream. Some engulf invaders, while others launch sticky tags called antibodies!',
+              'This real NIH electron micrograph captures phagocytosis ("cell-eating")! A human Neutrophil white blood cell extends sticky pseudopods to snag invading bacteria, pull them inside, and break them down with enzymes.',
           },
-          whoaFact: {
-            little: 'Even a runny nose or a warm fever is a sign your defenders are fighting hard!',
-            big: 'A mild fever actually helps! Raising your temperature slows germs down while speeding up your white blood cells.',
+          scienceWord: {
+            term: 'Phagocytosis',
+            pronunciation: 'fag-oh-sy-TOH-sis',
+            meaning: {
+              little: 'Fancy science word for a white blood cell "gobbling up" a germ!',
+              big: 'The process where white blood cells (like neutrophils and macrophages) surround and digest invading germs.',
+            },
           },
         },
         {
           id: 'hb-imm-s3',
           sceneStep: 2,
+          photo: {
+            src: '/images/anatomy/white-blood-cells-3d.jpg',
+            title: 'The 5 White Blood Cell Specialists',
+            badge: '🔬 3D Cell Chart',
+            darkBg: false,
+            caption: {
+              little: 'A whole team of 5 different defender cells—and memory cells remember germs!',
+              big: 'Lymphocytes build custom Y-shaped antibodies and long-lived memory cells for faster future defense.',
+            },
+          },
           title: {
             little: 'Super Memory Shields!',
-            big: 'Immune Memory & Antibodies',
+            big: 'Lymphocytes, Antibodies & Immune Memory',
           },
           narration: {
             little:
-              'Here is the coolest superpower: once your immune team beats a germ, it remembers that germ’s face so it can stop it way faster next time!',
+              'Here is the coolest superpower: once your immune team beats a germ, special memory cells remember that germ’s face so they can stop it WAY faster next time!',
             big:
-              'Just like your brain remembers science facts, memory cells in your immune system keep blueprints (antibodies) for germs they have beaten before—ready for instant defense!',
+              'Just like your brain remembers science facts, Lymphocytes (B-cells) craft custom sticky tags called antibodies and keep memory blueprints for years—ready to stop repeat germs before you even feel sick!',
+          },
+          whoaFact: {
+            little: 'Even a runny nose or a warm fever is a sign your immune superheroes are fighting hard!',
+            big: 'A mild fever actually helps! Turning up body temperature slows germs down while speeding up your white blood cells.',
           },
         },
         {
           id: 'hb-imm-s4',
           sceneStep: 3,
           title: {
-            little: 'How You Help Your Team!',
-            big: 'Helping Your Immune System Win',
+            little: 'How You Power Up Your Team!',
+            big: 'Soap, Colorful Veggies & Sleep',
           },
           narration: {
             little:
-              'Want to give your germ-fighters superpowers? Wash your hands with soap, eat colorful fruits and veggies, and get cozy sleep every night!',
+              'Want to give your germ-fighters superpowers? Wash your hands with soap for 20 seconds, eat colorful fruits and veggies, and get cozy sleep every night!',
             big:
-              'You can team up with your immune system! Washing with soap breaks germs apart, colorful veggies provide vitamins, and sleep recharges your white blood cells.',
+              'You can team up with your immune system every day: soap molecules literally rip apart fatty germ shells, vitamin-rich fruits & veggies fuel cell growth, and sleep recharges your T-cells and antibodies!',
+          },
+          tryItNow: {
+            little: 'Practice singing the ABCs once—that is 20 seconds, the exact time soap needs to pop germs off your hands!',
+            big: 'Think of 3 colorful fruits or veggies you ate this week—each color brings different vitamins and antioxidants for your immune cells!',
           },
         },
       ],
@@ -1512,7 +2200,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🏰',
           factSummary: {
             little: 'Your skin blocks germs from getting inside, like a castle wall!',
-            big: 'Skin and nose mucus form your body’s first barrier against germs.',
+            big: '3 layers of skin and nose mucus form your body’s first barrier against germs.',
           },
         },
         {
@@ -1523,7 +2211,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🦸',
           factSummary: {
             little: 'White blood cells patrol your blood and gobble up sneaky germs.',
-            big: 'White blood cells hunt down and destroy invading bacteria and viruses.',
+            big: 'White blood cells (leukocytes) hunt and engulf invading bacteria and viruses.',
           },
         },
         {
@@ -1534,7 +2222,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🎯',
           factSummary: {
             little: 'Your immune team remembers germs it beat so it stops them faster next time!',
-            big: 'Memory cells and antibodies help your immune system recognize repeat germs.',
+            big: 'Memory lymphocytes and antibodies help your immune system recognize repeat germs.',
           },
         },
         {
@@ -1545,7 +2233,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '🧼',
           factSummary: {
             little: 'Washing with soap, eating veggies, and sleeping help your germ fighters!',
-            big: 'Soap, nutritious food, and sleep keep your immune system strong.',
+            big: 'Soap breaks apart germ shells while nutritious food and sleep recharge immune cells.',
           },
         },
       ],
@@ -1555,16 +2243,11 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-imm-wbc',
           prompt: {
             little: 'Which superhero cells ride in your blood to gobble up sneaky germs?',
-            big: 'Which cells in your bloodstream hunt down and destroy invading germs?',
+            big: 'Which cells in your bloodstream hunt down and engulf invading germs (phagocytosis)?',
           },
           options: {
             little: ['White Blood Cells', 'Rainbow Sprinkles', 'Toothbrushes'],
-            big: [
-              'Bone Marrow Bricks',
-              'White Blood Cells',
-              'Vocal Cords',
-              'Taste Buds',
-            ],
+            big: ['Bone Marrow Bricks', 'White Blood Cells', 'Vocal Cords', 'Taste Buds'],
           },
           correctIndex: { little: 0, big: 1 },
           hint: {
@@ -1573,7 +2256,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           explanation: {
             little: 'Zap! White blood cells are your mighty germ-fighting superheroes!',
-            big: 'Awesome! White blood cells patrol every drop of blood looking for invaders.',
+            big: 'Awesome! Neutrophils and macrophages patrol every drop of blood looking for invaders.',
           },
         },
         {
@@ -1581,7 +2264,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-imm-skin',
           prompt: {
             little: 'What is your body’s very first castle wall that keeps germs outside?',
-            big: 'What serves as your immune system’s first outer wall against germs?',
+            big: 'What 3-layer organ serves as your immune system’s first outer wall against germs?',
           },
           options: {
             little: ['Your Skin!', 'Your Hairbrush', 'Your Pillow'],
@@ -1590,7 +2273,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'It wraps all around the outside of you!',
-            big: 'It covers you from head to toe—actually your largest organ!',
+            big: 'Epidermis, dermis, and hypodermis—actually your largest organ!',
           },
           explanation: {
             little: 'Yes! Your skin protects you from head to toe!',
@@ -1620,7 +2303,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           correctIndex: { little: 0, big: 1 },
           hint: {
             little: 'Just like remembering a friend’s face!',
-            big: 'They keep a "wanted poster" (antibody blueprint) ready!',
+            big: 'They keep custom antibody blueprints ready!',
           },
           explanation: {
             little: 'Woohoo! Immune memory makes your defenses smarter every time!',
