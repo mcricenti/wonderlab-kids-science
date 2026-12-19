@@ -1,3 +1,9 @@
+import {
+  getSelectedFamilyVoice,
+  playWithFamilyVoice,
+  stopFamilyVoiceAudio,
+} from './familyVoice';
+
 let audioCtx: AudioContext | null = null;
 let sfxEnabled = true;
 let listenersAttached = false;
@@ -258,6 +264,7 @@ export function playZap(): void {
 }
 
 export function stopSpeaking(): void {
+  stopFamilyVoiceAudio();
   speechToken += 1;
   if (speakTimer !== null && typeof window !== 'undefined') {
     window.clearTimeout(speakTimer);
@@ -286,6 +293,36 @@ export function speak(text: string, opts?: { rate?: number; onEnd?: () => void }
 
   const synth = window.speechSynthesis;
   const myToken = ++speechToken;
+
+  const familyVoice = getSelectedFamilyVoice();
+  if (familyVoice && familyVoice.provider !== 'browser') {
+    if (synth.speaking || synth.pending) {
+      try {
+        synth.cancel();
+      } catch {
+        // ignore
+      }
+    }
+    void playWithFamilyVoice(text, {
+      rate: opts?.rate ?? 0.96,
+      onStart: () => {
+        if (myToken === speechToken) notifySpeaking(true);
+      },
+      onEnd: () => {
+        if (myToken === speechToken) {
+          notifySpeaking(false);
+          opts?.onEnd?.();
+        }
+      },
+      onFallback: () => {
+        if (myToken === speechToken) {
+          notifySpeaking(false);
+          opts?.onEnd?.();
+        }
+      },
+    });
+    return;
+  }
 
   if (speakTimer !== null) {
     window.clearTimeout(speakTimer);

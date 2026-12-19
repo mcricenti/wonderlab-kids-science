@@ -1,9 +1,17 @@
-import React, { useRef, useState } from 'react';
-import { ArrowLeft, Download, RotateCcw, ShieldCheck, Upload, Volume2, Youtube } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Download, RefreshCw, RotateCcw, ShieldCheck, Upload, Volume2, Youtube } from 'lucide-react';
 import type { AppState, Segment } from '../types/science';
 import { calculateSegmentMastery, getDueCards, getLocalDateKey } from '../engine/spacedRepetition';
 import { parseImportedState } from '../engine/storage';
 import { playFanfare, speak, unlockAudio } from '../engine/audio';
+import {
+  type FamilyVoiceProfile,
+  fetchFamilyVoices,
+  getCachedFamilyVoices,
+  getSelectedFamilyVoice,
+  setSelectedFamilyVoice,
+  syncFamilyVoicesFromGoogle,
+} from '../engine/familyVoice';
 
 interface ParentDashboardProps {
   state: AppState;
@@ -30,8 +38,19 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [familyVoices, setFamilyVoices] = useState<FamilyVoiceProfile[]>(() => getCachedFamilyVoices());
+  const [selectedVoiceId, setSelectedVoiceId] = useState<string>(
+    () => getSelectedFamilyVoice()?.id || 'browser-default',
+  );
+  const [syncingVoices, setSyncingVoices] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const today = getLocalDateKey();
+
+  useEffect(() => {
+    fetchFamilyVoices()
+      .then((list) => setFamilyVoices(list))
+      .catch(() => {});
+  }, []);
 
   if (!unlocked) {
     return (
@@ -197,6 +216,58 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       {/* Settings */}
       <div className="bg-white rounded-3xl p-5 border-2 border-slate-200 space-y-4">
         <h3 className="font-display text-xl font-bold text-slate-900">App Controls &amp; Backups</h3>
+
+        <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-bold text-slate-900">🎙️ Family Narrator Voice</div>
+            <div className="text-xs font-semibold text-slate-600">
+              Sync your Google Parent Voice to narrate all WonderLab science lessons!
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedVoiceId}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSelectedVoiceId(id);
+                const match = familyVoices.find((v) => v.id === id) ?? null;
+                setSelectedFamilyVoice(match);
+              }}
+              className="px-3 py-2 rounded-xl border-2 border-slate-200 bg-white font-bold text-sm text-slate-800"
+            >
+              <option value="browser-default">Device Narrator (Offline)</option>
+              {familyVoices
+                .filter((v) => v.provider !== 'browser')
+                .map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.provider === 'gemini-replicated' ? `❤️ ${v.displayName}` : v.displayName}
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              disabled={syncingVoices}
+              onClick={async () => {
+                setSyncingVoices(true);
+                try {
+                  const res = await syncFamilyVoicesFromGoogle();
+                  setFamilyVoices(res.voices);
+                  const active = getSelectedFamilyVoice();
+                  if (active) setSelectedVoiceId(active.id);
+                  setImportNotice(`✅ Synced ${res.totalRemote} parent voice(s) from Google!`);
+                } catch (err) {
+                  setImportNotice(err instanceof Error ? err.message : '⚠️ Could not sync voices.');
+                } finally {
+                  setSyncingVoices(false);
+                }
+              }}
+              className="btn-chunky px-3.5 py-2 rounded-xl bg-amber-500 text-white font-display font-bold text-sm flex items-center gap-1.5"
+            >
+              <RefreshCw className="w-4 h-4" />
+              {syncingVoices ? 'Syncing...' : 'Sync Voices from Google'}
+            </button>
+          </div>
+        </div>
 
         <label className="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-2xl bg-slate-50">
           <div className="flex items-center gap-3">
