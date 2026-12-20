@@ -76,8 +76,12 @@ export function isCardDue(progress: CardProgress | undefined, now: number = Date
 
 /**
  * Updates a memory card's Leitner/SM-2 state after a child answers it.
- * - First-try correct: promotes up 1 box (max 5).
- * - Needed retry / hint: resets to Box 1 ("Seed") so it returns tomorrow for reinforcement.
+ * - New card, first-try correct: plants it in Box 2 ("Sprout").
+ * - Due card, first-try correct: promotes up 1 box (max 5).
+ * - Card that is not due yet (replaying a lesson, extra practice): a correct answer is
+ *   counted but the box and next check-in stay the same, so mastery can only grow
+ *   on the spaced schedule and can't be farmed in one sitting.
+ * - Needed a retry: resets to Box 1 ("Seed") so it returns tomorrow for reinforcement.
  */
 export function reviewCard(
   existing: CardProgress | undefined,
@@ -86,16 +90,22 @@ export function reviewCard(
   now: number = Date.now()
 ): CardProgress {
   const prevBox: MasteryBox = existing?.box ?? 0;
+  const notDueYet = Boolean(existing && prevBox > 0 && existing.nextReviewAt > now);
+
   let nextBox: MasteryBox;
+  let nextReviewAt: number;
 
-  if (firstTryCorrect) {
-    nextBox = (prevBox === 0 ? 2 : Math.min(5, prevBox + 1)) as MasteryBox;
+  if (firstTryCorrect && notDueYet && existing) {
+    nextBox = prevBox;
+    nextReviewAt = existing.nextReviewAt;
   } else {
-    nextBox = 1;
+    if (firstTryCorrect) {
+      nextBox = (prevBox === 0 ? 2 : Math.min(5, prevBox + 1)) as MasteryBox;
+    } else {
+      nextBox = 1;
+    }
+    nextReviewAt = now + BOX_INTERVAL_DAYS[nextBox] * DAY_MS;
   }
-
-  const intervalDays = BOX_INTERVAL_DAYS[nextBox];
-  const nextReviewAt = now + intervalDays * DAY_MS;
 
   return {
     cardId,
@@ -106,6 +116,61 @@ export function reviewCard(
     attempts: (existing?.attempts ?? 0) + 1,
     streak: firstTryCorrect ? (existing?.streak ?? 0) + 1 : 0,
   };
+}
+
+/** Whole days (rounded up) until a card's next check-in, at least 1. */
+export function daysUntilReview(progress: CardProgress, now: number = Date.now()): number {
+  return Math.max(1, Math.ceil((progress.nextReviewAt - now) / DAY_MS));
+}
+
+export interface ShuffledOptions {
+  options: string[];
+  correctIndex: number;
+}
+
+/**
+ * Shuffles a question's answer choices (Fisher-Yates) and tracks where the correct
+ * answer lands, so kids can't learn "the answer is always the first button".
+ */
+export function shuffleOptions(
+  options: string[],
+  correctIndex: number,
+  random: () => number = Math.random
+): ShuffledOptions {
+  const order = options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {
+    options: order.map((i) => options[i]),
+    correctIndex: order.indexOf(correctIndex),
+  };
+}
+
+/**
+ * Picks cards for an extra practice round when nothing is due: the weakest learned
+ * cards first (lowest box, then soonest check-in), instead of always the first lesson.
+ */
+export function pickPracticeCards(
+  profile: KidProfile,
+  segment: Segment,
+  count: number,
+  random: () => number = Math.random
+): MemoryCardDef[] {
+  const learned = getAllCardsFromSegment(segment)
+    .filter((c) => (profile.cardProgress[c.id]?.box ?? 0) > 0)
+    .map((card) => ({ card, tie: random() }));
+  learned.sort((a, b) => {
+    const pa = profile.cardProgress[a.card.id];
+    const pb = profile.cardProgress[b.card.id];
+    const boxDiff = (pa?.box ?? 0) - (pb?.box ?? 0);
+    if (boxDiff !== 0) return boxDiff;
+    const dueDiff = (pa?.nextReviewAt ?? 0) - (pb?.nextReviewAt ?? 0);
+    if (dueDiff !== 0) return dueDiff;
+    return a.tie - b.tie;
+  });
+  return learned.slice(0, count).map((x) => x.card);
 }
 
 export function getAllCardsFromSegment(segment: Segment): MemoryCardDef[] {
@@ -243,7 +308,8 @@ export function buildDailyMission(
     (a, b) => calculateLessonMastery(profile, a) - calculateLessonMastery(profile, b)
   );
   const focusLesson = sortedByMastery[0] ?? segment.lessons[0];
-  const warmUpDueCards = dueCards.slice(0, 5);
+  // The focus lesson's own quiz covers its cards, so the warm-up skips them.
+  const warmUpDueCards = dueCards.filter((c) => c.lessonId !== focusLesson.id).slice(0, 5);
   const warmUpQuestions = warmUpDueCards
     .map((c) => questionByCardId.get(c.id))
     .filter((q): q is QuizQuestion => Boolean(q));

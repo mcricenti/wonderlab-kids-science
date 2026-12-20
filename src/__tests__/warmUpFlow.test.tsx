@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { App } from '../App';
+import { HUMAN_BODY_SEGMENT } from '../data/segments/humanBody';
+import { STORAGE_KEY, createDefaultState } from '../engine/storage';
+import { reviewCard } from '../engine/spacedRepetition';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const allQuestions = HUMAN_BODY_SEGMENT.lessons.flatMap((l) => l.quiz);
+
+function seedTwoLessonsDone() {
+  const state = createDefaultState();
+  const kid = state.profiles.find((p) => p.id === state.activeProfileId)!;
+  const past = Date.now() - 3 * DAY_MS;
+  for (const lesson of HUMAN_BODY_SEGMENT.lessons.slice(0, 2)) {
+    kid.completedLessonIds.push(lesson.id);
+    for (const c of lesson.memoryCards) kid.cardProgress[c.id] = reviewCard(undefined, c.id, false, past);
+  }
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/** Answers whatever question is on screen with its correct choice (choices are shuffled). */
+function answerShownQuestionCorrectly() {
+  const heading = screen.getAllByRole('heading', { level: 3 }).find((h) =>
+    allQuestions.some((q) => q.prompt.big === h.textContent)
+  );
+  expect(heading).toBeDefined();
+  const q = allQuestions.find((x) => x.prompt.big === heading!.textContent)!;
+  fireEvent.click(screen.getByRole('button', { name: q.options.big[q.correctIndex.big] }));
+  // The explanation stays on screen until the child taps Next.
+  expect(screen.getByText(new RegExp(escapeRegExp(q.explanation.big)))).toBeTruthy();
+  return q;
+}
+
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+describe('daily mission warm-up', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    seedTwoLessonsDone();
+  });
+  afterEach(() => cleanup());
+
+  it('shows each review card with its explanation, then moves on to the mini-show', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Start Today’s Mission/ }));
+
+    expect(screen.getByText(/Memory Warm-Up \(1 of 3\)/)).toBeTruthy();
+    const seen = new Set<string>();
+    for (let i = 0; i < 3; i++) {
+      const q = answerShownQuestionCorrectly();
+      seen.add(q.id);
+      fireEvent.click(screen.getByRole('button', { name: i < 2 ? /Next Question/ : /Finish!/ }));
+    }
+    expect(seen.size).toBe(3);
+
+    // Not a blank screen: the lesson's mini-show is up.
+    const heart = HUMAN_BODY_SEGMENT.lessons[2];
+    expect(screen.getAllByText(heart.slides[0].title.big).length).toBeGreaterThan(0);
+  });
+});

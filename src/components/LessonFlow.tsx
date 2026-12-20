@@ -28,13 +28,15 @@ type Stage = 'warmup' | 'show' | 'lab' | 'quiz' | 'celebrate';
 export const LessonFlow: React.FC<LessonFlowProps> = ({
   lesson,
   profile,
-  warmUpQuestions,
+  warmUpQuestions: warmUpQuestionsProp,
   enableBonusVideos,
   stickers,
   onRecordCardReview,
   onCompleteLesson,
   onExit,
 }) => {
+  // Snapshot the warm-up list for this mission so it can't change mid-review.
+  const [warmUpQuestions] = useState<QuizQuestion[]>(() => warmUpQuestionsProp);
   const hasWarmUp = warmUpQuestions.length > 0;
   const [stage, setStage] = useState<Stage>(hasWarmUp ? 'warmup' : 'show');
   const [warmUpIdx, setWarmUpIdx] = useState(0);

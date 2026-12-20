@@ -14,10 +14,12 @@ A tablet-first (iPad PWA) science learning app designed for **5-year-old** and *
   1. **Memory Warm-Up**: Reviews due spaced-repetition cards from earlier days.
   2. **Animated Mini-Show**: 4 narrated interactive cartoon-theater slides (plus optional kid-safe SciShow Kids & Dr. Binocs bonus videos toggleable in Parent Settings).
   3. **Hands-On Science Lab**: Interactive animated SVG experiments for every system (tap bones, flex/relax bicep & tricep pairs, pump resting vs. exercise heartbeats, inflate lungs & diaphragm, track an apple through digestion, zap sensory nerves to the brain, and zap germs with white blood cells!).
-  4. **Brain Boost Quiz & Spaced Repetition**: Leitner/SM-2 hybrid (Boxes 1–5: Seed 1d → Sprout 2d → Bud 4d → Flower 8d → Super Star 16d). Missing a question provides an instant hint and resets the card to Box 1 so it returns tomorrow.
+  4. **Brain Boost Quiz & Spaced Repetition**: Leitner/SM-2 hybrid (Boxes 1–5: Seed 1d → Sprout 2d → Bud 4d → Flower 8d → Super Star 16d). Missing a question provides an instant hint and resets the card to Box 1 so it returns tomorrow. A card only moves up when it is due, so replaying a lesson or extra practice can't race it to Super Star. Answer choices are shuffled every time.
 - **Segment 1 (Live): The Human Body & Its Systems** (7 discrete lessons, 28 memory cards, 12 collectible stickers).
 - **11 Planned Future Segments**: Modularly structured in `src/data/segments/upcomingSegments.ts`.
 - **iPad Home Screen App (PWA)**: Configured with `manifest.webmanifest`, `apple-touch-icon.png`, and touch-friendly controls.
+- **Works Offline**: `public/sw.js` saves the whole build (listed in `precache-manifest.json`, written by `vite.config.ts`) on the first online visit. Bonus videos and the family voice need internet; narration falls back to the device voice.
+- **Family Narrator Voice**: Narration can use the parent voices on the kids-reading voice server. If that server is slow or fails, the app uses the device voice instead. A parent can save an optional voice server key in Parent settings (stored only on that device); it is sent as an `X-Family-Voice-Key` header. Set `VITE_VOICE_HUB_URL` at build time to point at a different server.
 
 ---
 
@@ -35,10 +37,12 @@ A tablet-first (iPad PWA) science learning app designed for **5-year-old** and *
 ```bash
 npm install
 npm run dev        # Local Vite dev server
-npm run test       # Run Vitest spaced-repetition & curriculum tests
+npm run test       # Vitest: spaced repetition, quiz content, warm-up flow, narration fallback
 npm run typecheck  # TypeScript check
 npm run build      # Production build into ./dist
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, tests and build on every pull request and push to `main`.
 
 ---
 

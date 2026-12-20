@@ -8,6 +8,7 @@ import {
   getAllCardsFromSegment,
   getAllQuestionsFromSegment,
   getDueCards,
+  pickPracticeCards,
 } from '../engine/spacedRepetition';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
@@ -41,8 +42,10 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
 
   const startSession = (practiceAllLearned = false) => {
     playTap();
-    const learned = allCards.filter((c) => (profile.cardProgress[c.id]?.box ?? 0) > 0);
-    const pool = dueCards.length > 0 && !practiceAllLearned ? dueCards.slice(0, 6) : learned.slice(0, 5);
+    const pool =
+      dueCards.length > 0 && !practiceAllLearned
+        ? dueCards.slice(0, 6)
+        : pickPracticeCards(profile, segment, 5);
     if (pool.length === 0) return;
     setSessionCards(pool);
     setIdx(0);
@@ -188,6 +191,11 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
             >
               Practice 5 Learned Cards 🔄
             </button>
+          )}
+          {mastery.learnedCount > 0 && dueCards.length === 0 && (
+            <p className="basis-full text-emerald-50 text-xs sm:text-sm font-semibold">
+              Practice is for fun: your garden only grows when a card is due for its check-in.
+            </p>
           )}
         </div>
       </div>

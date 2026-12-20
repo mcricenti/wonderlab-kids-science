@@ -8,6 +8,8 @@ import {
   type FamilyVoiceProfile,
   fetchFamilyVoices,
   getCachedFamilyVoices,
+  getFamilyVoiceKey,
+  setFamilyVoiceKey,
   getSelectedFamilyVoice,
   setSelectedFamilyVoice,
   syncFamilyVoicesFromGoogle,
@@ -43,6 +45,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
     () => getSelectedFamilyVoice()?.id || 'browser-default',
   );
   const [syncingVoices, setSyncingVoices] = useState(false);
+  const [voiceKeyDraft, setVoiceKeyDraft] = useState<string>(() => getFamilyVoiceKey());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const today = getLocalDateKey();
 
@@ -267,6 +270,31 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               {syncingVoices ? 'Syncing...' : 'Sync Voices from Google'}
             </button>
           </div>
+          <div className="basis-full flex flex-wrap items-center gap-2">
+            <label htmlFor="family-voice-key" className="text-xs font-bold text-slate-700">
+              Voice server key (optional, saved only on this device):
+            </label>
+            <input
+              id="family-voice-key"
+              type="password"
+              autoComplete="off"
+              value={voiceKeyDraft}
+              onChange={(e) => setVoiceKeyDraft(e.target.value)}
+              className="flex-1 min-w-[10rem] px-3 py-1.5 rounded-xl border-2 border-slate-200 bg-white text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setFamilyVoiceKey(voiceKeyDraft);
+                setImportNotice(
+                  voiceKeyDraft.trim() ? '✅ Voice server key saved on this device.' : 'Voice server key removed.'
+                );
+              }}
+              className="btn-chunky px-3 py-1.5 rounded-xl bg-white border-2 border-amber-300 text-amber-900 font-bold text-sm"
+            >
+              Save Key
+            </button>
+          </div>
         </div>
 
         <label className="flex items-center justify-between gap-4 cursor-pointer p-3 rounded-2xl bg-slate-50">
@@ -275,7 +303,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
             <div>
               <div className="font-bold text-slate-900">Enable Optional Bonus Science Videos</div>
               <div className="text-xs font-semibold text-slate-500">
-                Embeds curated SciShow Kids &amp; Dr. Binocs clips via youtube-nocookie.com inside lessons. Turn off for 100% offline/photo-lab mode.
+                Embeds curated SciShow Kids &amp; Dr. Binocs clips via youtube-nocookie.com inside lessons. Videos need internet. Everything else works offline once the app has been opened online.
               </div>
             </div>
           </div>

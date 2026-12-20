@@ -286,25 +286,26 @@ export function speak(text: string, opts?: { rate?: number; onEnd?: () => void }
     opts?.onEnd?.();
     return;
   }
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    opts?.onEnd?.();
-    return;
-  }
 
-  const synth = window.speechSynthesis;
   const myToken = ++speechToken;
+  const hasSynth = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   const familyVoice = getSelectedFamilyVoice();
   if (familyVoice && familyVoice.provider !== 'browser') {
-    if (synth.speaking || synth.pending) {
-      try {
-        synth.cancel();
-      } catch {
-        // ignore
+    if (hasSynth) {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        try {
+          synth.cancel();
+        } catch {
+          // ignore
+        }
       }
     }
     void playWithFamilyVoice(text, {
       rate: opts?.rate ?? 0.96,
+      // A newer speak() or stopSpeaking() makes this request stale: don't play it late.
+      isCurrent: () => myToken === speechToken,
       onStart: () => {
         if (myToken === speechToken) notifySpeaking(true);
       },
@@ -315,14 +316,33 @@ export function speak(text: string, opts?: { rate?: number; onEnd?: () => void }
         }
       },
       onFallback: () => {
-        if (myToken === speechToken) {
-          notifySpeaking(false);
+        // Family voice server unreachable or failed: use the device's own voice instead
+        // of going silent, so pre-readers still hear the lesson.
+        if (myToken !== speechToken) return;
+        notifySpeaking(false);
+        if (hasSynth) {
+          speakWithBrowser(text, opts, myToken);
+        } else {
           opts?.onEnd?.();
         }
       },
     });
     return;
   }
+
+  if (!hasSynth) {
+    opts?.onEnd?.();
+    return;
+  }
+  speakWithBrowser(text, opts, myToken);
+}
+
+function speakWithBrowser(
+  text: string,
+  opts: { rate?: number; onEnd?: () => void } | undefined,
+  myToken: number
+): void {
+  const synth = window.speechSynthesis;
 
   if (speakTimer !== null) {
     window.clearTimeout(speakTimer);

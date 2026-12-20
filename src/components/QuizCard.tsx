@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Volume2, Lightbulb, ArrowRight, CheckCircle2 } from 'lucide-react';
-import type { AgeGroup, CardProgress, MasteryBox, QuizQuestion } from '../types/science';
-import { BOX_INTERVAL_DAYS, BOX_META } from '../engine/spacedRepetition';
+import type { AgeGroup, CardProgress, QuizQuestion } from '../types/science';
+import { BOX_META, daysUntilReview, reviewCard, shuffleOptions } from '../engine/spacedRepetition';
 import { playCorrect, playTap, playTryAgain, speak, stopSpeaking, unlockAudio } from '../engine/audio';
 
 interface QuizCardProps {
@@ -28,23 +28,35 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hadMistake, setHadMistake] = useState(false);
   const [solved, setSolved] = useState(false);
-  const [achievedBox, setAchievedBox] = useState<MasteryBox | null>(null);
+  const [achieved, setAchieved] = useState<CardProgress | null>(null);
   const [showHint, setShowHint] = useState(false);
 
-  const options = question.options[ageGroup];
-  const correctIdx = question.correctIndex[ageGroup];
+  // Shuffle the choices once per question so the right answer isn't always in the same spot.
+  const { options, correctIndex: correctIdx } = useMemo(
+    () => shuffleOptions(question.options[ageGroup], question.correctIndex[ageGroup]),
+    [question, ageGroup]
+  );
+
+  const choicesSentence =
+    options.length > 1
+      ? `Is it: ${options.slice(0, -1).join('? ')}? Or ${options[options.length - 1]}?`
+      : options.join('');
 
   useEffect(() => {
     setSelectedIdx(null);
     setHadMistake(false);
     setSolved(false);
-    setAchievedBox(null);
+    setAchieved(null);
     setShowHint(false);
 
     if (autoReadAloud) {
-      speak(question.prompt[ageGroup], { rate: ageGroup === 'little' ? 0.92 : 0.98 });
+      // Pre-readers can't read the buttons, so the choices are read aloud too.
+      speak(`${question.prompt[ageGroup]} ${choicesSentence}`, {
+        rate: ageGroup === 'little' ? 0.92 : 0.98,
+      });
     }
     return () => stopSpeaking();
+    // choicesSentence comes from question + ageGroup, which are already listed here.
   }, [question, ageGroup, autoReadAloud]);
 
   const handleChoose = (idx: number) => {
@@ -54,11 +66,8 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     if (idx === correctIdx) {
       playCorrect();
       const firstTry = !hadMistake;
-      const prevBox = existingProgress?.box ?? 0;
-      const nextBox: MasteryBox = firstTry
-        ? ((prevBox === 0 ? 2 : Math.min(5, prevBox + 1)) as MasteryBox)
-        : 1;
-      setAchievedBox(nextBox);
+      // Preview with the same rule the app saves, so the badge always matches the garden.
+      setAchieved(reviewCard(existingProgress, question.cardId, firstTry));
       setSolved(true);
       onAnswered(question.cardId, firstTry);
       speak(question.explanation[ageGroup], { rate: 0.98 });
@@ -70,8 +79,8 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     }
   };
 
-  const boxMeta = achievedBox ? BOX_META[achievedBox] : null;
-  const nextDays = achievedBox ? BOX_INTERVAL_DAYS[achievedBox] : 1;
+  const boxMeta = achieved ? BOX_META[achieved.box] : null;
+  const nextDays = achieved ? daysUntilReview(achieved) : 1;
 
   return (
     <div className="bg-white rounded-3xl p-5 sm:p-6 border-4 border-indigo-200 shadow-lg space-y-5">
@@ -85,10 +94,9 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             onClick={() => {
               unlockAudio();
               playTap();
-              speak(
-                `${question.prompt[ageGroup]}. Choices: ${options.join(', ')}`,
-                { rate: ageGroup === 'little' ? 0.9 : 0.98 }
-              );
+              speak(`${question.prompt[ageGroup]} ${choicesSentence}`, {
+                rate: ageGroup === 'little' ? 0.9 : 0.98,
+              });
             }}
             className="btn-chunky px-3 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-sm flex items-center gap-1.5"
           >
@@ -133,16 +141,31 @@ export const QuizCard: React.FC<QuizCardProps> = ({
           }
 
           return (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => handleChoose(idx)}
-              disabled={solved}
-              className={`btn-chunky text-left p-4 rounded-2xl border-2 font-bold text-base sm:text-lg transition flex items-center justify-between gap-2 ${btnClass}`}
-            >
-              <span>{opt}</span>
-              {solved && isCorrect && <CheckCircle2 className="w-6 h-6 shrink-0" />}
-            </button>
+            <div key={opt} className="flex items-stretch gap-2">
+              <button
+                type="button"
+                onClick={() => handleChoose(idx)}
+                disabled={solved}
+                className={`btn-chunky flex-1 text-left p-4 rounded-2xl border-2 font-bold text-base sm:text-lg transition flex items-center justify-between gap-2 ${btnClass}`}
+              >
+                <span>{opt}</span>
+                {solved && isCorrect && <CheckCircle2 className="w-6 h-6 shrink-0" />}
+              </button>
+              {ageGroup === 'little' && (
+                <button
+                  type="button"
+                  aria-label={`Hear: ${opt}`}
+                  onClick={() => {
+                    unlockAudio();
+                    playTap();
+                    speak(opt, { rate: 0.92 });
+                  }}
+                  className="btn-chunky px-3 rounded-2xl border-2 border-sky-200 bg-sky-50 text-sky-800 flex items-center"
+                >
+                  <Volume2 className="w-5 h-5" />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>

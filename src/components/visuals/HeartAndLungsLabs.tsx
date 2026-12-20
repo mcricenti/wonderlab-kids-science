@@ -332,7 +332,7 @@ export const LungsVisual: React.FC<VisualProps> = ({
     speak(
       nextInhale
         ? 'Inhale! Diaphragm contracts downward and lungs expand to 2,400 milliliters!'
-        : 'Exhale! Diaphragm relaxes upward, pushing carbon dioxide out!'
+        : 'Exhale! Diaphragm relaxes upward and your springy lungs let carbon dioxide flow out!'
     );
     onLabProgress?.(next >= 3, `${Math.min(next, 3)} / 3 respiratory cycles`);
   };

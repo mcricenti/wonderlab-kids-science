@@ -746,7 +746,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           darkBg: false,
           caption: {
             little: 'Peek inside! Your heart has 4 cozy rooms and one-way doors (valves) that make the "lub-dub" sound!',
-            big: 'Blue deoxygenated blood enters the Right Atrium → Right Ventricle → Lungs; bright red oxygenated blood returns to the Left Atrium → powerful Left Ventricle → Aorta!',
+            big: 'Oxygen-poor blood (drawn blue in diagrams, but real blood is always red!) enters the Right Atrium → Right Ventricle → Lungs; bright red oxygenated blood returns to the Left Atrium → powerful Left Ventricle → Aorta!',
           },
         },
         {
@@ -891,7 +891,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           title: 'Oxygen Delivery',
           emoji: '🚚',
           factSummary: {
-            little: 'Red blood cells carry fresh oxygen and food energy to your body.',
+            little: 'Red blood cells carry fresh oxygen to every part of your body.',
             big: 'Biconcave red blood cells carry oxygen via hemoglobin to every cell.',
           },
         },
@@ -1155,7 +1155,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           narration: {
             little:
-              'Under your lungs lives a flat dome muscle called your diaphragm. When it pulls DOWN, your lungs puff up with air! When it pushes UP, air whooshes out!',
+              'Under your lungs lives a flat dome muscle called your diaphragm. When it pulls DOWN, your lungs puff up with air! When it relaxes and floats back UP, your springy lungs let the air whoosh out!',
             big:
               'Lungs have no muscles of their own! A dome-shaped sheet of muscle underneath—your diaphragm—flattens downward to lower air pressure so outside air rushes in, then relaxes upward to exhale.',
           },
@@ -1163,7 +1163,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
             term: 'Diaphragm',
             pronunciation: 'DY-uh-fram',
             meaning: {
-              little: 'The curved muscle floor under your lungs that pulls air in and pushes it out!',
+              little: 'The curved muscle floor under your lungs that pulls down to help you breathe in!',
               big: 'The dome-shaped breathing muscle separating your chest from your belly.',
             },
           },
@@ -1220,7 +1220,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           title: 'The Diaphragm Muscle',
           emoji: '🎈',
           factSummary: {
-            little: 'The diaphragm muscle under your lungs pulls air in and pushes it out.',
+            little: 'The diaphragm muscle under your lungs pulls down to help air rush in, then relaxes to let it out.',
             big: 'The dome-shaped diaphragm muscle beneath your lungs powers every inhale and exhale.',
           },
         },
@@ -1252,7 +1252,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           id: 'q-lung-1',
           cardId: 'card-lung-diaphragm',
           prompt: {
-            little: 'What flat muscle under your lungs helps pull air in and push air out?',
+            little: 'What flat muscle under your lungs pulls down to help air rush in?',
             big: 'Which dome-shaped muscle beneath your lungs contracts to pull air in?',
           },
           options: {
@@ -1400,7 +1400,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           darkBg: false,
           caption: {
             little: 'Look at the velvety bumps inside your small intestine! Tiny finger-like villi soak up vitamins and pass them right into your blood!',
-            big: 'Cross-section of the small intestine wall showing folded mucosal rings covered in millions of microscopic villi—giving it the surface area of a tennis court!',
+            big: 'Cross-section of the small intestine wall showing folded mucosal rings covered in millions of microscopic villi—giving it a surface area of roughly 30 square meters, about half a badminton court!',
           },
         },
       ],
@@ -1492,7 +1492,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           whoaFact: {
             little: 'Your small intestine is taller than a full-grown giraffe if you uncurl it!',
-            big: 'If you flattened out all the microscopic folds and villi inside your small intestine, they would cover a whole tennis court!',
+            big: 'If you flattened out all the microscopic folds and villi inside your small intestine, they would cover about half a badminton court! (Scientists used to say a tennis court, but newer measurements in 2014 found it is smaller.)',
           },
         },
         {
@@ -1764,7 +1764,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
             little:
               'Look at this real photograph of a human brain! Why is it so wrinkly? Folding it up packs WAY more smart brain surface neatly inside your skull!',
             big:
-              'Your 3-pound brain is faster than any supercomputer. Its deep folds (gyri and sulci) dramatically increase surface area—packing ~86 billion nerve cells into a space the size of two fists!',
+              'Your 3-pound brain can do things no supercomputer can, using about as much power as a dim light bulb. Its deep folds (gyri and sulci) dramatically increase surface area—packing ~86 billion nerve cells into a space the size of two fists!',
           },
           whoaFact: {
             little: 'Your brain has around 86 BILLION tiny star-shaped brain cells!',
@@ -1876,7 +1876,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '⚡',
           factSummary: {
             little: 'Nerves carry super-fast zap messages between your brain and body.',
-            big: 'Neurons fire electrical signals at 200+ mph along insulated axons.',
+            big: 'The fastest neurons fire electrical signals at over 200 mph along insulated axons.',
           },
         },
         {
@@ -1908,7 +1908,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-brain-nerves',
           prompt: {
             little: 'What carry lightning-fast messages from your fingers all the way to your brain?',
-            big: 'What cells carry 200+ mph electrical messages throughout your nervous system?',
+            big: 'What cells carry lightning-fast electrical messages (up to 200+ mph) throughout your nervous system?',
           },
           options: {
             little: ['Nerves', 'Balloons', 'Ribs'],
@@ -2065,7 +2065,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           darkBg: false,
           caption: {
             little: 'You don’t just have one defender—you have a whole superhero squad of 5 different white blood cell types!',
-            big: 'Neutrophils (fast first responders), Lymphocytes (B-cells & T-cells making antibodies), Monocytes/Macrophages (big eaters), Eosinophils & Basophils.',
+            big: 'Neutrophils (fast first responders), Lymphocytes (B-cells that make antibodies, and T-cells that destroy infected cells), Monocytes/Macrophages (big eaters), Eosinophils & Basophils.',
           },
         },
         {

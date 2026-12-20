@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { AppState, KidProfile, Lesson } from './types/science';
+import type { AppState, KidProfile, Lesson, QuizQuestion } from './types/science';
 import { HUMAN_BODY_SEGMENT } from './data/segments/humanBody';
 import { UPCOMING_SEGMENTS } from './data/segments/upcomingSegments';
 import { STICKERS } from './data/stickers';
@@ -24,7 +24,9 @@ export function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [screen, setScreen] = useState<AppScreen>('home');
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
-  const [includeWarmUp, setIncludeWarmUp] = useState(true);
+  // Warm-up questions are fixed when a mission starts. Answering a card makes it "not due",
+  // so a live list would shrink under the child and end on an empty screen.
+  const [lessonWarmUp, setLessonWarmUp] = useState<QuizQuestion[]>([]);
   const [showProfilePicker, setShowProfilePicker] = useState(false);
 
   useEffect(() => {
@@ -141,7 +143,7 @@ export function App() {
             upcomingSegments={UPCOMING_SEGMENTS}
             onStartLesson={(lesson, withWarmUp) => {
               setActiveLesson(lesson);
-              setIncludeWarmUp(withWarmUp);
+              setLessonWarmUp(withWarmUp ? dailyMission.warmUpQuestions : []);
               setScreen('lesson');
             }}
             onOpenReview={() => setScreen('review')}
@@ -153,7 +155,7 @@ export function App() {
             key={activeLesson.id}
             lesson={activeLesson}
             profile={activeProfile}
-            warmUpQuestions={includeWarmUp ? dailyMission.warmUpQuestions : []}
+            warmUpQuestions={lessonWarmUp}
             enableBonusVideos={state.settings.enableBonusVideos}
             stickers={STICKERS}
             onRecordCardReview={handleRecordCardReview}

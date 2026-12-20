@@ -6,9 +6,49 @@ export interface FamilyVoiceProfile {
   styleHint: string;
 }
 
-const VOICE_HUB_URL = 'https://kids-reading.mcricenti.workers.dev';
+const DEFAULT_VOICE_HUB_URL = 'https://kids-reading.mcricenti.workers.dev';
+/** Override at build time with VITE_VOICE_HUB_URL if the voice server moves. */
+const VOICE_HUB_URL: string =
+  import.meta.env.VITE_VOICE_HUB_URL || DEFAULT_VOICE_HUB_URL;
 const STORAGE_KEY_SELECTED = 'family_selected_voice_v1';
 const STORAGE_KEY_LIST = 'family_voice_list_v1';
+/**
+ * Optional family access key, typed in by a parent on this device (never committed to
+ * the public repo). When set, every voice request sends it as an X-Family-Voice-Key header
+ * so the voice server can refuse callers that don't have it.
+ */
+const STORAGE_KEY_ACCESS = 'family_voice_key_v1';
+/** Give up on a slow voice server quickly so narration falls back to the device voice. */
+const NARRATE_TIMEOUT_MS = 8000;
+
+export function getFamilyVoiceKey(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(STORAGE_KEY_ACCESS) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function setFamilyVoiceKey(key: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      window.localStorage.setItem(STORAGE_KEY_ACCESS, trimmed);
+    } else {
+      window.localStorage.removeItem(STORAGE_KEY_ACCESS);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/** Headers for voice server calls; the key header is only sent once a parent sets one. */
+export function voiceHubHeaders(base: Record<string, string> = {}): Record<string, string> {
+  const key = getFamilyVoiceKey();
+  return key ? { ...base, 'X-Family-Voice-Key': key } : base;
+}
 
 const audioCache = new Map<string, string>();
 let activeAudio: HTMLAudioElement | null = null;
@@ -51,7 +91,7 @@ export function getCachedFamilyVoices(): FamilyVoiceProfile[] {
 }
 
 export async function fetchFamilyVoices(): Promise<FamilyVoiceProfile[]> {
-  const res = await fetch(`${VOICE_HUB_URL}/api/voices`);
+  const res = await fetch(`${VOICE_HUB_URL}/api/voices`, { headers: voiceHubHeaders() });
   const data = (await res.json()) as { voices?: FamilyVoiceProfile[]; error?: string };
   if (!res.ok) throw new Error(data.error || 'Could not load family voices');
   const list = data.voices ?? [];
@@ -68,7 +108,10 @@ export async function syncFamilyVoicesFromGoogle(): Promise<{
   totalRemote: number;
   voices: FamilyVoiceProfile[];
 }> {
-  const res = await fetch(`${VOICE_HUB_URL}/api/voices/sync`, { method: 'POST' });
+  const res = await fetch(`${VOICE_HUB_URL}/api/voices/sync`, {
+    method: 'POST',
+    headers: voiceHubHeaders(),
+  });
   const data = (await res.json()) as {
     importedCount?: number;
     totalRemote?: number;
@@ -109,6 +152,8 @@ export async function playWithFamilyVoice(
   text: string,
   options?: {
     rate?: number;
+    /** Returns false once a newer narration has replaced this one. */
+    isCurrent?: () => boolean;
     onStart?: () => void;
     onEnd?: () => void;
     onFallback?: () => void;
@@ -122,13 +167,17 @@ export async function playWithFamilyVoice(
 
   stopFamilyVoiceAudio();
   const cacheKey = `${voice.voiceId}::${cleanText}`;
+  const isCurrent = options?.isCurrent ?? (() => true);
 
   try {
     let audioSrc = audioCache.get(cacheKey);
     if (!audioSrc) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), NARRATE_TIMEOUT_MS);
       const res = await fetch(`${VOICE_HUB_URL}/api/tts/narrate`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: voiceHubHeaders({ 'Content-Type': 'application/json' }),
+        signal: controller.signal,
         body: JSON.stringify({
           text: cleanText,
           voiceId: voice.voiceId,
@@ -136,11 +185,12 @@ export async function playWithFamilyVoice(
           skipTimestamps: true,
         }),
       });
-      const data = (await res.json()) as {
-        audioBase64?: string;
-        mimeType?: string;
-        fallback?: string;
-      };
+      let data: { audioBase64?: string; mimeType?: string; fallback?: string };
+      try {
+        data = (await res.json()) as typeof data;
+      } finally {
+        clearTimeout(timer);
+      }
       if (!res.ok || data.fallback || !data.audioBase64) {
         options?.onFallback?.();
         return false;
@@ -152,6 +202,11 @@ export async function playWithFamilyVoice(
       }
       audioCache.set(cacheKey, audioSrc);
     }
+
+    // The child may have moved on while the audio was being made: don't play it late,
+    // and never let two narrations overlap.
+    if (!isCurrent()) return true;
+    stopFamilyVoiceAudio();
 
     const audio = new Audio(audioSrc);
     audio.playbackRate = options?.rate ? Math.min(1.3, Math.max(0.7, options.rate)) : 1;
