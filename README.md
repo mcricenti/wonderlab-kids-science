@@ -48,12 +48,20 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, tests and build 
 
 ## Deploying to Cloudflare
 
-This project uses the Cloudflare CLI (`cf`) and `cloudflare.config.ts` with **Workers Static Assets** (`notFoundHandling: "single-page-application"`):
+This project uses the Cloudflare CLI (`cf`) and `cloudflare.config.ts` with **Workers Static Assets** (`notFoundHandling: "single-page-application"`).
+
+**Automatic:** every push to `main` that passes the checks is deployed by `.github/workflows/ci.yml`. It needs two repository secrets (GitHub repo → Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN`: an Account API token with **Workers Scripts: Edit**, limited to the account that holds the `wonderlab-kids-science` Worker.
+- `CLOUDFLARE_ACCOUNT_ID`: that account's ID.
+
+Without them the deploy job skips itself and leaves a notice.
+
+**By hand:**
 
 ```bash
-npm run build
 npx cf auth login   # First time only
-npx cf deploy
+npm run deploy      # Builds, then uploads ./dist
 ```
 
 ---
