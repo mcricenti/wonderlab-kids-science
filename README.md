@@ -50,7 +50,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, tests and build 
 
 This project uses the Cloudflare CLI (`cf`) and `cloudflare.config.ts` with **Workers Static Assets** (`notFoundHandling: "single-page-application"`).
 
-**Automatic:** every push to `main` that passes the checks is deployed by `.github/workflows/ci.yml`. It needs two repository secrets (GitHub repo → Settings → Secrets and variables → Actions):
+**Automatic:** Cloudflare Workers Builds is connected to this repo with `main` as its production branch, so Cloudflare builds and deploys every push to `main` by itself.
+
+**Optional GitHub Actions deploy:** `.github/workflows/ci.yml` can also deploy pushes to `main` that pass the checks. It needs two repository secrets (GitHub repo → Settings → Secrets and variables → Actions):
 
 - `CLOUDFLARE_API_TOKEN`: an Account API token with **Workers Scripts: Edit**, limited to the account that holds the `wonderlab-kids-science` Worker.
 - `CLOUDFLARE_ACCOUNT_ID`: that account's ID.
