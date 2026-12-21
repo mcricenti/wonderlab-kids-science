@@ -14,7 +14,29 @@ export type InteractiveLabId =
   | 'lungs'
   | 'digestion'
   | 'brain'
-  | 'immune';
+  | 'immune'
+  /** Data-driven tap-to-discover lab (with an optional put-them-in-order challenge) */
+  | 'explore';
+
+export interface ExploreItem {
+  id: string;
+  emoji: string;
+  name: string;
+  fact: AgeText;
+}
+
+export interface ExploreLab {
+  title: string;
+  items: ExploreItem[];
+  /** Optional ordering challenge shown once every item has been discovered */
+  sort?: {
+    prompt: AgeText;
+    /** Item ids in the correct order */
+    order: string[];
+    firstLabel: string;
+    lastLabel: string;
+  };
+}
 
 export interface PhotoGalleryItem {
   src: string;
@@ -86,6 +108,8 @@ export interface Lesson {
   subtitle: AgeText;
   emoji: string;
   labId: InteractiveLabId;
+  /** Data for the generic discovery lab when labId is 'explore' */
+  explore?: ExploreLab;
   /** Tailwind / hex theme palette */
   theme: {
     bg: string;
@@ -134,7 +158,8 @@ export interface StickerDef {
     | { type: 'lesson'; lessonId: string }
     | { type: 'streak'; days: number }
     | { type: 'masteredCards'; count: number }
-    | { type: 'segmentMastery'; segmentId: string };
+    | { type: 'segmentMastery'; segmentId: string }
+    | { type: 'askWhy'; count: number };
 }
 
 /**
@@ -181,6 +206,10 @@ export interface KidProfile {
   unlockedStickerIds: string[];
   cardProgress: Record<string, CardProgress>;
   dailyLogs: Record<string, DailyLog>;
+  /** Science unit picked on the home screen (defaults to the first live unit) */
+  activeSegmentId?: string;
+  /** Ask Why questions this kid has opened */
+  askWhySeenIds?: string[];
 }
 
 export interface AppSettings {
@@ -193,4 +222,25 @@ export interface AppState {
   activeProfileId: string;
   profiles: KidProfile[];
   settings: AppSettings;
+}
+
+/** Two lessons from different units that build on each other */
+export interface UnitLink {
+  a: string;
+  b: string;
+  /** One sentence that makes sense read from either lesson */
+  bridge: AgeText;
+}
+
+export type AskWhyTopic = 'space' | 'earth' | 'ocean' | 'animals' | 'body' | 'tiny';
+
+export interface AskWhyQuestion {
+  id: string;
+  emoji: string;
+  topic: AskWhyTopic;
+  question: AgeText;
+  /** Short parts the kid reveals one at a time */
+  answer: AgeText[];
+  tryThis?: AgeText;
+  relatedLessonId?: string;
 }

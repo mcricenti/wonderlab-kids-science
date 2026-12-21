@@ -26,7 +26,7 @@ export const StickerBook: React.FC<StickerBookProps> = ({
             🏆 {profile.name}’s Sticker Book
           </h2>
           <p className="text-slate-600 font-semibold">
-            Unlocked {profile.unlockedStickerIds.length} of {stickers.length} science badges • {mastery.percent}% Human Body Mastery
+            Unlocked {profile.unlockedStickerIds.length} of {stickers.length} science badges • {mastery.percent}% mastery across all units
           </p>
         </div>
         <button

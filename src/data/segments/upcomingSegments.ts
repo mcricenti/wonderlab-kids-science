@@ -1,32 +1,14 @@
 import type { Segment } from '../../types/science';
 
 /**
- * Suggested roadmap of 11 future 8–10 minute science segments!
+ * Suggested roadmap of future 8–10 minute science segments!
  * Each segment is structured as a modular unit ready to be filled with lessons
  * following the exact same Segment interface as humanBody.ts.
  */
 export const UPCOMING_SEGMENTS: Segment[] = [
   {
-    id: 'space-solar-system',
-    order: 2,
-    title: 'Space & Our Solar System',
-    tagline: 'Blast off past the Sun, 8 planets, moons, and gravity!',
-    emoji: '🪐',
-    accentHex: '#6366F1',
-    gradientClass: 'from-indigo-500 via-violet-500 to-purple-500',
-    status: 'coming-soon',
-    lessons: [],
-    previewTopics: [
-      'Why the Sun Glows',
-      'Rocky Planets vs. Gas Giants',
-      'Moon Phases & Eclipses',
-      'Gravity & Floating Astronauts',
-      'Stars, Constellations & Comets',
-    ],
-  },
-  {
     id: 'weather-water-sky',
-    order: 3,
+    order: 10,
     title: 'Weather, Water & The Sky',
     tagline: 'Watch raindrops evaporate, form clouds, and spark lightning!',
     emoji: '⛈️',
@@ -43,9 +25,9 @@ export const UPCOMING_SEGMENTS: Segment[] = [
   },
   {
     id: 'animals-habitats',
-    order: 4,
+    order: 11,
     title: 'Amazing Animals & Habitats',
-    tagline: 'Camouflage, migration, food webs, and animal superpowers!',
+    tagline: 'Camouflage, food webs, hibernation, and life cycles!',
     emoji: '🦁',
     accentHex: '#F59E0B',
     gradientClass: 'from-amber-400 via-orange-500 to-red-500',
@@ -54,14 +36,14 @@ export const UPCOMING_SEGMENTS: Segment[] = [
     previewTopics: [
       'Masters of Camouflage',
       'Food Chains & Food Webs',
-      'Hibernation & Great Migrations',
+      'Hibernation & Long Winter Sleeps',
       'Warm-Blooded vs. Cold-Blooded',
       'Insect Metamorphosis',
     ],
   },
   {
     id: 'plants-pollinators',
-    order: 5,
+    order: 12,
     title: 'Plants, Seeds & Pollinators',
     tagline: 'Discover how tiny seeds drink sunlight and feed the world!',
     emoji: '🌱',
@@ -77,42 +59,8 @@ export const UPCOMING_SEGMENTS: Segment[] = [
     ],
   },
   {
-    id: 'dinosaurs-fossils',
-    order: 6,
-    title: 'Dinosaurs & Fossils',
-    tagline: 'Dig up ancient bones and compare T. rex to gentle giants!',
-    emoji: '🦖',
-    accentHex: '#84CC16',
-    gradientClass: 'from-lime-500 via-emerald-500 to-teal-600',
-    status: 'coming-soon',
-    lessons: [],
-    previewTopics: [
-      'How Fossils Form in Stone',
-      'Herbivores vs. Carnivores',
-      'Feathered Dinosaurs & Birds',
-      'The Asteroid & Earth’s Reset',
-    ],
-  },
-  {
-    id: 'rocks-volcanoes-earth',
-    order: 7,
-    title: 'Rocks, Volcanoes & Earth',
-    tagline: 'Peek beneath Earth’s crust to magma, crystals, and quakes!',
-    emoji: '🌋',
-    accentHex: '#EF4444',
-    gradientClass: 'from-red-500 via-orange-500 to-amber-500',
-    status: 'coming-soon',
-    lessons: [],
-    previewTopics: [
-      'Earth’s 4 Hidden Layers',
-      'How Volcanoes Erupt',
-      'The 3 Types of Rocks',
-      'Moving Tectonic Plates',
-    ],
-  },
-  {
     id: 'forces-motion-machines',
-    order: 8,
+    order: 13,
     title: 'Forces, Motion & Simple Machines',
     tagline: 'Push, pull, levers, pulleys, ramps, and friction fun!',
     emoji: '⚙️',
@@ -129,7 +77,7 @@ export const UPCOMING_SEGMENTS: Segment[] = [
   },
   {
     id: 'light-sound-colors',
-    order: 9,
+    order: 14,
     title: 'Light, Sound & Colors',
     tagline: 'Bounce lasers, bend rainbows, and see invisible sound waves!',
     emoji: '🌈',
@@ -146,7 +94,7 @@ export const UPCOMING_SEGMENTS: Segment[] = [
   },
   {
     id: 'magnets-electricity',
-    order: 10,
+    order: 15,
     title: 'Magnets & Electricity',
     tagline: 'Snap magnetic poles together and light up safe circuits!',
     emoji: '🧲',
@@ -163,7 +111,7 @@ export const UPCOMING_SEGMENTS: Segment[] = [
   },
   {
     id: 'matter-kitchen-chemistry',
-    order: 11,
+    order: 16,
     title: 'States of Matter & Kitchen Chemistry',
     tagline: 'Melt, freeze, fizz baking soda volcanoes, and mix solutions!',
     emoji: '🧪',
@@ -176,23 +124,6 @@ export const UPCOMING_SEGMENTS: Segment[] = [
       'Melting, Freezing & Boiling',
       'Mixtures vs. Solutions',
       'Safe Fizzing Chemical Reactions',
-    ],
-  },
-  {
-    id: 'oceans-marine-life',
-    order: 12,
-    title: 'Oceans & Deep Sea Life',
-    tagline: 'Dive from sunny coral reefs down to glowing deep-sea creatures!',
-    emoji: '🐙',
-    accentHex: '#0284C7',
-    gradientClass: 'from-cyan-500 via-sky-500 to-indigo-600',
-    status: 'coming-soon',
-    lessons: [],
-    previewTopics: [
-      'Ocean Zones from Sunlit to Midnight',
-      'Coral Reef Cities',
-      'Glowing Bioluminescent Animals',
-      'Ocean Waves, Tides & Whales',
     ],
   },
 ];

@@ -18,6 +18,8 @@ import {
 interface ParentDashboardProps {
   state: AppState;
   segment: Segment;
+  /** Each live unit, for a per-unit progress line */
+  liveSegments?: Segment[];
   upcomingSegments: Segment[];
   onUpdateSettings: (partial: Partial<AppState['settings']>) => void;
   onResetProfile: (profileId: string) => void;
@@ -29,6 +31,7 @@ interface ParentDashboardProps {
 export const ParentDashboard: React.FC<ParentDashboardProps> = ({
   state,
   segment,
+  liveSegments = [],
   upcomingSegments,
   onUpdateSettings,
   onResetProfile,
@@ -209,8 +212,25 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               </div>
 
               <div className="text-xs font-bold text-slate-600">
-                Lessons finished: {p.completedLessonIds.length}/{segment.lessons.length} • Streak: {p.streakDays} days • Stickers: {p.unlockedStickerIds.length}
+                Lessons finished: {segment.lessons.filter((l) => p.completedLessonIds.includes(l.id)).length}/{segment.lessons.length} • Streak: {p.streakDays} days • Stickers: {p.unlockedStickerIds.length} • Ask Why: {p.askWhySeenIds?.length ?? 0}
               </div>
+
+              {liveSegments.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {liveSegments.map((seg) => {
+                    const done = seg.lessons.filter((l) => p.completedLessonIds.includes(l.id)).length;
+                    return (
+                      <span
+                        key={seg.id}
+                        title={seg.title}
+                        className="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700"
+                      >
+                        {seg.emoji} {done}/{seg.lessons.length} • {calculateSegmentMastery(p, seg).percent}%
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })}
@@ -385,7 +405,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       <div className="bg-slate-100 rounded-2xl p-4 text-xs text-slate-600 space-y-1">
         <div className="font-bold text-slate-800">Medical Photography &amp; Scientific Imaging Sources</div>
         <p>
-          Real Scanning Electron Micrographs courtesy of the U.S. National Institute of Allergy and Infectious Diseases (NIAID / NIH) and National Cancer Institute (NCI). Clinical chest radiograph, museum human skeleton photograph, and lateral human brain photograph via Wikimedia Commons (Public Domain / CC BY-SA). 3D anatomical heart, digestive system, and cortical lobe diagrams by Blausen.com staff (2014, <em>Medical gallery of Blausen Medical</em>, WikiJournal of Medicine 1(2), CC BY 3.0).
+          Real Scanning Electron Micrographs courtesy of the U.S. National Institute of Allergy and Infectious Diseases (NIAID / NIH) and National Cancer Institute (NCI). Clinical chest radiograph, museum human skeleton photograph, and lateral human brain photograph via Wikimedia Commons (Public Domain / CC BY-SA). 3D anatomical heart, digestive system, and cortical lobe diagrams by Blausen.com staff (2014, <em>Medical gallery of Blausen Medical</em>, WikiJournal of Medicine 1(2), CC BY 3.0). The newer units (Space through Brain &amp; Senses) use illustrated discovery labs and have no outside photos or videos yet.
         </p>
       </div>
     </div>

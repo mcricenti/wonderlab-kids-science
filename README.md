@@ -15,8 +15,15 @@ A tablet-first (iPad PWA) science learning app designed for **5-year-old** and *
   2. **Animated Mini-Show**: 4 narrated interactive cartoon-theater slides (plus optional kid-safe SciShow Kids & Dr. Binocs bonus videos toggleable in Parent Settings).
   3. **Hands-On Science Lab**: Interactive animated SVG experiments for every system (tap bones, flex/relax bicep & tricep pairs, pump resting vs. exercise heartbeats, inflate lungs & diaphragm, track an apple through digestion, zap sensory nerves to the brain, and zap germs with white blood cells!).
   4. **Brain Boost Quiz & Spaced Repetition**: Leitner/SM-2 hybrid (Boxes 1–5: Seed 1d → Sprout 2d → Bud 4d → Flower 8d → Super Star 16d). Missing a question provides an instant hint and resets the card to Box 1 so it returns tomorrow. A card only moves up when it is due, so replaying a lesson or extra practice can't race it to Super Star. Answer choices are shuffled every time.
-- **Segment 1 (Live): The Human Body & Its Systems** (7 discrete lessons, 28 memory cards, 12 collectible stickers).
-- **11 Planned Future Segments**: Modularly structured in `src/data/segments/upcomingSegments.ts`.
+- **9 Live Science Units** (pick one on the home screen; the choice is saved per kid):
+  - The Human Body & Its Systems (7 lessons)
+  - Space & Our Solar System, Oceans & Deep Sea Life, Dinosaurs & Fossils, Rocks, Volcanoes & Earth (4 lessons each)
+  - Tiny Life, Animal Superpowers, Extreme Earth, Your Brain & Senses (3 lessons each)
+  - Every lesson has 4 story scenes, a tap-to-discover lab (most with an "order challenge"), 4 memory cards, 4 quiz questions, and a sticker. Each newer unit also has a master sticker.
+- **Reviews mix every unit**: the warm-up and Memory Boost pull due cards from all units, so earlier learning keeps coming back.
+- **Connect the Units**: `src/data/unitLinks.ts` pairs lessons from different units (bones and zero gravity, lungs and thin mountain air, fossils and sedimentary rock...). Links show on lesson tiles and on the finish screen, with a button to jump to the linked lesson.
+- **Ask Why mode**: `src/data/askWhy.ts` holds 26 kid questions ("Why is the sky blue?") with short answers revealed part by part, read aloud, with a try-this activity and a link to a related lesson. Kids earn a star for each new question and stickers at 5 and 15.
+- **Planned Future Segments**: Modularly structured in `src/data/segments/upcomingSegments.ts`.
 - **iPad Home Screen App (PWA)**: Configured with `manifest.webmanifest`, `apple-touch-icon.png`, and touch-friendly controls.
 - **Works Offline**: `public/sw.js` saves the whole build (listed in `precache-manifest.json`, written by `vite.config.ts`) on the first online visit. Bonus videos and the family voice need internet; narration falls back to the device voice.
 - **Family Narrator Voice**: Narration can use the parent voices on the kids-reading voice server. If that server is slow or fails, the app uses the device voice instead. A parent can save an optional voice server key in Parent settings (stored only on that device); it is sent as an `X-Family-Voice-Key` header. Set `VITE_VOICE_HUB_URL` at build time to point at a different server.
@@ -70,6 +77,6 @@ npm run deploy      # Builds, then uploads ./dist
 
 ## Adding New Science Segments
 
-1. Create a new file in `src/data/segments/<topic>.ts` implementing the `Segment` interface (`src/types/science.ts`), with discrete 8–10 minute `Lesson` entries, `StorySlide[]`, `MemoryCardDef[]`, and `QuizQuestion[]`.
+1. Create a new file in `src/data/segments/<topic>.ts`. The quickest route is `buildLesson` in `src/data/segments/build.ts` (see `space.ts`): write each lesson's scenes, its discovery lab, and 4 facts, and it builds the memory cards and quiz questions (write the correct answer first; choices are shuffled when shown). Or implement the `Segment` interface (`src/types/science.ts`) by hand, as `humanBody.ts` does.
 2. Add any new interactive visual/lab component in `src/components/visuals/` and wire its `labId`.
 3. Register the live segment in `src/data/segments/index.ts`.

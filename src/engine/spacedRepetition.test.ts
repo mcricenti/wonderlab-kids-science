@@ -222,7 +222,8 @@ describe('curriculum data integrity', () => {
     }
 
     expect(cardIds.size).toBe(28);
-    expect(UPCOMING_SEGMENTS.length).toBeGreaterThanOrEqual(10);
+    // Space, Oceans, Dinosaurs and Earth went live; the rest of the roadmap stays.
+    expect(UPCOMING_SEGMENTS.length).toBeGreaterThanOrEqual(7);
   });
 
   it('validates imported backup JSON and rejects malformed payloads', () => {

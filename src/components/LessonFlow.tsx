@@ -6,6 +6,7 @@ import { MiniShowPlayer } from './MiniShowPlayer';
 import { LessonVisualStage } from './visuals/BodyVisuals';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
+import { getLinkedLessons } from '../data/unitLinks';
 
 interface LessonFlowProps {
   lesson: Lesson;
@@ -21,6 +22,8 @@ interface LessonFlowProps {
     cardsReviewed: number;
   }) => string[];
   onExit: () => void;
+  /** Jump straight to a linked lesson in another unit */
+  onOpenLesson?: (lesson: Lesson) => void;
 }
 
 type Stage = 'warmup' | 'show' | 'lab' | 'quiz' | 'celebrate';
@@ -34,7 +37,9 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   onRecordCardReview,
   onCompleteLesson,
   onExit,
+  onOpenLesson,
 }) => {
+  const linkedLessons = getLinkedLessons(lesson.id);
   // Snapshot the warm-up list for this mission so it can't change mid-review.
   const [warmUpQuestions] = useState<QuizQuestion[]>(() => warmUpQuestionsProp);
   const hasWarmUp = warmUpQuestions.length > 0;
@@ -210,6 +215,8 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
 
           <LessonVisualStage
             labId={lesson.labId}
+                explore={lesson.explore}
+                accentHex={lesson.theme.hex}
             ageGroup={profile.ageGroup}
             interactive={true}
             onLabProgress={(completed, label) => {
@@ -262,7 +269,7 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
             Amazing Job, {profile.name}! 🎉
           </h2>
           <p className="text-lg text-slate-700 font-bold max-w-xl mx-auto">
-            You completed <strong>{lesson.title}</strong> and planted 4 science ideas in your Memory Garden!
+            You completed <strong>{lesson.title}</strong> and planted {lesson.memoryCards.length} science ideas in your Memory Garden!
           </p>
 
           <div className="flex justify-center gap-4 flex-wrap">
@@ -294,6 +301,30 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
                   );
                 })}
               </div>
+            </div>
+          )}
+
+          {linkedLessons.length > 0 && (
+            <div className="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 max-w-xl mx-auto space-y-2 text-left">
+              <div className="font-display font-bold text-sky-950 text-center">🔗 Connect the Units!</div>
+              {linkedLessons.map((link) => (
+                <div key={link.lesson.id} className="bg-white rounded-2xl border-2 border-sky-100 p-3 space-y-2">
+                  <p className="text-sm font-bold text-slate-700">{link.bridge[profile.ageGroup]}</p>
+                  {onOpenLesson && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTap();
+                        stopSpeaking();
+                        onOpenLesson(link.lesson);
+                      }}
+                      className="btn-chunky px-3 py-2 rounded-xl bg-sky-500 text-white font-display font-bold text-sm border-b-4 border-sky-700"
+                    >
+                      {link.lesson.emoji} Explore {link.lesson.title} ({link.segment.title}) →
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
           )}
 

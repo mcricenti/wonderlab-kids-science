@@ -1,6 +1,8 @@
 import type { StickerDef } from '../types/science';
+import { BUILT_LESSON_SPECS, LIVE_SEGMENTS } from './segments';
+import { lessonSticker } from './segments/build';
 
-export const STICKERS: StickerDef[] = [
+const CORE_STICKERS: StickerDef[] = [
   {
     id: 'stk-skeleton',
     title: 'Bone Buddy',
@@ -97,4 +99,51 @@ export const STICKERS: StickerDef[] = [
     colorClass: 'from-pink-100 to-purple-200 border-pink-400',
     unlockCondition: { type: 'segmentMastery', segmentId: 'human-body' },
   },
+];
+
+const UNIT_MASTER_COLORS: Record<string, string> = {
+  'space-solar-system': 'from-indigo-100 to-violet-200 border-indigo-400',
+  'oceans-marine-life': 'from-cyan-100 to-sky-200 border-sky-400',
+  'dinosaurs-fossils': 'from-lime-100 to-emerald-200 border-lime-400',
+  'rocks-volcanoes-earth': 'from-red-100 to-orange-200 border-red-400',
+  'tiny-life': 'from-green-100 to-emerald-200 border-green-400',
+  'animal-superpowers': 'from-purple-100 to-fuchsia-200 border-purple-400',
+  'extreme-earth': 'from-rose-100 to-sky-200 border-rose-400',
+  'brain-senses': 'from-violet-100 to-fuchsia-200 border-violet-400',
+};
+
+/** One "master" sticker for every newer unit, earned at 85%+ unit mastery. */
+const UNIT_MASTER_STICKERS: StickerDef[] = LIVE_SEGMENTS.filter((s) => s.id !== 'human-body').map((s) => ({
+  id: `stk-master-${s.id}`,
+  title: `${s.title} Master!`,
+  emoji: '👑',
+  description: `Reached 85%+ mastery on ${s.title}!`,
+  colorClass: UNIT_MASTER_COLORS[s.id] ?? 'from-amber-100 to-orange-200 border-amber-400',
+  unlockCondition: { type: 'segmentMastery', segmentId: s.id },
+}));
+
+const ASK_WHY_STICKERS: StickerDef[] = [
+  {
+    id: 'stk-askwhy-5',
+    title: 'Curious Mind',
+    emoji: '❓',
+    description: 'Explored 5 Ask Why questions!',
+    colorClass: 'from-sky-100 to-cyan-200 border-sky-300',
+    unlockCondition: { type: 'askWhy', count: 5 },
+  },
+  {
+    id: 'stk-askwhy-15',
+    title: 'Question Champion',
+    emoji: '💡',
+    description: 'Explored 15 Ask Why questions!',
+    colorClass: 'from-yellow-100 to-amber-200 border-yellow-400',
+    unlockCondition: { type: 'askWhy', count: 15 },
+  },
+];
+
+export const STICKERS: StickerDef[] = [
+  ...CORE_STICKERS,
+  ...BUILT_LESSON_SPECS.map((spec) => lessonSticker(spec)),
+  ...UNIT_MASTER_STICKERS,
+  ...ASK_WHY_STICKERS,
 ];

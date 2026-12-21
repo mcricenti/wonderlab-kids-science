@@ -116,3 +116,52 @@ describe('practice and review picks', () => {
     for (const c of mission.warmUpDueCards) expect(c.lessonId).not.toBe(mission.targetLesson.id);
   });
 });
+
+describe('reviews across units', () => {
+  it('warms up with due cards from other units, never the lesson being taught', async () => {
+    const { SCIENCE_LIBRARY, LIVE_SEGMENTS } = await import('../data/segments');
+    const space = LIVE_SEGMENTS.find((s) => s.id === 'space-solar-system')!;
+    const profile = createStarterProfiles()[1];
+    const past = Date.now() - 3 * DAY_MS;
+    for (const lesson of HUMAN_BODY_SEGMENT.lessons.slice(0, 2)) {
+      profile.completedLessonIds.push(lesson.id);
+      for (const c of lesson.memoryCards) profile.cardProgress[c.id] = reviewCard(undefined, c.id, false, past);
+    }
+    const mission = buildDailyMission(profile, space, Date.now(), SCIENCE_LIBRARY);
+    expect(mission.targetLesson.id).toBe(space.lessons[0].id);
+    expect(mission.warmUpQuestions.length).toBe(3);
+    for (const c of mission.warmUpDueCards) expect(c.segmentId).toBe('human-body');
+  });
+});
+
+describe('stickers across units', () => {
+  it('awards a unit master sticker for that unit only, and Ask Why stickers by count', async () => {
+    const { LIVE_SEGMENTS } = await import('../data/segments');
+    const { STICKERS } = await import('../data/stickers');
+    const { evaluateUnlockedStickers } = await import('./storage');
+    const oceans = LIVE_SEGMENTS.find((s) => s.id === 'oceans-marine-life')!;
+    const profile = createStarterProfiles()[1];
+    for (const lesson of oceans.lessons) {
+      for (const c of lesson.memoryCards) {
+        profile.cardProgress[c.id] = {
+          cardId: c.id,
+          box: 5,
+          nextReviewAt: Date.now() + 10 * DAY_MS,
+          lastReviewedAt: Date.now(),
+          correctCount: 5,
+          attempts: 5,
+          streak: 5,
+        };
+      }
+    }
+    profile.askWhySeenIds = ['a', 'b', 'c', 'd', 'e'];
+    const unlocked = evaluateUnlockedStickers(profile, STICKERS, LIVE_SEGMENTS);
+    expect(unlocked).toContain('stk-master-oceans-marine-life');
+    expect(unlocked).not.toContain('stk-master-space-solar-system');
+    expect(unlocked).not.toContain('stk-body-master');
+    expect(unlocked).toContain('stk-askwhy-5');
+    expect(unlocked).not.toContain('stk-askwhy-15');
+    // 16 mastered ocean cards count toward the cross-unit memory sticker.
+    expect(unlocked).toContain('stk-memory-10');
+  });
+});

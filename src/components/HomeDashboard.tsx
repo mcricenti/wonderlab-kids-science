@@ -10,39 +10,55 @@ import {
 } from '../engine/spacedRepetition';
 import { FullBodyExplorer, ProfessorPip } from './visuals/BodyVisuals';
 import { playTap, unlockAudio } from '../engine/audio';
+import { getLinkedLessons } from '../data/unitLinks';
 
 interface HomeDashboardProps {
   profile: KidProfile;
+  /** The unit picked on the home screen */
   liveSegment: Segment;
+  /** Every live unit, for the unit picker */
+  liveSegments: Segment[];
+  /** All live lessons together, so review cards come from every unit */
+  reviewPool: Segment;
   upcomingSegments: Segment[];
+  onSelectSegment: (segmentId: string) => void;
   onStartLesson: (lesson: Lesson, includeWarmUp: boolean) => void;
   onOpenReview: () => void;
+  onOpenAskWhy: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   profile,
   liveSegment,
+  liveSegments,
+  reviewPool,
   upcomingSegments,
+  onSelectSegment,
   onStartLesson,
   onOpenReview,
+  onOpenAskWhy,
 }) => {
   const [selectedUpcoming, setSelectedUpcoming] = useState<Segment | null>(null);
   const now = Date.now();
-  const mission = buildDailyMission(profile, liveSegment, now);
+  const mission = buildDailyMission(profile, liveSegment, now, reviewPool);
   const segMastery = calculateSegmentMastery(profile, liveSegment);
-  const dueCards = getDueCards(profile, liveSegment, now);
+  const dueCards = getDueCards(profile, reviewPool, now);
+  const isBody = liveSegment.id === 'human-body';
+  const unitNumber = liveSegments.findIndex((s) => s.id === liveSegment.id) + 1;
   const todayMinutes = profile.dailyLogs[getLocalDateKey(now)]?.minutesSpent ?? 0;
   const dailyGoalPct = Math.min(100, Math.round((todayMinutes / 10) * 100));
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-5 space-y-7">
       {/* HERO: TODAY'S 8-10 MIN MISSION */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rose-500 via-pink-500 to-amber-400 p-5 sm:p-7 text-white shadow-xl border-b-8 border-rose-700/40">
+      <section
+        className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${liveSegment.gradientClass} p-5 sm:p-7 text-white shadow-xl border-b-8 border-black/20`}
+      >
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-extrabold uppercase tracking-wider">
               <Sparkles className="w-4 h-4" />
-              Segment 1 • {liveSegment.title}
+              Unit {unitNumber} • {liveSegment.title}
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
               {mission.headline}
@@ -70,9 +86,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <div className="pt-1 max-w-md">
               <ProfessorPip
                 message={
-                  profile.ageGroup === 'little'
-                    ? 'Tap any glowing organ on the 3D Body Model, or press Start Mission!'
-                    : `Hi ${profile.name}! Inspect real 3D anatomy on the right, or launch today’s mission!`
+                  isBody
+                    ? profile.ageGroup === 'little'
+                      ? 'Tap any glowing organ on the 3D Body Model, or press Start Mission!'
+                      : `Hi ${profile.name}! Inspect real 3D anatomy on the right, or launch today’s mission!`
+                    : profile.ageGroup === 'little'
+                      ? `Let’s explore ${liveSegment.title}! Press Start Mission!`
+                      : `Hi ${profile.name}! Pick any ${liveSegment.title} lesson, or launch today’s mission!`
                 }
               />
             </div>
@@ -105,33 +125,110 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   Memory Boost ({dueCards.length} due)
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudio();
+                  playTap();
+                  onOpenAskWhy();
+                }}
+                className="btn-chunky px-5 py-4 rounded-2xl bg-white/95 text-sky-900 font-display font-bold text-lg border-b-4 border-sky-200 flex items-center gap-2"
+              >
+                ❓ Ask Why
+              </button>
             </div>
           </div>
 
           {/* Interactive Clickable Full-Body Explorer */}
           <div className="shrink-0 w-full md:w-auto flex justify-center">
-            <FullBodyExplorer
-              ageGroup={profile.ageGroup}
-              completedLessonIds={profile.completedLessonIds}
-              lessons={liveSegment.lessons}
-              onJumpToLesson={(lesson) => {
-                unlockAudio();
-                onStartLesson(lesson, mission.targetLesson.id === lesson.id);
-              }}
-            />
+            {isBody ? (
+              <FullBodyExplorer
+                ageGroup={profile.ageGroup}
+                completedLessonIds={profile.completedLessonIds}
+                lessons={liveSegment.lessons}
+                onJumpToLesson={(lesson) => {
+                  unlockAudio();
+                  onStartLesson(lesson, mission.targetLesson.id === lesson.id);
+                }}
+              />
+            ) : (
+              <div className="bg-white/15 rounded-3xl p-4 grid grid-cols-2 gap-3 w-full max-w-xs">
+                {liveSegment.lessons.map((lesson) => (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => {
+                      unlockAudio();
+                      playTap();
+                      onStartLesson(lesson, mission.targetLesson.id === lesson.id);
+                    }}
+                    aria-label={`Open ${lesson.title}`}
+                    className="btn-chunky rounded-2xl bg-white/90 text-slate-900 p-3 flex flex-col items-center gap-1 border-b-4 border-black/10"
+                  >
+                    <span className="text-4xl" aria-hidden="true">
+                      {lesson.emoji}
+                    </span>
+                    <span className="text-[11px] font-extrabold text-center leading-tight">
+                      {profile.completedLessonIds.includes(lesson.id) ? '✓ ' : ''}
+                      {lesson.title}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* HUMAN BODY 7-SYSTEM PATH */}
+      {/* SCIENCE UNIT PICKER */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">🔭 Pick a Science Unit</h2>
+          <p className="text-slate-600 font-semibold text-sm sm:text-base">
+            Memory reviews mix cards from every unit, so what you learn keeps building!
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          {liveSegments.map((seg) => {
+            const active = seg.id === liveSegment.id;
+            const done = seg.lessons.filter((l) => profile.completedLessonIds.includes(l.id)).length;
+            const pct = calculateSegmentMastery(profile, seg).percent;
+            return (
+              <button
+                key={seg.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  playTap();
+                  onSelectSegment(seg.id);
+                }}
+                className={`btn-chunky text-left rounded-3xl p-3 border-4 shadow-sm flex flex-col gap-1.5 ${
+                  active ? 'bg-amber-50 border-amber-400 ring-4 ring-amber-200/70' : 'bg-white border-slate-200'
+                }`}
+              >
+                <span className="text-3xl" aria-hidden="true">
+                  {seg.emoji}
+                </span>
+                <span className="font-display font-bold text-slate-900 text-sm leading-snug">{seg.title}</span>
+                <span className="text-[11px] font-extrabold text-slate-500">
+                  {done}/{seg.lessons.length} lessons • {pct}% mastery
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ACTIVE UNIT LESSON PATH */}
       <section className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-              🫀 Human Body Adventure Path
+              {liveSegment.emoji} {liveSegment.title} Adventure Path
             </h2>
             <p className="text-slate-600 font-semibold text-sm sm:text-base">
-              Tap any body system to watch its mini-show, play in the interactive lab, and boost mastery!
+              Tap any lesson to watch its mini-show, play in the interactive lab, and boost mastery!
             </p>
           </div>
           <div className="px-4 py-2 rounded-2xl bg-white border-2 border-emerald-200 font-display font-bold text-emerald-900 text-sm">
@@ -144,6 +241,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             const done = profile.completedLessonIds.includes(lesson.id);
             const lessonMastery = calculateLessonMastery(profile, lesson);
             const isNextUp = mission.targetLesson.id === lesson.id;
+            const linkCount = getLinkedLessons(lesson.id).length;
 
             return (
               <button
@@ -180,6 +278,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   <p className="text-sm font-semibold text-slate-700">
                     {lesson.subtitle[profile.ageGroup]}
                   </p>
+                  {linkCount > 0 && (
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-white/80 border border-sky-200 text-sky-800 text-[11px] font-extrabold">
+                      🔗 Links to {linkCount} other {linkCount === 1 ? 'lesson' : 'lessons'}
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-1.5 w-full">
@@ -257,7 +360,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-600">
-                  Segment {selectedUpcoming.order} Preview
+                  Coming Soon Preview
                 </span>
                 <h3 className="font-display text-2xl font-bold text-slate-900">
                   {selectedUpcoming.title}

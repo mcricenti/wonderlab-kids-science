@@ -1,5 +1,6 @@
 import React from 'react';
-import type { InteractiveLabId } from '../../types/science';
+import type { ExploreLab, InteractiveLabId } from '../../types/science';
+import { DiscoveryLab } from './DiscoveryLab';
 import {
   MusclesVisual,
   SkeletonVisual,
@@ -18,9 +19,11 @@ export { DigestionVisual, BrainVisual, ImmuneVisual } from './DigestionBrainImmu
 export { FullBodyExplorer, ProfessorPip } from './FullBodyExplorer';
 
 export const LessonVisualStage: React.FC<
-  VisualProps & { labId: InteractiveLabId }
-> = ({ labId, ...props }) => {
+  VisualProps & { labId: InteractiveLabId; explore?: ExploreLab; accentHex?: string }
+> = ({ labId, explore, accentHex, ...props }) => {
   switch (labId) {
+    case 'explore':
+      return explore ? <DiscoveryLab lab={explore} accentHex={accentHex ?? '#6366F1'} {...props} /> : null;
     case 'skeleton':
       return <SkeletonVisual {...props} />;
     case 'muscles':

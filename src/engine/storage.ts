@@ -173,14 +173,19 @@ export function recordActivityForToday(
   };
 }
 
+/**
+ * Works out which stickers a kid has earned. Mastered-card counts add up across every
+ * unit passed in; a unit's mastery sticker checks that unit alone.
+ */
 export function evaluateUnlockedStickers(
   profile: KidProfile,
   stickers: StickerDef[],
-  segment: Segment
+  segments: Segment | Segment[]
 ): string[] {
+  const units = Array.isArray(segments) ? segments : [segments];
   const current = new Set(profile.unlockedStickerIds);
-  const masteredCount = getMasteredCardCount(profile, segment);
-  const segMastery = calculateSegmentMastery(profile, segment);
+  const masteredCount = units.reduce((sum, seg) => sum + getMasteredCardCount(profile, seg), 0);
+  const askWhyCount = profile.askWhySeenIds?.length ?? 0;
 
   for (const sticker of stickers) {
     if (current.has(sticker.id)) continue;
@@ -191,11 +196,12 @@ export function evaluateUnlockedStickers(
       current.add(sticker.id);
     } else if (cond.type === 'masteredCards' && masteredCount >= cond.count) {
       current.add(sticker.id);
-    } else if (
-      cond.type === 'segmentMastery' &&
-      cond.segmentId === segment.id &&
-      segMastery.percent >= 85
-    ) {
+    } else if (cond.type === 'segmentMastery') {
+      const unit = units.find((u) => u.id === cond.segmentId);
+      if (unit && unit.lessons.length > 0 && calculateSegmentMastery(profile, unit).percent >= 85) {
+        current.add(sticker.id);
+      }
+    } else if (cond.type === 'askWhy' && askWhyCount >= cond.count) {
       current.add(sticker.id);
     }
   }

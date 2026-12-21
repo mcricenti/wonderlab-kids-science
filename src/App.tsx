@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { AppState, KidProfile, Lesson, QuizQuestion } from './types/science';
-import { HUMAN_BODY_SEGMENT } from './data/segments/humanBody';
-import { UPCOMING_SEGMENTS } from './data/segments/upcomingSegments';
+import { LIVE_SEGMENTS, SCIENCE_LIBRARY, UPCOMING_SEGMENTS, findLesson } from './data/segments';
 import { STICKERS } from './data/stickers';
 import { buildDailyMission, getDueCards, reviewCard } from './engine/spacedRepetition';
 import {
@@ -19,6 +18,7 @@ import { ReviewHub } from './components/ReviewHub';
 import { StickerBook } from './components/StickerBook';
 import { ParentDashboard } from './components/ParentDashboard';
 import { ProfilePicker } from './components/ProfilePicker';
+import { AskWhy } from './components/AskWhy';
 
 export function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
@@ -43,6 +43,8 @@ export function App() {
 
   const activeProfile =
     state.profiles.find((p) => p.id === state.activeProfileId) ?? state.profiles[0];
+  const activeSegment =
+    LIVE_SEGMENTS.find((s) => s.id === activeProfile.activeSegmentId) ?? LIVE_SEGMENTS[0];
 
   const updateProfile = (updater: (p: KidProfile) => KidProfile) => {
     setState((prev) => ({
@@ -64,7 +66,7 @@ export function App() {
       nextProfile.unlockedStickerIds = evaluateUnlockedStickers(
         nextProfile,
         STICKERS,
-        HUMAN_BODY_SEGMENT
+        LIVE_SEGMENTS
       );
       return nextProfile;
     });
@@ -84,7 +86,7 @@ export function App() {
       starsDelta: opts.starsEarned,
       completedLessonId: opts.lessonId,
     });
-    const unlocked = evaluateUnlockedStickers(progressed, STICKERS, HUMAN_BODY_SEGMENT);
+    const unlocked = evaluateUnlockedStickers(progressed, STICKERS, LIVE_SEGMENTS);
     const nextProfile: KidProfile = {
       ...progressed,
       unlockedStickerIds: unlocked,
@@ -107,13 +109,36 @@ export function App() {
       });
       return {
         ...progressed,
-        unlockedStickerIds: evaluateUnlockedStickers(progressed, STICKERS, HUMAN_BODY_SEGMENT),
+        unlockedStickerIds: evaluateUnlockedStickers(progressed, STICKERS, LIVE_SEGMENTS),
       };
     });
   };
 
-  const dueCount = getDueCards(activeProfile, HUMAN_BODY_SEGMENT).length;
-  const dailyMission = buildDailyMission(activeProfile, HUMAN_BODY_SEGMENT);
+  const handleSeeAskWhy = (questionId: string) => {
+    updateProfile((p) => {
+      const seen = p.askWhySeenIds ?? [];
+      if (seen.includes(questionId)) return p;
+      const nextProfile: KidProfile = {
+        ...p,
+        askWhySeenIds: [...seen, questionId],
+        stars: p.stars + 1,
+      };
+      nextProfile.unlockedStickerIds = evaluateUnlockedStickers(nextProfile, STICKERS, LIVE_SEGMENTS);
+      return nextProfile;
+    });
+  };
+
+  /** Opens any lesson (from a unit link or Ask Why), switching to its unit. */
+  const openLessonDirectly = (lesson: Lesson) => {
+    const found = findLesson(lesson.id);
+    if (found) updateProfile((p) => ({ ...p, activeSegmentId: found.segment.id }));
+    setActiveLesson(lesson);
+    setLessonWarmUp([]);
+    setScreen('lesson');
+  };
+
+  const dueCount = getDueCards(activeProfile, SCIENCE_LIBRARY).length;
+  const dailyMission = buildDailyMission(activeProfile, activeSegment, Date.now(), SCIENCE_LIBRARY);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFAF0]">
@@ -139,8 +164,12 @@ export function App() {
         {screen === 'home' && (
           <HomeDashboard
             profile={activeProfile}
-            liveSegment={HUMAN_BODY_SEGMENT}
+            liveSegment={activeSegment}
+            liveSegments={LIVE_SEGMENTS}
+            reviewPool={SCIENCE_LIBRARY}
             upcomingSegments={UPCOMING_SEGMENTS}
+            onSelectSegment={(segmentId) => updateProfile((p) => ({ ...p, activeSegmentId: segmentId }))}
+            onOpenAskWhy={() => setScreen('askwhy')}
             onStartLesson={(lesson, withWarmUp) => {
               setActiveLesson(lesson);
               setLessonWarmUp(withWarmUp ? dailyMission.warmUpQuestions : []);
@@ -160,6 +189,7 @@ export function App() {
             stickers={STICKERS}
             onRecordCardReview={handleRecordCardReview}
             onCompleteLesson={handleCompleteLesson}
+            onOpenLesson={openLessonDirectly}
             onExit={() => {
               setActiveLesson(null);
               setScreen('home');
@@ -170,7 +200,7 @@ export function App() {
         {screen === 'review' && (
           <ReviewHub
             profile={activeProfile}
-            segment={HUMAN_BODY_SEGMENT}
+            segment={SCIENCE_LIBRARY}
             onRecordCardReview={handleRecordCardReview}
             onFinishReviewSession={handleFinishReviewSession}
             onBack={() => setScreen('home')}
@@ -180,8 +210,17 @@ export function App() {
         {screen === 'stickers' && (
           <StickerBook
             profile={activeProfile}
-            segment={HUMAN_BODY_SEGMENT}
+            segment={SCIENCE_LIBRARY}
             stickers={STICKERS}
+            onBack={() => setScreen('home')}
+          />
+        )}
+
+        {screen === 'askwhy' && (
+          <AskWhy
+            profile={activeProfile}
+            onSeeQuestion={handleSeeAskWhy}
+            onOpenLesson={openLessonDirectly}
             onBack={() => setScreen('home')}
           />
         )}
@@ -189,7 +228,8 @@ export function App() {
         {screen === 'parent' && (
           <ParentDashboard
             state={state}
-            segment={HUMAN_BODY_SEGMENT}
+            segment={SCIENCE_LIBRARY}
+            liveSegments={LIVE_SEGMENTS}
             upcomingSegments={UPCOMING_SEGMENTS}
             onUpdateSettings={(partial) =>
               setState((prev) => ({
@@ -217,6 +257,7 @@ export function App() {
                         unlockedStickerIds: [],
                         cardProgress: {},
                         dailyLogs: {},
+                        askWhySeenIds: [],
                       }
                     : p
                 ),

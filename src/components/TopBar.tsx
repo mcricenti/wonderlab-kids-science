@@ -1,9 +1,9 @@
 import React from 'react';
-import { Volume2, VolumeX, Settings, Award, Brain } from 'lucide-react';
+import { Volume2, VolumeX, Settings, Award, Brain, CircleHelp } from 'lucide-react';
 import type { KidProfile } from '../types/science';
 import { playSpark, playTap, setSoundEffectsEnabled, stopSpeaking, unlockAudio } from '../engine/audio';
 
-export type AppScreen = 'home' | 'lesson' | 'review' | 'stickers' | 'parent';
+export type AppScreen = 'home' | 'lesson' | 'review' | 'stickers' | 'askwhy' | 'parent';
 
 interface TopBarProps {
   profile: KidProfile;
@@ -98,6 +98,24 @@ export const TopBar: React.FC<TopBarProps> = ({
                 {dueCount}
               </span>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              stopSpeaking();
+              onNavigate(screen === 'askwhy' ? 'home' : 'askwhy');
+            }}
+            aria-label="Ask Why"
+            className={`btn-chunky flex items-center gap-1.5 px-3 py-1.5 rounded-2xl border-2 font-display font-bold text-sm ${
+              screen === 'askwhy'
+                ? 'bg-sky-500 text-white border-sky-700'
+                : 'bg-white text-sky-800 border-sky-200 hover:border-sky-400'
+            }`}
+          >
+            <CircleHelp className="w-4 h-4" />
+            <span className="hidden md:inline">Ask Why</span>
           </button>
 
           <button

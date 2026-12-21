@@ -270,10 +270,12 @@ export interface DailyMissionPlan {
 export function buildDailyMission(
   profile: KidProfile,
   segment: Segment,
-  now: number = Date.now()
+  now: number = Date.now(),
+  /** Cards from these lessons can show up in the warm-up (defaults to this unit only) */
+  reviewPool: Segment = segment
 ): DailyMissionPlan {
-  const dueCards = getDueCards(profile, segment, now);
-  const allQuestions = getAllQuestionsFromSegment(segment);
+  const dueCards = getDueCards(profile, reviewPool, now);
+  const allQuestions = getAllQuestionsFromSegment(reviewPool);
   const questionByCardId = new Map(allQuestions.map((q) => [q.cardId, q]));
 
   const nextLesson = segment.lessons.find(
@@ -298,7 +300,7 @@ export function buildDailyMission(
       headline: `Today's Mission: ${nextLesson.title}`,
       subheadline:
         warmUpQuestions.length > 0
-          ? `${warmUpQuestions.length} quick review${warmUpQuestions.length > 1 ? 's' : ''} + 1 fun new system!`
+          ? `${warmUpQuestions.length} quick review${warmUpQuestions.length > 1 ? 's' : ''} + 1 fun new lesson!`
           : `Watch the mini-show, play in the lab, and earn your ${nextLesson.emoji} sticker!`,
     };
   }
@@ -327,6 +329,6 @@ export function buildDailyMission(
     subheadline:
       warmUpQuestions.length > 0
         ? 'Keep your brain muscles strong and level up your Memory Garden!'
-        : 'You finished all 7 systems! Replay your favorite lab or boost mastery to 100%!',
+        : `You finished all ${segment.lessons.length} lessons! Replay your favorite lab or boost mastery to 100%!`,
   };
 }

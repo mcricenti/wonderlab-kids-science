@@ -447,7 +447,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
                     <Hand className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div className="text-sm text-emerald-950 font-bold">
                       <span className="uppercase tracking-wide text-emerald-700 mr-1.5">
-                        Try It On Your Body!
+                        Try It Now!
                       </span>
                       {slide.tryItNow[ageGroup]}
                     </div>
@@ -471,6 +471,8 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
             <>
               <LessonVisualStage
                 labId={lesson.labId}
+                explore={lesson.explore}
+                accentHex={lesson.theme.hex}
                 ageGroup={ageGroup}
                 sceneStep={slide.sceneStep}
                 interactive={false}
@@ -508,7 +510,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
                     <Hand className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                     <div className="text-sm sm:text-base text-emerald-950 font-bold">
                       <span className="uppercase tracking-wide text-emerald-700 mr-1.5">
-                        Try It On Your Body!
+                        Try It Now!
                       </span>
                       {slide.tryItNow[ageGroup]}
                     </div>
