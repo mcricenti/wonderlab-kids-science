@@ -7,6 +7,7 @@ import { LessonVisualStage } from './visuals/BodyVisuals';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 import { getLinkedLessons } from '../data/unitLinks';
+import { writeAboutItUrl } from '../data/writeAboutIt';
 
 interface LessonFlowProps {
   lesson: Lesson;
@@ -327,6 +328,21 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
               ))}
             </div>
           )}
+
+          <div>
+            <a
+              href={writeAboutItUrl(lesson)}
+              target="_blank"
+              rel="noopener"
+              onClick={() => {
+                playTap();
+                stopSpeaking();
+              }}
+              className="btn-chunky inline-block px-6 py-3 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white font-display font-bold text-lg border-b-4 border-orange-700"
+            >
+              ✍️ Write about it in RootSprout
+            </a>
+          </div>
 
           <div className="pt-2">
             <button
