@@ -351,7 +351,7 @@ export const DINO_LESSONS: LessonSpec[] = [
         title: at('A Rock From Space', 'The Chicxulub Asteroid'),
         narration: at(
           'Sixty-six million years ago, a giant space rock called an asteroid crashed into Earth. It was as wide as a big city!',
-          'About 66 million years ago, an asteroid roughly 10 kilometers (about 6 miles) wide slammed into Earth near what is now Mexico’s Yucatán Peninsula. It left a crater about 180 kilometers across, called Chicxulub.'
+          'About 66 million years ago, an asteroid roughly 10 kilometers (about 6 miles) wide slammed into Earth near what is now Mexico’s Yucatán Peninsula. It left a crater called Chicxulub, roughly 150 to 200 kilometers across.'
         ),
         scienceWord: {
           term: 'Asteroid',

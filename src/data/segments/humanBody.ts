@@ -1667,7 +1667,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
       title: 'The Brain Command Center',
       subtitle: {
         little: 'Lightning-fast messages from your senses to your brain!',
-        big: 'Cerebral lobes, 86B neurons, brain MRI & 200 mph reflexes',
+        big: 'Cerebral lobes, 86B neurons, brain MRI & 180 mph nerve signals',
       },
       emoji: '🧠',
       labId: 'brain',
@@ -1734,7 +1734,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           darkBg: false,
           caption: {
             little: 'Your brain has 86 BILLION star-shaped cells like this! Electricity zips down the long tail to talk to the next cell!',
-            big: 'Multipolar Neuron: branch-like dendrites receive signals, the long axon fires an electrical impulse insulated by myelin sheaths at over 200 mph!',
+            big: 'Multipolar Neuron: branch-like dendrites receive signals, the long axon fires an electrical impulse insulated by myelin sheaths, and the fastest reach about 180 mph!',
           },
         },
       ],
@@ -1781,7 +1781,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
             darkBg: false,
             caption: {
               little: 'Tiny electrical sparks zip down the insulated wire tail!',
-              big: 'Dendrites receive signals → Cell Body → Myelinated Axon fires electrical impulses at 200+ mph!',
+              big: 'Dendrites receive signals → Cell Body → Myelinated Axon fires electrical impulses, the fastest at about 180 mph!',
             },
           },
           title: {
@@ -1790,9 +1790,9 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           narration: {
             little:
-              'How does your brain talk to your toes? Through tiny electric wires called NERVES that zoom down your spinal cord inside your backbone faster than a race car!',
+              'How does your brain talk to your toes? Through tiny electric wires called NERVES that zoom down your spinal cord inside your backbone faster than a car on the highway!',
             big:
-              'Look at one neuron up close: tree-like dendrites catch signals and fire tiny electrical impulses down a coated cable (axon) at over 200 miles per hour—traveling via your spinal cord protected inside your spine!',
+              'Look at one neuron up close: tree-like dendrites catch signals and fire tiny electrical impulses down a coated cable (axon) at up to about 180 miles per hour—traveling via your spinal cord protected inside your spine!',
           },
           scienceWord: {
             term: 'Neuron',
@@ -1876,7 +1876,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           emoji: '⚡',
           factSummary: {
             little: 'Nerves carry super-fast zap messages between your brain and body.',
-            big: 'The fastest neurons fire electrical signals at over 200 mph along insulated axons.',
+            big: 'The fastest neurons fire electrical signals at about 180 mph along insulated axons.',
           },
         },
         {
@@ -1908,7 +1908,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-brain-nerves',
           prompt: {
             little: 'What carry lightning-fast messages from your fingers all the way to your brain?',
-            big: 'What cells carry lightning-fast electrical messages (up to 200+ mph) throughout your nervous system?',
+            big: 'What cells carry lightning-fast electrical messages (up to about 180 mph) throughout your nervous system?',
           },
           options: {
             little: ['Nerves', 'Balloons', 'Ribs'],
@@ -1920,7 +1920,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
             big: 'Starts with "Neur..." and sparks along insulated axons!',
           },
           explanation: {
-            little: 'Zap! Your nerves send messages faster than a speeding rocket!',
+            little: 'Zap! Your nerves send messages faster than a car on the highway!',
             big: 'Spot on! Neurons zip electrical signals across your body in milliseconds.',
           },
         },

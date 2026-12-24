@@ -234,7 +234,7 @@ export const HUMAN_BODY_VARIANTS: VariantTable = {
       'You touch something hot. What carries the warning to your brain?', ['Nerves', 'Veins', 'Tendons', 'Muscles'], 'They work with tiny electrical signals.'
     ),
     ask(
-      'Are the messages in your nerves slow or fast?', ['Super fast', 'Slow like a snail', 'They take all day'], 'Faster than a race car!',
+      'Are the messages in your nerves slow or fast?', ['Super fast', 'Slow like a snail', 'They take all day'], 'Faster than a car on the highway!',
       'What kind of signal travels along a nerve cell?', ['A tiny electrical signal', 'A puff of air', 'A drop of water', 'A beam of light'], 'It is a bit like the current in a wire.'
     ),
   ],

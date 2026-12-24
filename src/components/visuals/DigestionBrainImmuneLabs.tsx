@@ -238,7 +238,7 @@ const BRAIN_REGIONS = [
     yPct: 26,
     color: '#34D399',
     little: 'At the top-middle of your brain! Signals race up your spinal cord to this fold when your fingers pet a puppy!',
-    big: 'Parietal Somatosensory Cortex: Receives 200+ mph touch, temperature, and pressure impulses from every inch of your skin!',
+    big: 'Parietal Somatosensory Cortex: Receives touch, temperature, and pressure impulses from every inch of your skin, the fastest at about 180 mph!',
   },
   {
     id: 'thinking',
