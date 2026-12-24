@@ -671,7 +671,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-musc-auto',
           prompt: {
             little: 'Which muscle keeps working all night even while you are fast asleep?',
-            big: 'Which of these is an involuntary muscle that works automatically?',
+            big: 'Which important muscle works automatically, without you ever thinking about it?',
           },
           options: {
             little: ['Your Heart', 'Your Thumb', 'Your Foot'],
@@ -924,7 +924,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           cardId: 'card-heart-size',
           prompt: {
             little: 'About how big is your heart right now?',
-            big: 'Which everyday shape is closest to the size of your heart?',
+            big: 'About how big is your heart?',
           },
           options: {
             little: ['As big as your fist', 'As big as a school bus', 'As tiny as an ant'],

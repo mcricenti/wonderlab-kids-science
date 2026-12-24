@@ -181,6 +181,33 @@ export function getAllQuestionsFromSegment(segment: Segment): QuizQuestion[] {
   return segment.lessons.flatMap((lesson) => lesson.quiz);
 }
 
+/**
+ * Picks which wording of a question to show. It moves on one step each time the child
+ * answers the card, so the same wording never comes up twice in a row, and it needs
+ * nothing new in a kid's saved progress. `ahead` looks at a later wording in the rotation.
+ */
+export function pickQuestion(
+  question: QuizQuestion,
+  progress: CardProgress | undefined,
+  ahead = 0
+): QuizQuestion {
+  const all = [question, ...(question.variants ?? [])];
+  return all[((progress?.attempts ?? 0) + ahead) % all.length];
+}
+
+/** The question to ask for each card right now, in this kid's rotation. */
+export function getQuestionsForCards(
+  profile: KidProfile,
+  segment: Segment,
+  cards: MemoryCardDef[]
+): QuizQuestion[] {
+  const byCardId = new Map(getAllQuestionsFromSegment(segment).map((q) => [q.cardId, q]));
+  return cards.flatMap((card) => {
+    const question = byCardId.get(card.id);
+    return question ? [pickQuestion(question, profile.cardProgress[card.id])] : [];
+  });
+}
+
 export function getDueCards(
   profile: KidProfile,
   segment: Segment,
@@ -275,8 +302,6 @@ export function buildDailyMission(
   reviewPool: Segment = segment
 ): DailyMissionPlan {
   const dueCards = getDueCards(profile, reviewPool, now);
-  const allQuestions = getAllQuestionsFromSegment(reviewPool);
-  const questionByCardId = new Map(allQuestions.map((q) => [q.cardId, q]));
 
   const nextLesson = segment.lessons.find(
     (lesson) => !profile.completedLessonIds.includes(lesson.id)
@@ -284,9 +309,7 @@ export function buildDailyMission(
 
   if (nextLesson) {
     const warmUpDueCards = dueCards.filter((c) => c.lessonId !== nextLesson.id).slice(0, 3);
-    const warmUpQuestions = warmUpDueCards
-      .map((c) => questionByCardId.get(c.id))
-      .filter((q): q is QuizQuestion => Boolean(q));
+    const warmUpQuestions = getQuestionsForCards(profile, reviewPool, warmUpDueCards);
 
     const baseMin = nextLesson.estimatedMinutes[profile.ageGroup];
     const extraReviewMin = warmUpQuestions.length > 0 ? 1 : 0;
@@ -312,9 +335,7 @@ export function buildDailyMission(
   const focusLesson = sortedByMastery[0] ?? segment.lessons[0];
   // The focus lesson's own quiz covers its cards, so the warm-up skips them.
   const warmUpDueCards = dueCards.filter((c) => c.lessonId !== focusLesson.id).slice(0, 5);
-  const warmUpQuestions = warmUpDueCards
-    .map((c) => questionByCardId.get(c.id))
-    .filter((q): q is QuizQuestion => Boolean(q));
+  const warmUpQuestions = getQuestionsForCards(profile, reviewPool, warmUpDueCards);
 
   return {
     mode: 'mastery-review',

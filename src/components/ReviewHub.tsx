@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Sparkles } from 'lucide-react';
-import type { KidProfile, MasteryBox, Segment } from '../types/science';
+import type { KidProfile, MasteryBox, QuizQuestion, Segment } from '../types/science';
 import {
   BOX_META,
   calculateSegmentMastery,
   getAllCardsFromSegment,
-  getAllQuestionsFromSegment,
   getDueCards,
+  getQuestionsForCards,
   pickPracticeCards,
 } from '../engine/spacedRepetition';
 import { QuizCard } from './QuizCard';
@@ -31,11 +31,9 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
   const now = Date.now();
   const dueCards = getDueCards(profile, segment, now);
   const allCards = getAllCardsFromSegment(segment);
-  const allQuestions = getAllQuestionsFromSegment(segment);
-  const questionByCardId = new Map(allQuestions.map((q) => [q.cardId, q]));
   const mastery = calculateSegmentMastery(profile, segment);
 
-  const [sessionCards, setSessionCards] = useState<typeof dueCards>([]);
+  const [sessionQuestions, setSessionQuestions] = useState<QuizQuestion[]>([]);
   const [idx, setIdx] = useState(0);
   const [sessionStars, setSessionStars] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -47,15 +45,15 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
         ? dueCards.slice(0, 6)
         : pickPracticeCards(profile, segment, 5);
     if (pool.length === 0) return;
-    setSessionCards(pool);
+    // Picked once, so a question can't switch wording under the child after they answer.
+    setSessionQuestions(getQuestionsForCards(profile, segment, pool));
     setIdx(0);
     setSessionStars(0);
     setFinished(false);
   };
 
-  if (sessionCards.length > 0 && !finished) {
-    const activeCard = sessionCards[idx];
-    const question = questionByCardId.get(activeCard.id);
+  if (sessionQuestions.length > 0 && !finished) {
+    const question = sessionQuestions[idx];
     if (!question) return null;
 
     return (
@@ -66,30 +64,31 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
             onClick={() => {
               playTap();
               stopSpeaking();
-              setSessionCards([]);
+              setSessionQuestions([]);
             }}
             className="btn-chunky px-4 py-2 rounded-2xl bg-white border-2 border-slate-200 font-display font-bold text-slate-700 flex items-center gap-1.5"
           >
             <ArrowLeft className="w-4 h-4" /> Memory Garden
           </button>
           <span className="font-display font-bold text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full text-sm">
-            🌱 Review {idx + 1} of {sessionCards.length}
+            🌱 Review {idx + 1} of {sessionQuestions.length}
           </span>
         </div>
 
         <QuizCard
+          key={question.id}
           question={question}
           ageGroup={profile.ageGroup}
           autoReadAloud={profile.autoReadAloud}
           existingProgress={profile.cardProgress[question.cardId]}
-          badgeLabel={`🌱 Memory Power-Up ${idx + 1}/${sessionCards.length}`}
+          badgeLabel={`🌱 Memory Power-Up ${idx + 1}/${sessionQuestions.length}`}
           onAnswered={(cardId, firstTry) => {
             setSessionStars((s) => s + (firstTry ? 3 : 2));
             onRecordCardReview(cardId, firstTry);
           }}
-          isLast={idx === sessionCards.length - 1}
+          isLast={idx === sessionQuestions.length - 1}
           onNext={() => {
-            if (idx < sessionCards.length - 1) {
+            if (idx < sessionQuestions.length - 1) {
               setIdx((i) => i + 1);
             } else {
               setFinished(true);
@@ -99,7 +98,7 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
               } catch {
                 // ignore
               }
-              onFinishReviewSession(sessionCards.length, sessionStars + 5);
+              onFinishReviewSession(sessionQuestions.length, sessionStars + 5);
               speak(`Awesome memory power-up, ${profile.name}! Your science garden grew stronger!`);
             }
           }}
@@ -117,13 +116,13 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
             Memory Garden Watered!
           </h2>
           <p className="text-slate-700 font-bold text-lg">
-            You reviewed {sessionCards.length} science cards and earned ⭐ +{sessionStars + 5} stars!
+            You reviewed {sessionQuestions.length} science cards and earned ⭐ +{sessionStars + 5} stars!
           </p>
           <button
             type="button"
             onClick={() => {
               playTap();
-              setSessionCards([]);
+              setSessionQuestions([]);
               setFinished(false);
             }}
             className="btn-chunky px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-display font-bold text-lg border-b-4 border-emerald-700"
