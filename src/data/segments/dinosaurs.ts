@@ -355,7 +355,7 @@ export const DINO_LESSONS: LessonSpec[] = [
         ),
         scienceWord: {
           term: 'Asteroid',
-          pronunciation: 'ASS-ter-oyd',
+          pronunciation: 'AS-ter-oyd',
           meaning: at('A big rock flying through space.', 'A rocky object orbiting the Sun, smaller than a planet.'),
         },
       },
