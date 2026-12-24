@@ -13,12 +13,31 @@ async function readManifest() {
   return res.json();
 }
 
+/**
+ * While an update rolls out, the host can answer a request for a new code file or
+ * picture with the home page. That answer must never be saved in the file's place,
+ * or the app opens blank from then on.
+ */
+function isRealFile(res) {
+  return res.ok && !(res.headers.get('content-type') || '').includes('text/html');
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const manifest = await readManifest();
+      // Fetch everything first, so a half-finished update saves nothing. The browser
+      // tries again on a later visit.
+      const saved = await Promise.all(
+        manifest.files.map(async (url) => {
+          const req = new Request(url, { cache: 'reload' });
+          const res = await fetch(req);
+          if (url === '/' ? !res.ok : !isRealFile(res)) throw new Error('update not ready: ' + url);
+          return [req, res];
+        })
+      );
       const cache = await caches.open(CACHE_PREFIX + manifest.version);
-      await cache.addAll(manifest.files.map((url) => new Request(url, { cache: 'reload' })));
+      await Promise.all(saved.map(([req, res]) => cache.put(req, res)));
       await self.skipWaiting();
     })()
   );
@@ -89,10 +108,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cached = await caches.match(req, { ignoreSearch: true });
-      if (cached) return cached;
+      if (cached && isRealFile(cached)) return cached;
       const res = await fetch(req);
       const cache = await currentCache();
-      if (cache && res.ok) cache.put(req, res.clone());
+      if (cache && isRealFile(res)) await cache.put(req, res.clone()).catch(() => {});
       return res;
     })()
   );
