@@ -51,6 +51,8 @@ describe('new units in the app', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Science Lab/ }));
+    // The simulation opens first; the tap-to-discover board is one tab over.
+    fireEvent.click(screen.getByRole('tab', { name: /Discovery Board/ }));
     const lab = sun.explore!;
     for (const item of lab.items) fireEvent.click(screen.getByRole('button', { name: `Discover ${item.name}` }));
     // A wrong pick doesn't count.
