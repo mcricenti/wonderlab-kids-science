@@ -10,6 +10,7 @@ import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 import { getLinkedLessons } from '../data/unitLinks';
 import { getStepQuestions } from '../data/lessonSteps';
+import { getSimQuestion } from '../data/simQuestions';
 import { pickQuestion } from '../engine/spacedRepetition';
 import { writeAboutItUrl } from '../data/writeAboutIt';
 
@@ -62,6 +63,10 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   const [labTab, setLabTab] = useState<'sim' | 'board'>(simulation ? 'sim' : 'board');
   const [simProgress, setSimProgress] = useState({ done: 0, total: simulation?.missions.length ?? 0 });
   const simDone = simProgress.total > 0 && simProgress.done >= simProgress.total;
+  // Once every mission is done, the simulation ends with one question from memory.
+  const simQuestion = simulation ? getSimQuestion(lesson.id) : undefined;
+  const [simQuestionStage, setSimQuestionStage] = useState<'waiting' | 'open' | 'answered'>('waiting');
+  const simQuestionOpen = simQuestionStage === 'open';
   const [starsThisRun, setStarsThisRun] = useState(0);
   const [newlyUnlockedIds, setNewlyUnlockedIds] = useState<string[]>([]);
   const startTimeRef = useRef<number>(Date.now());
@@ -278,15 +283,45 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
               hidden={labTab !== 'sim'}
               className="space-y-3"
             >
-              <SimPlayer
-                key={simulation.lessonId}
-                def={simulation}
-                ageGroup={profile.ageGroup}
-                autoReadAloud={profile.autoReadAloud}
-                active={labTab === 'sim'}
-                onProgress={(done, total) => setSimProgress({ done, total })}
-              />
-              {simDone && !labDone && (
+              {/* The picture is put away during the question, but stays mounted to keep its progress. */}
+              <div hidden={simQuestionOpen}>
+                <SimPlayer
+                  key={simulation.lessonId}
+                  def={simulation}
+                  ageGroup={profile.ageGroup}
+                  autoReadAloud={profile.autoReadAloud}
+                  active={labTab === 'sim' && !simQuestionOpen}
+                  onProgress={(done, total) => setSimProgress({ done, total })}
+                />
+              </div>
+              {simQuestion && simQuestionOpen && (
+                <QuizCard
+                  key={simQuestion.id}
+                  question={simQuestion}
+                  ageGroup={profile.ageGroup}
+                  autoReadAloud={profile.autoReadAloud}
+                  practice
+                  badgeLabel="🎮 What do you remember?"
+                  onAnswered={() => {}}
+                  isLast
+                  nextLabel="Done!"
+                  onNext={() => setSimQuestionStage('answered')}
+                />
+              )}
+              {simQuestion && simDone && simQuestionStage === 'waiting' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTap();
+                    stopSpeaking();
+                    setSimQuestionStage('open');
+                  }}
+                  className="btn-chunky w-full min-h-[52px] px-5 py-3 rounded-2xl bg-violet-500 text-white font-display font-bold text-lg border-b-4 border-violet-700"
+                >
+                  My Turn! ✋ One question from memory
+                </button>
+              )}
+              {simDone && !labDone && (!simQuestion || simQuestionStage === 'answered') && (
                 <button
                   type="button"
                   onClick={() => {
