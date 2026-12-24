@@ -14,6 +14,7 @@ A tablet-first (iPad PWA) science learning app designed for **5-year-old** and *
   1. **Memory Warm-Up**: Reviews due spaced-repetition cards from earlier days.
   2. **Animated Mini-Show**: 4 narrated interactive cartoon-theater slides (plus optional kid-safe SciShow Kids & Dr. Binocs bonus videos toggleable in Parent Settings).
   3. **Hands-On Science Lab**: Interactive animated SVG experiments for every system (tap bones, flex/relax bicep & tricep pairs, pump resting vs. exercise heartbeats, inflate lungs & diaphragm, track an apple through digestion, zap sensory nerves to the brain, and zap germs with white blood cells!).
+     - **Simulations**: 29 lessons open the lab on a playable simulation (spin Earth into day and night, sink a submarine through the ocean zones, erupt a volcano, ping an echo off a moth...). Each has three missions, a live explanation in both age modes that is read aloud, and a note on what the picture simplifies. The original tap-to-discover board is one tab over.
   4. **Brain Boost Quiz & Spaced Repetition**: Leitner/SM-2 hybrid (Boxes 1–5: Seed 1d → Sprout 2d → Bud 4d → Flower 8d → Super Star 16d). Missing a question provides an instant hint and resets the card to Box 1 so it returns tomorrow. A card only moves up when it is due, so replaying a lesson or extra practice can't race it to Super Star. Answer choices are shuffled every time.
 - **9 Live Science Units** (pick one on the home screen; the choice is saved per kid):
   - The Human Body & Its Systems (7 lessons)
@@ -44,7 +45,7 @@ A tablet-first (iPad PWA) science learning app designed for **5-year-old** and *
 ```bash
 npm install
 npm run dev        # Local Vite dev server
-npm run test       # Vitest: spaced repetition, quiz content, warm-up flow, narration fallback
+npm run test       # Vitest: spaced repetition, quiz content, warm-up flow, narration fallback, every simulation
 npm run typecheck  # TypeScript check
 npm run build      # Production build into ./dist
 ```
@@ -78,5 +79,5 @@ npm run deploy      # Builds, then uploads ./dist
 ## Adding New Science Segments
 
 1. Create a new file in `src/data/segments/<topic>.ts`. The quickest route is `buildLesson` in `src/data/segments/build.ts` (see `space.ts`): write each lesson's scenes, its discovery lab, and 4 facts, and it builds the memory cards and quiz questions (write the correct answer first; choices are shuffled when shown). Or implement the `Segment` interface (`src/types/science.ts`) by hand, as `humanBody.ts` does.
-2. Add any new interactive visual/lab component in `src/components/visuals/` and wire its `labId`.
+2. Add a simulation in `src/components/visuals/sims/`: a `SimDef` with the lesson's id, a title, an intro, three missions, and a `useSim` hook that returns the picture (SVG, 640 x 360), controls, caption, and mission checks. Put formulas in `sims/science.ts` so they can be tested, animate only with `useClock` and `usePlayback` (they respect reduced motion and pause when hidden), and add its winning steps to `src/__tests__/simulations.test.tsx`. Other lab components go in `src/components/visuals/` with their own `labId`.
 3. Register the live segment in `src/data/segments/index.ts`.

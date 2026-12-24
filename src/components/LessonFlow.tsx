@@ -4,6 +4,8 @@ import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import type { KidProfile, Lesson, QuizQuestion, StickerDef } from '../types/science';
 import { MiniShowPlayer } from './MiniShowPlayer';
 import { LessonVisualStage } from './visuals/BodyVisuals';
+import { getSimulation } from './visuals/sims';
+import { SimPlayer } from './visuals/sims/SimPlayer';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 import { getLinkedLessons } from '../data/unitLinks';
@@ -49,6 +51,10 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   const [quizIdx, setQuizIdx] = useState(0);
   const [labDone, setLabDone] = useState(false);
   const [labStatus, setLabStatus] = useState('Try tapping and exploring the lab!');
+  const simulation = getSimulation(lesson.id);
+  const [labTab, setLabTab] = useState<'sim' | 'board'>(simulation ? 'sim' : 'board');
+  const [simProgress, setSimProgress] = useState({ done: 0, total: simulation?.missions.length ?? 0 });
+  const simDone = simProgress.total > 0 && simProgress.done >= simProgress.total;
   const [starsThisRun, setStarsThisRun] = useState(0);
   const [newlyUnlockedIds, setNewlyUnlockedIds] = useState<string[]>([]);
   const startTimeRef = useRef<number>(Date.now());
@@ -200,31 +206,109 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
                 🧪 Hands-On Science Lab!
               </h3>
               <p className="text-slate-700 font-bold text-sm sm:text-base">
-                {lesson.labPrompt[profile.ageGroup]}
+                {labTab === 'sim' && simulation ? simulation.intro[profile.ageGroup] : lesson.labPrompt[profile.ageGroup]}
               </p>
             </div>
             <div
               className={`px-3 py-1.5 rounded-2xl font-bold text-xs sm:text-sm border-2 ${
-                labDone
+                (labTab === 'sim' ? simDone : labDone)
                   ? 'bg-emerald-500 text-white border-emerald-700'
                   : 'bg-white text-slate-700 border-slate-200'
               }`}
             >
-              {labDone ? '✅ Lab Complete!' : labStatus}
+              {labTab === 'sim'
+                ? simDone
+                  ? '✅ Simulation Complete!'
+                  : `Missions: ${simProgress.done} of ${simProgress.total}`
+                : labDone
+                  ? '✅ Lab Complete!'
+                  : labStatus}
             </div>
           </div>
 
-          <LessonVisualStage
-            labId={lesson.labId}
-                explore={lesson.explore}
-                accentHex={lesson.theme.hex}
-            ageGroup={profile.ageGroup}
-            interactive={true}
-            onLabProgress={(completed, label) => {
-              setLabDone((prev) => prev || completed);
-              setLabStatus(label);
-            }}
-          />
+          {simulation && (
+            <div role="tablist" aria-label="Lab activities" className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: 'sim', label: '🎮 Simulation', done: simDone },
+                  { id: 'board', label: lesson.labId === 'explore' ? '🔎 Discovery Board' : '🔎 Explore', done: labDone },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`lab-tab-${tab.id}`}
+                  aria-selected={labTab === tab.id}
+                  aria-controls={`lab-panel-${tab.id}`}
+                  onClick={() => {
+                    if (labTab === tab.id) return;
+                    playTap();
+                    stopSpeaking();
+                    setLabTab(tab.id);
+                  }}
+                  className={`btn-chunky min-h-[52px] px-3 py-2 rounded-2xl border-2 border-b-4 font-display font-bold text-base sm:text-lg ${
+                    labTab === tab.id
+                      ? 'bg-indigo-500 border-indigo-700 text-white'
+                      : 'bg-white border-slate-300 text-slate-700'
+                  }`}
+                >
+                  {tab.label}
+                  {tab.done ? ' ✅' : ''}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Both stay mounted so progress in one isn't lost while the other is open. */}
+          {simulation && (
+            <div
+              role="tabpanel"
+              id="lab-panel-sim"
+              aria-labelledby="lab-tab-sim"
+              hidden={labTab !== 'sim'}
+              className="space-y-3"
+            >
+              <SimPlayer
+                key={simulation.lessonId}
+                def={simulation}
+                ageGroup={profile.ageGroup}
+                autoReadAloud={profile.autoReadAloud}
+                active={labTab === 'sim'}
+                onProgress={(done, total) => setSimProgress({ done, total })}
+              />
+              {simDone && !labDone && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTap();
+                    stopSpeaking();
+                    setLabTab('board');
+                  }}
+                  className="btn-chunky w-full min-h-[52px] px-5 py-3 rounded-2xl bg-emerald-500 text-white font-display font-bold text-lg border-b-4 border-emerald-700"
+                >
+                  All missions done! Now try the {lesson.labId === 'explore' ? 'Discovery Board' : 'other lab'} 🔎
+                </button>
+              )}
+            </div>
+          )}
+          <div
+            {...(simulation
+              ? { role: 'tabpanel', id: 'lab-panel-board', 'aria-labelledby': 'lab-tab-board', hidden: labTab !== 'board' }
+              : {})}
+          >
+            <LessonVisualStage
+              labId={lesson.labId}
+              explore={lesson.explore}
+              accentHex={lesson.theme.hex}
+              ageGroup={profile.ageGroup}
+              interactive={true}
+              onLabProgress={(completed, label) => {
+                setLabDone((prev) => prev || completed);
+                setLabStatus(label);
+              }}
+            />
+          </div>
 
           <div className="flex justify-end pt-2">
             <button

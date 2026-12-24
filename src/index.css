@@ -241,3 +241,15 @@ input[type='range'].kid-slider::-webkit-slider-thumb {
 .anim-chew {
   animation: chew-jaw 0.45s ease-in-out infinite;
 }
+
+/* Simulations animate through useClock/usePlayback, which already stop for reduced motion.
+   This also calms the surrounding buttons. */
+.sim-stage {
+  -webkit-touch-callout: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-chunky {
+    transition: none;
+  }
+}
