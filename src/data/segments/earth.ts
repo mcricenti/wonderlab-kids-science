@@ -85,7 +85,7 @@ export const EARTH_LESSONS: LessonSpec[] = [
         emoji: '🟠',
         title: 'The Mantle',
         summary: at('The mantle is hot rock that moves very slowly.', 'The mantle is the thickest layer: solid but hot rock that slowly flows.'),
-        prompt: at('What is the mantle like?', 'Which statement about the mantle is true?'),
+        prompt: at('What is the mantle like?', 'What is Earth’s mantle like?'),
         little: ['Hot rock that moves slowly', 'Cold ice', 'Fluffy clouds'],
         big: ['It is the thickest layer and slowly flows', 'It is the thinnest layer', 'It is made of liquid water', 'It is hollow'],
         hint: at('Remember slowly squishing play dough.', 'It is about 2,900 km thick.'),

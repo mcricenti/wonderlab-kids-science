@@ -102,7 +102,7 @@ export const SUPERPOWER_LESSONS: LessonSpec[] = [
         emoji: '👀',
         title: 'Bats Are Not Blind',
         summary: at('Bats can see. They are not blind!', 'All bats can see; "blind as a bat" is a myth.'),
-        prompt: at('Are bats blind?', 'Which is true about bats?'),
+        prompt: at('Are bats blind?', 'Which bats can see?'),
         little: ['No, bats can see', 'Yes, all bats are blind', 'Bats have no eyes'],
         big: ['All bats can see', 'All bats are blind', 'Bats have no ears', 'Bats only fly in daylight'],
         hint: at('"Blind as a bat" is a silly myth.', 'Fruit bats even have big eyes.'),

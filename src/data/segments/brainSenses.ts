@@ -184,7 +184,7 @@ export const BRAIN_LESSONS: LessonSpec[] = [
         emoji: '👅',
         title: 'Five Basic Tastes',
         summary: at('We taste sweet, sour, salty, bitter, and umami.', 'The five basic tastes are sweet, sour, salty, bitter, and umami.'),
-        prompt: at('Which of these is one of the five tastes?', 'Which list shows the five basic tastes?'),
+        prompt: at('What do we call the yummy taste of cheese and tomatoes?', 'What are the five basic tastes?'),
         little: ['Umami', 'Purple', 'Loud'],
         big: ['Sweet, sour, salty, bitter, umami', 'Sweet, spicy, cold, hot, crunchy', 'Red, green, blue, yellow, white', 'Soft, hard, wet, dry, sticky'],
         hint: at('It is the savory taste in cheese.', 'One of them has a Japanese name.'),

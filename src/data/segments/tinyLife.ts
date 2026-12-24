@@ -92,7 +92,7 @@ export const TINY_LESSONS: LessonSpec[] = [
         emoji: '💚',
         title: 'Helpful Bacteria',
         summary: at('Most bacteria are helpers, like the ones in your tummy.', 'Most microbes are harmless or helpful; trillions of gut bacteria help digest food.'),
-        prompt: at('Are most bacteria bad?', 'Which is true about most bacteria?'),
+        prompt: at('Are most bacteria bad?', 'Are most bacteria harmful or not?'),
         little: ['No, most are helpers', 'Yes, all are bad', 'Bacteria are not real'],
         big: ['Most are harmless or helpful', 'All bacteria cause disease', 'Bacteria only live on the Moon', 'Bacteria are a kind of insect'],
         hint: at('Think of your tummy helpers.', 'Your gut is full of them, and that is good.'),

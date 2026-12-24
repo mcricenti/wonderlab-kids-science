@@ -415,7 +415,7 @@ export const OCEAN_LESSONS: LessonSpec[] = [
         emoji: '💙',
         title: 'Three Hearts',
         summary: at('An octopus has three hearts.', 'An octopus has three hearts and blue, copper-based blood.'),
-        prompt: at('How many hearts does an octopus have?', 'Which is true about an octopus?'),
+        prompt: at('How many hearts does an octopus have?', 'What is unusual about an octopus’s hearts and blood?'),
         little: ['Three', 'One', 'Ten'],
         big: ['It has three hearts and blue blood', 'It has eight hearts, one per arm', 'It has no heart', 'It has green blood and one heart'],
         hint: at('More than you have!', 'Two hearts serve the gills.'),

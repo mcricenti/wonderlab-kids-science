@@ -6,6 +6,11 @@ import { LIVE_SEGMENTS, SCIENCE_LIBRARY } from '../data/segments';
 import { writeAboutItUrl } from '../data/writeAboutIt';
 import { createDefaultState } from '../engine/storage';
 
+// No thinking pause in tests: the "I said it" button is there right away.
+vi.mock('../engine/recall', async (orig) => ({
+  ...(await orig<typeof import('../engine/recall')>()),
+  THINK_MS: 0,
+}));
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 afterEach(() => cleanup());
@@ -40,6 +45,7 @@ describe('Write about it', () => {
     expect(screen.queryByRole('link', { name: /Write about it/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Brain Boost/ }));
     for (const [i, q] of lesson.quiz.entries()) {
+      fireEvent.click(screen.getByRole('button', { name: /I said it/ }));
       fireEvent.click(screen.getByRole('button', { name: q.options[kid.ageGroup][q.correctIndex[kid.ageGroup]] }));
       fireEvent.click(screen.getByRole('button', { name: i < lesson.quiz.length - 1 ? /Next Question/ : /Finish!/ }));
     }

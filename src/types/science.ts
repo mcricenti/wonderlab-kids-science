@@ -82,6 +82,8 @@ export interface QuizQuestion {
   };
   hint: AgeText;
   explanation: AgeText;
+  /** Other ways to ask about the same fact, so a review isn't the same question every time */
+  variants?: QuizQuestion[];
 }
 
 export interface MemoryCardDef {

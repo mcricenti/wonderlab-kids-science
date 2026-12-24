@@ -83,7 +83,7 @@ export const SPACE_LESSONS: LessonSpec[] = [
         emoji: '⭐',
         title: 'The Sun Is a Star',
         summary: at('The Sun is the closest star to Earth.', 'The Sun is a star: a giant ball of hot gas, and the closest star to Earth.'),
-        prompt: at('What is the Sun?', 'Which statement about the Sun is true?'),
+        prompt: at('What is the Sun?', 'What makes the Sun special among all the stars?'),
         little: ['A star', 'A planet', 'A big lamp'],
         big: ['It is the closest star to Earth', 'It is the biggest planet', 'It is a giant ball of fire made of wood', 'It goes around the Earth'],
         hint: at('Twinkly night lights are the same kind of thing!', 'The dots you see at night are the same kind of object, just much farther away.'),

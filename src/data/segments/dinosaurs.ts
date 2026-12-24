@@ -75,7 +75,7 @@ export const DINO_LESSONS: LessonSpec[] = [
         emoji: '🦴',
         title: 'What a Fossil Is',
         summary: at('A fossil is a clue from long-ago life saved in rock.', 'A fossil is preserved remains or traces of ancient life: bones, teeth, shells, footprints, eggs.'),
-        prompt: at('What is a fossil?', 'Which of these is a fossil?'),
+        prompt: at('What is a fossil?', 'What is one example of a fossil?'),
         little: ['A clue from long ago saved in rock', 'A new toy dinosaur', 'A fresh leaf'],
         big: ['A dinosaur footprint preserved in rock', 'A plastic dinosaur model', 'A chicken bone from last night’s dinner', 'A shiny new crystal'],
         hint: at('It comes from something that lived long ago.', 'Fossils can be traces like footprints, not just bones.'),

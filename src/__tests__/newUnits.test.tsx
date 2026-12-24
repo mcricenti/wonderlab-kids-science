@@ -9,6 +9,12 @@ import { STORAGE_KEY } from '../engine/storage';
 // jsdom has no canvas, so the celebration confetti is stubbed out.
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
+// No thinking pause in tests: the "I said it" button is there right away.
+vi.mock('../engine/recall', async (orig) => ({
+  ...(await orig<typeof import('../engine/recall')>()),
+  THINK_MS: 0,
+}));
+
 const space = LIVE_SEGMENTS.find((s) => s.id === 'space-solar-system')!;
 const allQuestions = LIVE_SEGMENTS.flatMap((s) => s.lessons.flatMap((l) => l.quiz));
 
@@ -18,6 +24,7 @@ function answerShownQuestionCorrectly() {
   );
   expect(heading).toBeDefined();
   const q = allQuestions.find((x) => x.prompt.big === heading!.textContent)!;
+  fireEvent.click(screen.getByRole('button', { name: /I said it out loud/ }));
   fireEvent.click(screen.getByRole('button', { name: q.options.big[q.correctIndex.big] }));
 }
 
