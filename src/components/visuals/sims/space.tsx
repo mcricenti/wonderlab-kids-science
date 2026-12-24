@@ -574,7 +574,7 @@ export const gravitySim: SimDef = {
     const outcome = launchOutcome(Number(speed));
 
     const w = WORLDS.find((x) => x.id === world)!;
-    const pxPerCm = 1.2;
+    const pxPerCm = 1.05;
     const jumpNow = reduced && jump.finished ? 1 : 4 * jump.progress * (1 - jump.progress);
     const feetY = 304 - height * pxPerCm * jumpNow;
     const peakY = 304 - height * pxPerCm;
@@ -631,7 +631,7 @@ export const gravitySim: SimDef = {
                 <Txt x={80} y={310 - cm * pxPerCm} size={14} anchor="end" fill={world === 'moon' ? '#fff' : '#334155'}>{`${cm} cm`}</Txt>
               </g>
             ))}
-            <line x1={108} x2={108} y1={304} y2={50} stroke={world === 'moon' ? '#fff' : '#334155'} strokeWidth={3} />
+            <line x1={108} x2={108} y1={304} y2={84} stroke={world === 'moon' ? '#fff' : '#334155'} strokeWidth={3} />
             {jump.runs > 0 && (jump.finished || jump.progress > 0.5) && (
               <g>
                 <line x1={240} x2={400} y1={peakY} y2={peakY} stroke="#F43F5E" strokeWidth={4} strokeDasharray="8 8" />
