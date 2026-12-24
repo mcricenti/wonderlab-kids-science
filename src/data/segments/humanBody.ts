@@ -2137,7 +2137,7 @@ export const HUMAN_BODY_SEGMENT: Segment = {
           },
           scienceWord: {
             term: 'Phagocytosis',
-            pronunciation: 'fag-oh-sy-TOH-sis',
+            pronunciation: 'fa-guh-sy-TOH-sis',
             meaning: {
               little: 'Fancy science word for a white blood cell "gobbling up" a germ!',
               big: 'The process where white blood cells (like neutrophils and macrophages) surround and digest invading germs.',
