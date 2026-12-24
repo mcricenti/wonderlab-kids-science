@@ -10,6 +10,7 @@ import { EXTREME_LESSONS, EXTREME_SEGMENT } from './extremeEarth';
 import { BRAIN_LESSONS, BRAIN_SEGMENT } from './brainSenses';
 import { UPCOMING_SEGMENTS } from './upcomingSegments';
 import type { LessonSpec } from './build';
+import { withVariants } from '../variants';
 
 export const LIVE_SEGMENTS: Segment[] = [
   HUMAN_BODY_SEGMENT,
@@ -21,7 +22,7 @@ export const LIVE_SEGMENTS: Segment[] = [
   SUPERPOWERS_SEGMENT,
   EXTREME_SEGMENT,
   BRAIN_SEGMENT,
-];
+].map(withVariants);
 
 /** Lesson specs for every unit built with the shared builder (all but the Human Body). */
 export const BUILT_LESSON_SPECS: LessonSpec[] = [

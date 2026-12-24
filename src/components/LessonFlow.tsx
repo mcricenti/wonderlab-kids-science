@@ -7,6 +7,8 @@ import { LessonVisualStage } from './visuals/BodyVisuals';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 import { getLinkedLessons } from '../data/unitLinks';
+import { getStepQuestions } from '../data/lessonSteps';
+import { pickQuestion } from '../engine/spacedRepetition';
 import { writeAboutItUrl } from '../data/writeAboutIt';
 
 interface LessonFlowProps {
@@ -43,6 +45,11 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   const linkedLessons = getLinkedLessons(lesson.id);
   // Snapshot the warm-up list for this mission so it can't change mid-review.
   const [warmUpQuestions] = useState<QuizQuestion[]>(() => warmUpQuestionsProp);
+  // Which wording of each question this kid gets, also fixed for the whole mission.
+  const [quizQuestions] = useState<QuizQuestion[]>(() =>
+    lesson.quiz.map((q) => pickQuestion(q, profile.cardProgress[q.cardId]))
+  );
+  const [stepQuestions] = useState<QuizQuestion[]>(() => getStepQuestions(lesson, profile));
   const hasWarmUp = warmUpQuestions.length > 0;
   const [stage, setStage] = useState<Stage>(hasWarmUp ? 'warmup' : 'show');
   const [warmUpIdx, setWarmUpIdx] = useState(0);
@@ -162,6 +169,7 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
             </div>
           </div>
           <QuizCard
+            key={warmUpQuestions[warmUpIdx].id}
             question={warmUpQuestions[warmUpIdx]}
             ageGroup={profile.ageGroup}
             autoReadAloud={profile.autoReadAloud}
@@ -187,6 +195,7 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
           ageGroup={profile.ageGroup}
           autoReadAloud={profile.autoReadAloud}
           enableBonusVideos={enableBonusVideos}
+          stepQuestions={stepQuestions}
           onFinishShow={() => setStage('lab')}
         />
       )}
@@ -243,17 +252,18 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
       )}
 
       {/* STAGE 4: RETRIEVAL QUIZ */}
-      {stage === 'quiz' && lesson.quiz[quizIdx] && (
+      {stage === 'quiz' && quizQuestions[quizIdx] && (
         <QuizCard
-          question={lesson.quiz[quizIdx]}
+          key={quizQuestions[quizIdx].id}
+          question={quizQuestions[quizIdx]}
           ageGroup={profile.ageGroup}
           autoReadAloud={profile.autoReadAloud}
-          existingProgress={profile.cardProgress[lesson.quiz[quizIdx].cardId]}
-          badgeLabel={`🧠 Question ${quizIdx + 1} of ${lesson.quiz.length}`}
+          existingProgress={profile.cardProgress[quizQuestions[quizIdx].cardId]}
+          badgeLabel={`🧠 Question ${quizIdx + 1} of ${quizQuestions.length}`}
           onAnswered={handleCardAnswer}
-          isLast={quizIdx === lesson.quiz.length - 1}
+          isLast={quizIdx === quizQuestions.length - 1}
           onNext={() => {
-            if (quizIdx < lesson.quiz.length - 1) {
+            if (quizIdx < quizQuestions.length - 1) {
               setQuizIdx((i) => i + 1);
             } else {
               finishMission();

@@ -13,8 +13,9 @@ import {
   Youtube,
   ZoomIn,
 } from 'lucide-react';
-import type { AgeGroup, Lesson, PhotoGalleryItem } from '../types/science';
+import type { AgeGroup, Lesson, PhotoGalleryItem, QuizQuestion } from '../types/science';
 import { LessonVisualStage } from './visuals/BodyVisuals';
+import { QuizCard } from './QuizCard';
 import { playTap, speak, stopSpeaking, subscribeSpeaking, unlockAudio } from '../engine/audio';
 
 interface MiniShowPlayerProps {
@@ -22,6 +23,8 @@ interface MiniShowPlayerProps {
   ageGroup: AgeGroup;
   autoReadAloud: boolean;
   enableBonusVideos: boolean;
+  /** One quick try per scene, asked before the next idea is taught */
+  stepQuestions?: QuizQuestion[];
   onFinishShow: () => void;
 }
 
@@ -30,9 +33,13 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   ageGroup,
   autoReadAloud,
   enableBonusVideos,
+  stepQuestions = [],
   onFinishShow,
 }) => {
   const [slideIdx, setSlideIdx] = useState(0);
+  // "Your turn": the scene is put away and the child answers one question about it.
+  const [yourTurn, setYourTurn] = useState(false);
+  const [triedSlides, setTriedSlides] = useState<number[]>([]);
   const [autoPlay, setAutoPlay] = useState(false);
   const [tab, setTab] = useState<'show' | 'gallery' | 'video'>('show');
   const [selectedVideoIdx, setSelectedVideoIdx] = useState(0);
@@ -44,6 +51,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
 
   const slide = lesson.slides[slideIdx];
   const isLast = slideIdx === lesson.slides.length - 1;
+  const stepQuestion = triedSlides.includes(slideIdx) ? undefined : stepQuestions[slideIdx];
   const videos = lesson.videos ?? (lesson.bonusVideo ? [lesson.bonusVideo] : []);
   const activeVideo = videos[selectedVideoIdx] ?? videos[0];
   const gallery = lesson.gallery ?? [];
@@ -54,12 +62,16 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
       stopSpeaking();
       return;
     }
+    // The question card does its own reading.
+    if (yourTurn) return;
     if (autoReadAloud || autoPlay) {
       const rate = ageGroup === 'little' ? 0.92 : 0.98;
       speak(`${slide.title[ageGroup]}. ${slide.narration[ageGroup]}`, {
         rate,
         onEnd: () => {
-          if (autoPlay && !isLast) {
+          if (autoPlay && stepQuestion) {
+            setYourTurn(true);
+          } else if (autoPlay && !isLast) {
             setSlideIdx((prev) => Math.min(lesson.slides.length - 1, prev + 1));
           } else if (autoPlay && isLast) {
             setAutoPlay(false);
@@ -70,7 +82,27 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
     return () => {
       stopSpeaking();
     };
-  }, [slideIdx, tab, autoPlay, autoReadAloud, ageGroup, slide, isLast, lesson.slides.length]);
+    // stepQuestion only changes with slideIdx or yourTurn, which are already listed here.
+  }, [slideIdx, tab, yourTurn, autoPlay, autoReadAloud, ageGroup, slide, isLast, lesson.slides.length]);
+
+  const goOn = () => {
+    if (isLast) {
+      stopSpeaking();
+      onFinishShow();
+    } else {
+      setSlideIdx((i) => Math.min(lesson.slides.length - 1, i + 1));
+    }
+  };
+
+  const handleNext = () => {
+    playTap();
+    setAutoPlay(false);
+    if (stepQuestion) {
+      setYourTurn(true);
+    } else {
+      goOn();
+    }
+  };
 
   const handleReadSlide = () => {
     unlockAudio();
@@ -316,6 +348,37 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
             </button>
           </div>
         </div>
+      ) : yourTurn && stepQuestion ? (
+        /* YOUR TURN: one question about this scene, from memory, before the next idea */
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => {
+              playTap();
+              setAutoPlay(false);
+              setYourTurn(false);
+            }}
+            className="btn-chunky px-4 py-2.5 rounded-2xl bg-white border-2 border-slate-200 text-slate-700 font-display font-bold flex items-center gap-1"
+          >
+            <ChevronLeft className="w-5 h-5" /> Look Again 👀
+          </button>
+          <QuizCard
+            key={stepQuestion.id}
+            question={stepQuestion}
+            ageGroup={ageGroup}
+            autoReadAloud={autoReadAloud || autoPlay}
+            practice
+            badgeLabel={`✋ Your Turn! ${slideIdx + 1} of ${lesson.slides.length}`}
+            onAnswered={() => {}}
+            isLast={isLast}
+            nextLabel={isLast ? 'Try the Hands-On Lab! 🧪' : 'Next Idea'}
+            onNext={() => {
+              setTriedSlides((prev) => [...prev, slideIdx]);
+              setYourTurn(false);
+              goOn();
+            }}
+          />
+        </div>
       ) : (
         /* TAB 1: ILLUSTRATED STORY WITH PER-SLIDE REAL PHOTOS + SCIENCE DETAILS */
         <div
@@ -547,14 +610,18 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
               <ChevronLeft className="w-5 h-5" /> Back
             </button>
 
-            {!isLast ? (
+            {stepQuestion ? (
               <button
                 type="button"
-                onClick={() => {
-                  playTap();
-                  setAutoPlay(false);
-                  setSlideIdx((i) => Math.min(lesson.slides.length - 1, i + 1));
-                }}
+                onClick={handleNext}
+                className="btn-chunky px-6 py-3 rounded-2xl bg-violet-500 hover:bg-violet-400 text-white font-display font-bold text-lg border-b-4 border-violet-700 flex items-center gap-1.5"
+              >
+                My Turn! ✋ <ChevronRight className="w-5 h-5" />
+              </button>
+            ) : !isLast ? (
+              <button
+                type="button"
+                onClick={handleNext}
                 className="btn-chunky px-6 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-lg border-b-4 border-sky-700 flex items-center gap-1.5"
               >
                 Next Scene <ChevronRight className="w-5 h-5" />
@@ -562,11 +629,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  playTap();
-                  stopSpeaking();
-                  onFinishShow();
-                }}
+                onClick={handleNext}
                 className="btn-chunky px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-lg border-b-4 border-emerald-700 flex items-center gap-2"
               >
                 Try the Hands-On Lab! 🧪 →

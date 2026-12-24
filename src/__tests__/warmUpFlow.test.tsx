@@ -2,12 +2,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../App';
-import { HUMAN_BODY_SEGMENT } from '../data/segments/humanBody';
+import { LIVE_SEGMENTS } from '../data/segments';
 import { STORAGE_KEY, createDefaultState } from '../engine/storage';
 import { reviewCard } from '../engine/spacedRepetition';
 
+// No thinking pause in tests: the "I said it" button is there right away.
+vi.mock('../engine/recall', async (orig) => ({
+  ...(await orig<typeof import('../engine/recall')>()),
+  THINK_MS: 0,
+}));
+
 const DAY_MS = 24 * 60 * 60 * 1000;
-const allQuestions = HUMAN_BODY_SEGMENT.lessons.flatMap((l) => l.quiz);
+const HUMAN_BODY_SEGMENT = LIVE_SEGMENTS.find((s) => s.id === 'human-body')!;
+const allQuestions = HUMAN_BODY_SEGMENT.lessons.flatMap((l) =>
+  l.quiz.flatMap((q) => [q, ...(q.variants ?? [])])
+);
 
 function seedTwoLessonsDone() {
   const state = createDefaultState();
@@ -27,6 +36,9 @@ function answerShownQuestionCorrectly() {
   );
   expect(heading).toBeDefined();
   const q = allQuestions.find((x) => x.prompt.big === heading!.textContent)!;
+  // The choices stay hidden until the child has answered from memory.
+  expect(screen.queryByRole('button', { name: q.options.big[q.correctIndex.big] })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /I said it out loud/ }));
   fireEvent.click(screen.getByRole('button', { name: q.options.big[q.correctIndex.big] }));
   // The explanation stays on screen until the child taps Next.
   expect(screen.getByText(new RegExp(escapeRegExp(q.explanation.big)))).toBeTruthy();
@@ -54,6 +66,8 @@ describe('daily mission warm-up', () => {
     for (let i = 0; i < 3; i++) {
       const q = answerShownQuestionCorrectly();
       seen.add(q.id);
+      // These cards were answered once before, so a different wording comes up now.
+      expect(HUMAN_BODY_SEGMENT.lessons.some((l) => l.quiz.some((base) => base.id === q.id))).toBe(false);
       fireEvent.click(screen.getByRole('button', { name: i < 2 ? /Next Question/ : /Finish!/ }));
     }
     expect(seen.size).toBe(3);
