@@ -472,7 +472,7 @@ export const asteroidSim: SimDef = {
   ],
   note: at(
     'The crater is drawn smaller than it really was.',
-    'Not to scale. The real crater, Chicxulub, is about 180 kilometers wide. Scientists still study exactly how long the darkness lasted.'
+    'Not to scale. The real crater, Chicxulub, is roughly 150 to 200 kilometers wide. Scientists still study exactly how long the darkness lasted.'
   ),
   useSim: ({ active }) => {
     const [size, setSize] = useState<RockSize>('pebble');
