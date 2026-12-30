@@ -118,5 +118,24 @@ describe('one idea, one try, then the next idea', () => {
       fireEvent.click(screen.getByRole('button', { name: i < 3 ? /Next Idea/ : /Try the Hands-On Lab/ }));
     });
     expect(onFinishShow).toHaveBeenCalledTimes(1);
+    expect(onFinishShow).toHaveBeenCalledWith(true);
+  });
+
+  it('does not count the show as watched when a child jumps ahead with the dots', () => {
+    const steps = getStepQuestions(planets, createStarterProfiles()[1]);
+    const onFinishShow = vi.fn();
+    render(
+      <MiniShowPlayer lesson={planets} ageGroup="big" autoReadAloud={false} enableBonusVideos={false}
+        stepQuestions={steps} onFinishShow={onFinishShow} />
+    );
+    // Tapping through every dot isn't watching either.
+    for (const n of [2, 3, 4]) fireEvent.click(screen.getByRole('button', { name: `Slide ${n}` }));
+    fireEvent.click(screen.getByRole('button', { name: /My Turn!/ }));
+    think();
+    fireEvent.click(screen.getByRole('button', { name: /I said it out loud/ }));
+    fireEvent.click(screen.getByRole('button', { name: steps[3].options.big[steps[3].correctIndex.big] }));
+    fireEvent.click(screen.getByRole('button', { name: /Try the Hands-On Lab/ }));
+    expect(onFinishShow).toHaveBeenCalledTimes(1);
+    expect(onFinishShow).toHaveBeenCalledWith(false);
   });
 });

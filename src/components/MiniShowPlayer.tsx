@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -25,7 +25,7 @@ interface MiniShowPlayerProps {
   enableBonusVideos: boolean;
   /** One quick try per scene, asked before the next idea is taught */
   stepQuestions?: QuizQuestion[];
-  /** `sawAll` is true when the child went through the scenes to the end */
+  /** `sawAll` is true when the child finished every scene, not just jumped to the last one */
   onFinishShow: (sawAll?: boolean) => void;
 }
 
@@ -41,6 +41,8 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   // "Your turn": the scene is put away and the child answers one question about it.
   const [yourTurn, setYourTurn] = useState(false);
   const [triedSlides, setTriedSlides] = useState<number[]>([]);
+  // Scenes the child moved on from the normal way, after their question. Dots don't count.
+  const finishedSlidesRef = useRef(new Set<number>());
   const [autoPlay, setAutoPlay] = useState(false);
   const [tab, setTab] = useState<'show' | 'gallery' | 'video'>('show');
   const [selectedVideoIdx, setSelectedVideoIdx] = useState(0);
@@ -73,6 +75,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
           if (autoPlay && stepQuestion) {
             setYourTurn(true);
           } else if (autoPlay && !isLast) {
+            finishedSlidesRef.current.add(slideIdx);
             setSlideIdx((prev) => Math.min(lesson.slides.length - 1, prev + 1));
           } else if (autoPlay && isLast) {
             setAutoPlay(false);
@@ -87,9 +90,10 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   }, [slideIdx, tab, yourTurn, autoPlay, autoReadAloud, ageGroup, slide, isLast, lesson.slides.length]);
 
   const goOn = () => {
+    finishedSlidesRef.current.add(slideIdx);
     if (isLast) {
       stopSpeaking();
-      onFinishShow(true);
+      onFinishShow(finishedSlidesRef.current.size === lesson.slides.length);
     } else {
       setSlideIdx((i) => Math.min(lesson.slides.length - 1, i + 1));
     }
