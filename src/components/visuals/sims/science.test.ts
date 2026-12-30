@@ -27,6 +27,29 @@ import {
   sleepStage,
   strideLengthM,
   sunlightLeft,
+  leverLiftKg,
+  pulleyPullKg,
+  rollSeconds,
+  dropSeconds,
+  slideDistanceM,
+  seesawTurn,
+  compassAngle,
+  shadowScale,
+  sunShadow,
+  stringHz,
+  heatWater,
+  fizz,
+  thunderSeconds,
+  rainbowTopDeg,
+  risingAirC,
+  seasonOf,
+  beanGrowth,
+  photosynthesisRate,
+  kelpWeb,
+  energyAt,
+  desertAirC,
+  lizardC,
+  monarchStage,
 } from './science';
 
 describe('space science', () => {
@@ -165,5 +188,117 @@ describe('extreme places and sleep', () => {
     expect(sleepStage(10)).toBe('awake');
     expect(count(0, 4, 'deep')).toBeGreaterThan(count(6, 10, 'deep'));
     expect(count(6, 10, 'rem')).toBeGreaterThan(count(0, 4, 'rem'));
+  });
+});
+
+describe('forces', () => {
+  it('slides farther on ice, and four times as far at double the speed', () => {
+    expect(slideDistanceM(3, 'ice')).toBeCloseTo(9.17, 1);
+    expect(slideDistanceM(3, 'carpet')).toBeCloseTo(0.92, 1);
+    expect(slideDistanceM(2, 'wood') / slideDistanceM(1, 'wood')).toBeCloseTo(4);
+  });
+
+  it('rolls faster down a steeper ramp', () => {
+    expect(rollSeconds(1)).toBeCloseTo(1.07, 1);
+    expect(rollSeconds(0.2)).toBeGreaterThan(rollSeconds(1));
+  });
+
+  it('drops a hammer and a feather together only where there is no air', () => {
+    expect(dropSeconds('hammer', 'moon')).toBe(dropSeconds('feather', 'moon'));
+    expect(dropSeconds('hammer', 'earth')).toBeLessThan(dropSeconds('feather', 'earth'));
+    expect(dropSeconds('hammer', 'earth')).toBeCloseTo(0.55, 1);
+  });
+
+  it('balances levers by weight times distance', () => {
+    expect(seesawTurn(20, 2, 40, 1)).toBe(0);
+    expect(seesawTurn(20, 1, 40, 1)).toBeGreaterThan(0);
+    expect(leverLiftKg(25, 2.4, 0.6)).toBeCloseTo(100);
+    expect(pulleyPullKg(200, 4)).toBe(50);
+  });
+});
+
+describe('magnets', () => {
+  it('points a compass north beside the equator, down at the north pole, and the other way before the flip', () => {
+    expect(Math.cos((compassAngle(90) * Math.PI) / 180)).toBeCloseTo(1);
+    expect(Math.cos((compassAngle(270) * Math.PI) / 180)).toBeCloseTo(1);
+    expect(compassAngle(0)).toBeCloseTo(180); // drawn north up, so down is into the ground
+    expect(compassAngle(90, true)).toBeCloseTo(180);
+  });
+});
+
+describe('light and sound', () => {
+  it('makes bigger shadows near the lamp and shorter ones under a high Sun', () => {
+    expect(shadowScale(0.25, 1)).toBe(4);
+    expect(sunShadow(45)).toBeCloseTo(1);
+    expect(sunShadow(70)).toBeLessThan(sunShadow(20));
+  });
+
+  it('raises the pitch of a short, tight string', () => {
+    expect(stringHz(30, 2) / stringHz(60, 2)).toBeCloseTo(2);
+    expect(stringHz(60, 4)).toBeGreaterThan(stringHz(60, 2));
+  });
+});
+
+describe('matter', () => {
+  it('holds the temperature while ice melts and while water boils', () => {
+    expect(heatWater(0, 'beach')).toMatchObject({ tempC: -20, stage: 'ice' });
+    expect(heatWater(200, 'beach')).toMatchObject({ tempC: 0, stage: 'melting' });
+    expect(heatWater(500, 'beach').stage).toBe('water');
+    expect(heatWater(1000, 'beach')).toMatchObject({ tempC: 100, stage: 'boiling' });
+    expect(heatWater(1000, 'everest')).toMatchObject({ tempC: 70, stage: 'boiling' });
+    expect(heatWater(9999, 'beach').stage).toBe('steam');
+  });
+
+  it('stops fizzing when one ingredient runs out', () => {
+    expect(fizz(1, 5)).toEqual({ reacted: 1, sodaLeft: 0, vinegarLeft: 4 });
+    expect(fizz(5, 5).reacted).toBe(5);
+  });
+});
+
+describe('weather', () => {
+  it('counts five seconds a mile and hides rainbows under a high Sun', () => {
+    expect(thunderSeconds(3)).toBe(15);
+    expect(rainbowTopDeg(20)).toBe(22);
+    expect(rainbowTopDeg(50)).toBe(0);
+  });
+
+  it('cools rising air more slowly inside a cloud', () => {
+    expect(risingAirC(24, 1, 1.5)).toBeCloseTo(14);
+    expect(risingAirC(24, 2.5, 1.5)).toBeCloseTo(3);
+  });
+
+  it('gives the two halves of Earth opposite seasons', () => {
+    expect([0, 3, 6, 9].map((m) => seasonOf(m, 'north'))).toEqual(['winter', 'spring', 'summer', 'fall']);
+    expect([0, 3, 6, 9].map((m) => seasonOf(m, 'south'))).toEqual(['summer', 'fall', 'winter', 'spring']);
+    expect(seasonOf(11, 'north')).toBe('winter');
+    expect(seasonOf(11, 'south')).toBe('summer');
+  });
+});
+
+describe('plants and animals', () => {
+  it('needs water to sprout and every ingredient to make sugar', () => {
+    expect(beanGrowth(14, { water: true, warm: true })).toBe(1);
+    expect(beanGrowth(14, { water: false, warm: true })).toBe(0);
+    expect(beanGrowth(14, { water: true, warm: false })).toBeLessThan(0.3);
+    expect(photosynthesisRate(5, true, true)).toBe(5);
+    expect(photosynthesisRate(5, false, true)).toBe(0);
+  });
+
+  it('grows kelp when otters keep urchins down, and passes on a tenth of the energy', () => {
+    expect(kelpWeb(0)).toEqual({ urchins: 10, kelp: 0 });
+    expect(kelpWeb(5).kelp).toBeGreaterThan(7);
+    expect([0, 1, 2, 3].map(energyAt)).toEqual([10000, 1000, 100, 10]);
+  });
+
+  it('lets a lizard follow its surroundings through a desert day', () => {
+    expect(desertAirC(5)).toBeCloseTo(13);
+    expect(desertAirC(17)).toBeCloseTo(37);
+    expect(lizardC(10, 'sun')).toBeGreaterThan(lizardC(10, 'shade') + 10);
+    expect(lizardC(2, 'shade')).toBeLessThan(20);
+    expect(lizardC(15, 'burrow')).toBe(25);
+  });
+
+  it('takes a monarch through four stages in order', () => {
+    expect([0, 10, 20, 28].map(monarchStage)).toEqual(['egg', 'larva', 'pupa', 'adult']);
   });
 });

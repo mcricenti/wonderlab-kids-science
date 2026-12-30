@@ -51,6 +51,35 @@ const SOLUTIONS: Record<string, (() => void)[]> = {
   'bs-illusions': [slide('Bottom line', 200), tap(/Check!/), tap(/Inside your eye/), slide('Move the candle', 9), tap(/Blind spot/), tap(/dot vanished/)],
   'bs-taste': [tap(/Pinched/), tap(/Eat it/), tap(/Cherry/), tap(/Eat it/), tap(/Strawberry/), tap(/👃 ?Open|Open/), tap(/Eat it/)],
   'bs-dreams': [slide('Time of night', 5), slide('Time of night', 6), slide('Time of night', 40)],
+  'fm-push': [tap(/Ice/), slide(/How big/, 4), tap(/Push!/), tap(/Carpet/), tap(/Push!/), tap(/Ice/), slide(/How big/, 2), tap(/Push!/)],
+  'fm-ramps': [tap(/Let go/), slide('Ramp height', 10), tap(/Let go/), tap(/Drop test/), tap(/Drop them/), tap(/Moon/), tap(/Drop them/)],
+  'fm-levers': [slide(/Small kid/, 4), slide(/Big kid/, 2), tap(/Lift a rock/), tap(/Push down/), slide('Fulcrum to rock', 2), tap(/Push down/)],
+  'fm-wheels': [slide(/How hard/, 8), tap(/Pull!/), tap(/2 ropes/), slide(/How hard/, 4), tap(/Pull!/), tap(/4 ropes/), slide(/How hard/, 2), tap(/Pull!/)],
+  'me-poles': [slide(/Slide them/, 9), tap(/Flip one/), slide(/Slide them/, 9), tap(/What sticks/), tap(/paper clip/), tap(/Wood/), tap(/Iron bolt/)],
+  'me-earth': [slide('Fly the compass', 2), slide('Fly the compass', 4), slide('Fly the compass', 6), slide(/Wind from/, 3), tap(/Long ago/)],
+  'me-static': [slide(/Rub, rub/, 10), tap(/On the wall/), tap(/Doorknob/), slide(/Shuffle/, 10), tap(/Touch the doorknob/)],
+  'me-circuits': [tap(/Wood stick/), tap(/Switch on/), tap(/Rubber/), tap(/Paper clip/), slide('Batteries', 3)],
+  'ls-shadows': [slide('Move the puppet', 3), tap(/Clear glass/), tap(/The Sun/), slide('Time of day', 12)],
+  'ls-rainbow': [tap(/White beam/), tap(/Mix lights/), slide('Red light', 2), slide('Green light', 2), slide('Blue light', 2), tap(/See an apple/), tap(/Green light/)],
+  'ls-mirrors': [slide('Turn the mirror', 55), tap(/Straw trick/), slide('Pour water', 3), tap(/Inside an eye/), slide('Change the lens', 2)],
+  'ls-sound': [slide('String length', 1), slide('How tight?', 5), tap(/Pluck!/), slide('String length', 5), slide('How tight?', 1), tap(/Pluck!/), tap(/Bell in a jar/), slide('Air in the jar', 0)],
+  'mk-states': [tap(/Liquid/), tap(/Wide tray/), tap(/Gas/), tap(/Big tank/), tap(/Solid/), slide('Warm it up', 5)],
+  'mk-melt': [slide('Add heat', 10), slide('Add heat', 20), tap(/Mount Everest/)],
+  'mk-mix': [tap(/Stir!/), tap(/Sand/), tap(/Stir!/), tap(/Salt/), tap(/Stir!/), tap(/dry up/)],
+  'mk-fizz': [slide('Baking soda', 5), slide('Vinegar', 5), tap(/Pour it in/), slide('Baking soda', 1), tap(/Pour it in/), tap(/Color test/), tap(/Baking soda/)],
+  'wx-cycle': [slide('Sunshine', 5), slide('Ride the drop', 4), slide('Ride the drop', 7), slide('Ride the drop', 11)],
+  'wx-clouds': [slide('Lift the air', 5), tap(/Bump the drops/, 5), tap(/Freezing day/), tap(/Grow the crystals/, 5)],
+  'wx-storms': [tap(/Flash!/), slide('How far away?', 3), tap(/Flash!/), tap(/Find the rainbow/), tap(/rainy side/), slide('How high is the Sun?', 20)],
+  'wx-seasons': [slide('Month', 6), slide('Month', 0), tap(/Beach wind/), tap(/Sunny day/)],
+  'pl-seed': [slide('Days', 5), slide('Days', 14), tap(/Dry soil/), tap(/Damp soil/), tap(/Upside down/), slide('Days', 14)],
+  'pl-roots': [slide('Time', 20), tap(/Hot and windy/), slide('Time', 10), tap(/Closed holes/)],
+  'pl-sun': [slide('Sunlight', 5), tap(/No water/), tap(/Fall colors/), slide('Let fall come', 5)],
+  'pl-pollen': [tap(/Rose/), tap(/Apple tree 1/), tap(/Apple tree 2/), tap(/Let summer/)],
+  'ah-camo': [slide(/Moth/, 5), tap(/Send the hungry/), tap(/Light tree/), slide(/Moth/, 1), tap(/Send the hungry/), tap(/Arctic fox/), tap(/White coat/)],
+  'ah-foodweb': [slide(/How many otters/, 5), slide(/How many otters/, 0), tap(/Pass the energy/), tap(/Pass it up/, 3)],
+  'ah-winter': [slide('Month', 5), tap(/Black bear/), tap(/Wood frog/), slide('Month', 8)],
+  'ah-warm': [slide('Time of day', 10), tap(/Sunny rock/), slide('Time of day', 15), tap(/Burrow/), slide('Time of day', 25)],
+  'ah-morph': [slide('Let it grow', 10), slide('Let it grow', 15), slide('Let it grow', 20), slide('Let it grow', 28), tap(/Grasshopper/), slide('Let it grow', 14), slide('Let it grow', 28)],
 };
 
 beforeEach(() => {
@@ -64,7 +93,7 @@ afterEach(() => {
 });
 
 describe('simulations', () => {
-  it('gives every lesson in the eight newer units a simulation, plus the skeleton lesson', () => {
+  it('gives every lesson after the Human Body unit a simulation, plus the skeleton lesson', () => {
     const lessons = LIVE_SEGMENTS.flatMap((s) => s.lessons);
     for (const l of lessons.filter((x) => x.labId === 'explore')) expect(getSimulation(l.id), l.id).toBeDefined();
     expect(getSimulation('hb-skeleton')).toBeDefined();

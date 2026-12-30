@@ -8,6 +8,13 @@ import { HUMAN_BODY_VARIANTS } from './humanBody';
 import { OCEAN_VARIANTS } from './oceans';
 import { SPACE_VARIANTS } from './space';
 import { TINY_VARIANTS } from './tinyLife';
+import { FORCES_VARIANTS } from './forces';
+import { MAGNET_VARIANTS } from './magnets';
+import { LIGHT_VARIANTS } from './lightSound';
+import { MATTER_VARIANTS } from './matter';
+import { WEATHER_VARIANTS } from './weather';
+import { PLANT_VARIANTS } from './plants';
+import { ANIMAL_VARIANTS } from './animals';
 import type { QuestionSpec, VariantTable } from './types';
 
 /** Extra questions for every memory card in every unit. */
@@ -21,6 +28,13 @@ export const QUESTION_VARIANTS: VariantTable = {
   ...SUPERPOWER_VARIANTS,
   ...EXTREME_VARIANTS,
   ...BRAIN_VARIANTS,
+  ...FORCES_VARIANTS,
+  ...MAGNET_VARIANTS,
+  ...LIGHT_VARIANTS,
+  ...MATTER_VARIANTS,
+  ...WEATHER_VARIANTS,
+  ...PLANT_VARIANTS,
+  ...ANIMAL_VARIANTS,
 };
 
 export function toQuestion(

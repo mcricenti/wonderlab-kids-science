@@ -8,6 +8,7 @@ export const ASK_WHY_TOPICS: { id: AskWhyTopic; label: string; emoji: string }[]
   { id: 'animals', label: 'Animals', emoji: '🦁' },
   { id: 'body', label: 'My Body', emoji: '🫀' },
   { id: 'tiny', label: 'Tiny Things', emoji: '🦠' },
+  { id: 'how', label: 'How Things Work', emoji: '⚙️' },
 ];
 
 /**
@@ -187,6 +188,7 @@ export const ASK_WHY_QUESTIONS: AskWhyQuestion[] = [
       'Next storm, count the seconds from the flash to the boom with a grown-up, from inside!',
       'From indoors, count seconds between a flash and its thunder. Every 3 seconds is about 1 kilometer away (5 seconds is about a mile).'
     ),
+    relatedLessonId: 'wx-storms',
   },
   {
     id: 'why-seasons',
@@ -203,7 +205,7 @@ export const ASK_WHY_QUESTIONS: AskWhyQuestion[] = [
         'As Earth orbits, your hemisphere spends part of the year tilted toward the Sun, with longer days and more direct sunlight (summer), and part tilted away (winter). It is not about distance: Earth is actually closest to the Sun in early January!'
       ),
     ],
-    relatedLessonId: 'sp-sun',
+    relatedLessonId: 'wx-seasons',
   },
   {
     id: 'why-rainbows',
@@ -224,6 +226,7 @@ export const ASK_WHY_QUESTIONS: AskWhyQuestion[] = [
       'On a sunny day, spray a garden hose with your back to the Sun. Look for a rainbow!',
       'With the Sun behind you, spray a fine mist from a hose and look for a rainbow in the spray.'
     ),
+    relatedLessonId: 'wx-storms',
   },
 
   /* OCEAN ------------------------------------------------------------------ */
@@ -482,5 +485,256 @@ export const ASK_WHY_QUESTIONS: AskWhyQuestion[] = [
         'When spores land on moist food, they grow thread-like filaments into it. The fuzzy part makes new spores. Mold grows slower in the fridge, and you shouldn’t sniff or eat moldy food.'
       ),
     ],
+  },
+
+  /* HOW THINGS WORK, AND MORE FROM THE NEWER UNITS --------------------------- */
+  {
+    id: 'why-ice-slippery',
+    emoji: '🧊',
+    topic: 'how',
+    question: at('Why is ice so slippery?', 'Why is ice so slippery?'),
+    answer: [
+      at(
+        'The very top of the ice is a super thin, wet, slippery layer. You can’t even see it!',
+        'Even well below freezing, the top of ice is a super thin, liquid-like layer. The water molecules there aren’t locked in place as tightly as the ones below.'
+      ),
+      at(
+        'That layer works like oil. Your boots can’t grip, so whoops, you slide!',
+        'That layer cuts friction, the way oil does. With so little friction, skates and pucks glide a long way, and your boots can’t grip.'
+      ),
+    ],
+    relatedLessonId: 'fm-push',
+  },
+  {
+    id: 'why-things-fall',
+    emoji: '🍎',
+    topic: 'how',
+    question: at('Why do things fall down?', 'Do heavy things fall faster than light things?'),
+    answer: [
+      at(
+        'Earth pulls everything toward it. That pull is called gravity!',
+        'It looks that way when you drop a rock and a feather. But the real reason is air: it pushes up on the feather and slows it.'
+      ),
+      at(
+        'A big rock and a little rock fall together. A feather is slow because air gets in its way.',
+        'Take the air away and they fall side by side. In 1971 an astronaut dropped a hammer and a feather on the Moon, and they landed together.'
+      ),
+    ],
+    tryThis: at(
+      'Drop a sock and a soft toy at the same time. Which lands first?',
+      'Drop a flat sheet of paper, then the same paper crumpled into a ball. The weight is the same. What changed?'
+    ),
+    relatedLessonId: 'fm-ramps',
+  },
+  {
+    id: 'why-magnets-stick',
+    emoji: '🧲',
+    topic: 'how',
+    question: at('Why do magnets stick to the fridge?', 'Why do magnets stick to some metals but not others?'),
+    answer: [
+      at(
+        'Most fridge doors have steel inside, and steel has iron in it. Magnets love iron!',
+        'Iron, nickel, and cobalt atoms act like tiny magnets themselves. Near a magnet, they can all line up and get pulled in.'
+      ),
+      at(
+        'Magnets don’t pull on wood, plastic, or a soda can.',
+        'In metals like aluminum and copper the atoms don’t line up that way, so a magnet hardly pulls them. Steel sticks because it’s mostly iron.'
+      ),
+    ],
+    tryThis: at(
+      'With a grown-up, try one big fridge magnet on 5 things. Which ones stick?',
+      'With one large fridge magnet, test ten things around the house and predict each one first. Never use small, strong magnets: swallowing them is very dangerous.'
+    ),
+    relatedLessonId: 'me-poles',
+  },
+  {
+    id: 'why-static-shock',
+    emoji: '⚡',
+    topic: 'how',
+    question: at('Why do I get zapped by the doorknob?', 'Why do I get a shock from the doorknob?'),
+    answer: [
+      at(
+        'When you walk on carpet in socks, tiny bits called electrons rub onto you.',
+        'Shuffling across a carpet can move electrons onto your body, so you end up with extra negative charge.'
+      ),
+      at(
+        'When you reach for the metal doorknob, they all jump at once. Zap!',
+        'Metal lets electrons move easily. When your finger gets close, the extra electrons jump through the air in a tiny spark.'
+      ),
+      at(
+        'It happens more in winter, when the air is dry.',
+        'It’s worse in winter because the air is dry. Damp air helps charge leak away before it can build up.'
+      ),
+    ],
+    relatedLessonId: 'me-static',
+  },
+  {
+    id: 'why-rainbow-order',
+    emoji: '🌈',
+    topic: 'how',
+    question: at('Why is a rainbow always in the same order?', 'Why are rainbow colors always in the same order?'),
+    answer: [
+      at(
+        'Every color of light bends a little when it goes into a raindrop. Each one bends a different amount!',
+        'Light bends when it passes into water or glass. Each color bends by its own amount: red the least and violet the most.'
+      ),
+      at(
+        'Red bends the least and violet bends the most, so they always line up the same way.',
+        'Because those amounts never change, the colors always spread out in the same order: red, orange, yellow, green, blue, violet.'
+      ),
+    ],
+    tryThis: at(
+      'With a grown-up, look for a rainbow in the spray of a garden hose. Keep the Sun behind you!',
+      'On a sunny day, spray a fine mist with your back to the Sun and find red and violet. Which is on the outside?'
+    ),
+    relatedLessonId: 'ls-rainbow',
+  },
+  {
+    id: 'why-echo',
+    emoji: '🏔️',
+    topic: 'how',
+    question: at('Why do I hear my voice come back?', 'What makes an echo?'),
+    answer: [
+      at(
+        'Your voice makes the air wiggle. When the wiggles hit a big hard wall, they bounce back!',
+        'Sound travels as vibrations. A hard, flat surface like a cliff or a big wall reflects them back to you.'
+      ),
+      at(
+        'Your bedroom has soft things like pillows. They soak up sound, so there is no echo.',
+        'If the wall is far enough away, the reflection arrives after you’ve stopped talking, so you hear it on its own. Soft things like carpet and curtains soak sound up.'
+      ),
+    ],
+    tryThis: at(
+      'Clap in the bathroom, then clap in a room full of pillows. How is it different?',
+      'Clap in an empty gym or stairwell and then in a carpeted bedroom. Which surfaces reflect sound, and which soak it up?'
+    ),
+    relatedLessonId: 'ls-sound',
+  },
+  {
+    id: 'why-ice-floats',
+    emoji: '🧊',
+    topic: 'how',
+    question: at('Why does ice float?', 'Why does ice float in water?'),
+    answer: [
+      at(
+        'When water freezes, it gets a little bigger. The ice is lighter than the same amount of water, so it floats!',
+        'When water freezes, its molecules lock into an open pattern that takes up about 9% more space. The same amount of water is now spread out more, so ice is less dense and floats.'
+      ),
+      at(
+        'That helps fish! Ponds freeze on top, and the fish stay in the water below.',
+        'That’s unusual: most things shrink when they freeze. It means lakes freeze from the top down, so fish can live in the water underneath.'
+      ),
+    ],
+    tryThis: at(
+      'With a grown-up, mark the water line on a plastic cup, freeze it, and look again!',
+      'With a grown-up, fill a plastic cup partway, mark the water line, and freeze it overnight. Where is the top of the ice? (Never freeze a full glass or a closed bottle: it can crack.)'
+    ),
+    relatedLessonId: 'mk-melt',
+  },
+  {
+    id: 'why-clouds-float',
+    emoji: '☁️',
+    topic: 'earth',
+    question: at('Why don’t clouds fall down?', 'If clouds are made of water, why don’t they fall?'),
+    answer: [
+      at(
+        'Clouds are made of tiny, tiny drops. They are so small that the air can hold them up!',
+        'A cloud is made of water droplets so tiny that they fall very slowly, and rising air keeps pushing them back up.'
+      ),
+      at(
+        'When the drops join together and get heavy, they do fall. That’s rain!',
+        'When droplets bump and merge into drops about a million times bigger, the air can’t hold them up any longer. Then they fall as rain.'
+      ),
+    ],
+    relatedLessonId: 'wx-clouds',
+  },
+  {
+    id: 'why-wind-blows',
+    emoji: '💨',
+    topic: 'earth',
+    question: at('Why does the wind blow?', 'What makes the wind blow?'),
+    answer: [
+      at(
+        'The Sun warms some places more than others. Warm air floats up.',
+        'The Sun heats Earth unevenly. Land warms faster than water, and warm air is lighter, so it rises.'
+      ),
+      at(
+        'Then cool air slides in to fill the space. That moving air is wind!',
+        'Cooler air flows in to take its place, and that moving air is wind. It’s why a sunny beach gets a breeze from the sea in the afternoon.'
+      ),
+    ],
+    relatedLessonId: 'wx-seasons',
+  },
+  {
+    id: 'why-leaves-change',
+    emoji: '🍁',
+    topic: 'earth',
+    question: at('Why do leaves change color?', 'Why do leaves change color in fall?'),
+    answer: [
+      at(
+        'In summer, leaves are full of green stuff that makes food from sunshine.',
+        'All summer, leaves are packed with green chlorophyll, which catches sunlight to make food.'
+      ),
+      at(
+        'In fall, the green goes away. Yellow and orange were hiding under it the whole time!',
+        'As days get shorter, trees stop making chlorophyll and it fades. The yellow and orange were there all along, just covered up. Many reds are made fresh in fall.'
+      ),
+    ],
+    tryThis: at(
+      'Find a leaf that is part green and part yellow!',
+      'Collect leaves from one tree each week in fall. Can you catch the green fading?'
+    ),
+    relatedLessonId: 'pl-sun',
+  },
+  {
+    id: 'why-bees-flowers',
+    emoji: '🐝',
+    topic: 'animals',
+    question: at('Why do bees like flowers?', 'Why do flowers need bees?'),
+    answer: [
+      at(
+        'Flowers have a sweet drink called nectar. Yum! Bees sip it for food.',
+        'Flowers make sugary nectar, and bees come for a meal. While they eat, sticky pollen catches on their fuzzy bodies.'
+      ),
+      at(
+        'Yellow dust sticks to the bee, and the bee brings it to the next flower. Then the flower can make seeds!',
+        'The bee carries that pollen to the next flower. If it’s the same kind of plant, the flower can now make seeds and fruit. About a third of our crops depend on animals this way.'
+      ),
+    ],
+    relatedLessonId: 'pl-pollen',
+  },
+  {
+    id: 'why-bears-sleep',
+    emoji: '🐻',
+    topic: 'animals',
+    question: at('Why do bears sleep all winter?', 'Why do some animals sleep all winter?'),
+    answer: [
+      at(
+        'In winter there isn’t much food. So bears eat a LOT in fall and get nice and round.',
+        'Winter means little food and lots of cold. So some animals eat all fall, store fat, and then slow their bodies way down.'
+      ),
+      at(
+        'Then they rest in a cozy den and live on their fat until spring!',
+        'A slowed-down body needs very little energy. A groundhog’s heart can drop to about 5 beats a minute. Bears slow down too, but their bodies stay fairly warm.'
+      ),
+    ],
+    relatedLessonId: 'ah-winter',
+  },
+  {
+    id: 'why-lizards-sunbathe',
+    emoji: '🦎',
+    topic: 'animals',
+    question: at('Why do lizards sit in the sun?', 'Why do lizards sit on hot rocks?'),
+    answer: [
+      at(
+        'A lizard can’t make its own heat like you can. So it borrows heat from the Sun!',
+        'Lizards are cold-blooded: their bodies don’t make much heat, so they soak it up from sunshine and warm rocks.'
+      ),
+      at(
+        'When it’s warm, it can run fast. When it’s too hot, it hides in the shade.',
+        'A warm lizard can move and digest quickly. When it gets too hot, it goes to the shade or a burrow. It controls its temperature by moving.'
+      ),
+    ],
+    relatedLessonId: 'ah-warm',
   },
 ];

@@ -110,6 +110,13 @@ const UNIT_MASTER_COLORS: Record<string, string> = {
   'animal-superpowers': 'from-purple-100 to-fuchsia-200 border-purple-400',
   'extreme-earth': 'from-rose-100 to-sky-200 border-rose-400',
   'brain-senses': 'from-violet-100 to-fuchsia-200 border-violet-400',
+  'forces-motion-machines': 'from-orange-100 to-yellow-200 border-orange-400',
+  'magnets-electricity': 'from-blue-100 to-cyan-200 border-blue-400',
+  'light-sound-colors': 'from-pink-100 to-indigo-200 border-pink-400',
+  'matter-kitchen-chemistry': 'from-teal-100 to-cyan-200 border-teal-400',
+  'weather-water-sky': 'from-sky-100 to-blue-200 border-blue-400',
+  'plants-pollinators': 'from-emerald-100 to-lime-200 border-emerald-400',
+  'animals-habitats': 'from-amber-100 to-orange-200 border-amber-400',
 };
 
 /** One "master" sticker for every newer unit, earned at 85%+ unit mastery. */

@@ -222,8 +222,8 @@ describe('curriculum data integrity', () => {
     }
 
     expect(cardIds.size).toBe(28);
-    // Space, Oceans, Dinosaurs and Earth went live; the rest of the roadmap stays.
-    expect(UPCOMING_SEGMENTS.length).toBeGreaterThanOrEqual(7);
+    // Every unit on the first roadmap is live, so nothing is waiting under "Coming Next".
+    expect(UPCOMING_SEGMENTS).toEqual([]);
   });
 
   it('validates imported backup JSON and rejects malformed payloads', () => {

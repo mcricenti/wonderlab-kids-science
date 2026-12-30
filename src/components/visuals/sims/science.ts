@@ -299,3 +299,204 @@ export function sleepStage(hours: number): SleepStage {
   if (into >= 0.3 && into < deepEnd) return 'deep';
   return 'light';
 }
+
+/* ----------------------------------------------------------------- forces -- */
+
+const G = 9.81;
+
+export type Floor = 'ice' | 'wood' | 'carpet';
+
+/** Typical sliding friction for a box: low on ice, medium on wood, high on carpet. */
+export const FLOOR_FRICTION: Record<Floor, number> = { ice: 0.05, wood: 0.25, carpet: 0.5 };
+
+/** How far a box slides after one push before friction stops it. */
+export function slideDistanceM(speedMs: number, floor: Floor): number {
+  return speedMs ** 2 / (2 * FLOOR_FRICTION[floor] * G);
+}
+
+export const RAMP_LENGTH_M = 2;
+
+/** Seconds for a solid ball to roll down the ramp. Its weight and size cancel out. */
+export function rollSeconds(heightM: number): number {
+  return Math.sqrt((2 * RAMP_LENGTH_M) / ((5 / 7) * G * (heightM / RAMP_LENGTH_M)));
+}
+
+/** Seconds to fall 1.5 m. Air holds a feather to roughly 1 m/s; the Moon has no air. */
+export function dropSeconds(thing: 'hammer' | 'feather', place: 'earth' | 'moon'): number {
+  if (place === 'earth' && thing === 'feather') return 1.5;
+  return Math.sqrt((2 * 1.5) / (G * (place === 'earth' ? 1 : GRAVITY.moon)));
+}
+
+/** Which way a seesaw tips: below 0 is left side down, above 0 is right side down, 0 is balanced. */
+export function seesawTurn(leftKg: number, leftM: number, rightKg: number, rightM: number): number {
+  return rightKg * rightM - leftKg * leftM;
+}
+
+/** The heaviest rock a lever can lift for a push, from the lengths on each side of the fulcrum. */
+export function leverLiftKg(pushKg: number, pushArmM: number, rockArmM: number): number {
+  return (pushKg * pushArmM) / rockArmM;
+}
+
+/** Pulleys (ideal, without friction): the load is shared by the ropes that hold it. */
+export function pulleyPullKg(loadKg: number, ropes: number): number {
+  return loadKg / ropes;
+}
+
+/* ---------------------------------------------------------------- magnets -- */
+
+/**
+ * Direction (in degrees clockwise from up) that a compass needle's north end points beside a
+ * planet drawn with north up. The spot is given in degrees clockwise from the north pole.
+ * Treats Earth as a simple bar magnet lined up with its poles.
+ */
+export function compassAngle(spotDeg: number, flipped = false): number {
+  const c = (spotDeg * Math.PI) / 180;
+  // Field of a magnet whose south-seeking end faces north: x is right, y is up.
+  const [rx, ry] = [Math.sin(c), Math.cos(c)];
+  const along = -ry; // the magnet's moment points south
+  const bx = 3 * along * rx;
+  const by = 3 * along * ry + 1;
+  const deg = (Math.atan2(bx, by) * 180) / Math.PI;
+  return ((flipped ? deg + 180 : deg) + 360) % 360;
+}
+
+export type GapFiller = 'nothing' | 'clip' | 'foil' | 'stick' | 'rubber';
+export const CONDUCTS: Record<GapFiller, boolean> = { nothing: false, clip: true, foil: true, stick: false, rubber: false };
+
+/* --------------------------------------------------------- light and sound -- */
+
+/** How many times bigger a puppet's shadow is, with a small lamp and a wall. */
+export function shadowScale(puppetM: number, wallM: number): number {
+  return wallM / puppetM;
+}
+
+/** Shadow length for something 1 unit tall, with the Sun this high above the horizon. */
+export function sunShadow(sunDeg: number): number {
+  return 1 / Math.tan((sunDeg * Math.PI) / 180);
+}
+
+/** Notes from a stretched string: shorter and tighter means faster vibrations. */
+export function stringHz(lengthCm: number, tightness: number): number {
+  return (220 * (60 / lengthCm)) * Math.sqrt(tightness / 2);
+}
+
+/* ----------------------------------------------------------------- matter -- */
+
+export type WaterStage = 'ice' | 'melting' | 'water' | 'boiling' | 'steam';
+
+/** Boiling point of water in °C: 100 at the beach, about 70 on top of Everest. */
+export const BOIL_C = { beach: 100, everest: 70 } as const;
+
+/**
+ * One kilogram of ice at -20 °C with heat added (kJ). While ice melts or water boils, the heat
+ * goes into the change and the temperature stays put.
+ */
+export function heatWater(kj: number, place: keyof typeof BOIL_C): { tempC: number; stage: WaterStage; changed: number } {
+  const boil = BOIL_C[place];
+  const [warmIce, melt, warmWater, vapor] = [2.1 * 20, 334, 4.19 * boil, 2257];
+  let left = kj;
+  if (left < warmIce) return { tempC: -20 + left / 2.1, stage: 'ice', changed: 0 };
+  left -= warmIce;
+  if (left < melt) return { tempC: 0, stage: 'melting', changed: left / melt };
+  left -= melt;
+  if (left < warmWater) return { tempC: left / 4.19, stage: 'water', changed: 0 };
+  left -= warmWater;
+  if (left < vapor) return { tempC: boil, stage: 'boiling', changed: left / vapor };
+  return { tempC: boil, stage: 'steam', changed: 1 };
+}
+
+/** Baking soda and vinegar: whichever runs out first stops the fizz. One spoon uses up one cup in this model. */
+export function fizz(sodaSpoons: number, vinegarCups: number) {
+  const reacted = Math.min(sodaSpoons, vinegarCups);
+  return { reacted, sodaLeft: sodaSpoons - reacted, vinegarLeft: vinegarCups - reacted };
+}
+
+/* ---------------------------------------------------------------- weather -- */
+
+/** Seconds between seeing lightning and hearing its thunder: about 5 for every mile. */
+export function thunderSeconds(miles: number): number {
+  return miles * 5;
+}
+
+/** A rainbow is a circle about 42° around the point opposite the Sun, so a high Sun hides it. */
+export function rainbowTopDeg(sunDeg: number): number {
+  return Math.max(0, 42 - sunDeg);
+}
+
+/** Temperature of rising air: cools about 10 °C per km, then about 6 °C per km inside a cloud. */
+export function risingAirC(startC: number, km: number, cloudBaseKm: number): number {
+  return startC - 10 * Math.min(km, cloudBaseKm) - 6 * Math.max(0, km - cloudBaseKm);
+}
+
+export type Season = 'winter' | 'spring' | 'summer' | 'fall';
+
+/** The usual three-month seasons. Month 0 is January. */
+export function seasonOf(month: number, half: 'north' | 'south'): Season {
+  const m = half === 'north' ? month : month + 6;
+  return (['winter', 'spring', 'summer', 'fall'] as const)[Math.floor(((m + 1) % 12) / 3)];
+}
+
+/* ----------------------------------------------------------------- plants -- */
+
+export interface SeedCare {
+  water: boolean;
+  warm: boolean;
+}
+
+/** Growth of a bean, 0 (dry seed) to 1 (first leaves open), in about two weeks. */
+export function beanGrowth(day: number, { water, warm }: SeedCare): number {
+  if (!water) return 0;
+  return Math.min(1, day / (warm ? 14 : 90));
+}
+
+/** Food-making speed from 0 to 5. The part in shortest supply sets the limit. */
+export function photosynthesisRate(light: number, water: boolean, co2: boolean): number {
+  return water && co2 ? light : 0;
+}
+
+/* ---------------------------------------------------------------- animals -- */
+
+/** Otters keep urchins down, and urchins eat kelp. Simple model, 0 to 10 for each. */
+export function kelpWeb(otters: number): { urchins: number; kelp: number } {
+  const urchins = Math.max(1, 10 - 2 * otters);
+  return { urchins, kelp: Math.max(0, 10 - urchins) };
+}
+
+/** Energy passed up a food chain: about a tenth at each step. */
+export function energyAt(step: number): number {
+  return 10000 / 10 ** step;
+}
+
+export type Sleeper = 'groundhog' | 'bear' | 'frog';
+
+/** Heart beats a minute and body temperature (°C) in summer and in deep winter rest. */
+export const SLEEPERS: Record<Sleeper, { awake: [number, number]; asleep: [number, number] }> = {
+  groundhog: { awake: [80, 37], asleep: [5, 3] },
+  bear: { awake: [55, 37], asleep: [9, 33] },
+  frog: { awake: [45, 18], asleep: [0, -3] },
+};
+
+export type LizardSpot = 'sun' | 'shade' | 'burrow';
+
+/** Desert air temperature through a day: coolest near 5 am, hottest near 5 pm. */
+export function desertAirC(hour: number): number {
+  return 25 - 12 * Math.cos(((hour - 5) / 24) * 2 * Math.PI);
+}
+
+/** A lizard's body follows its surroundings. The Sun adds warmth in the daytime; a burrow stays steady. */
+export function lizardC(hour: number, spot: LizardSpot): number {
+  if (spot === 'burrow') return 25;
+  const sun = Math.max(0, Math.sin(((hour - 6) / 12) * Math.PI));
+  return desertAirC(hour) + (spot === 'sun' && hour > 6 && hour < 18 ? 14 * sun : 0);
+}
+
+export const MOUSE_C = 37;
+
+export type InsectStage = 'egg' | 'larva' | 'pupa' | 'nymph' | 'adult';
+
+/** A monarch's usual days: about 4 as an egg, 12 as a caterpillar, 10 as a chrysalis. */
+export function monarchStage(day: number): InsectStage {
+  if (day < 4) return 'egg';
+  if (day < 16) return 'larva';
+  return day < 26 ? 'pupa' : 'adult';
+}

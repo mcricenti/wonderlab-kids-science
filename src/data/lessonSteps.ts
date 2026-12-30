@@ -169,6 +169,43 @@ export const LESSON_STEPS: Record<string, (string | QuestionSpec)[]> = {
     ),
   ],
   'bs-dreams': ['bs-dreams-c-memory', 'bs-dreams-c-rem', 'bs-dreams-c-muscles', 'bs-dreams-c-hours'],
+
+  // In the units below, scene 1 teaches card 1, scene 2 teaches card 2, and so on.
+  'fm-push': ['fm-push-c-force', 'fm-push-c-friction', 'fm-push-c-ice', 'fm-push-c-grip'],
+  'fm-ramps': ['fm-ramps-c-gravity', 'fm-ramps-c-hammer', 'fm-ramps-c-steep', 'fm-ramps-c-ramp'],
+  'fm-levers': ['fm-levers-c-fulcrum', 'fm-levers-c-longarm', 'fm-levers-c-balance', 'fm-levers-c-everyday'],
+  'fm-wheels': ['fm-wheels-c-wheels', 'fm-wheels-c-axle', 'fm-wheels-c-pulley', 'fm-wheels-c-ropes'],
+
+  'me-poles': ['me-poles-c-attract', 'me-poles-c-repel', 'me-poles-c-iron', 'me-poles-c-cut'],
+  'me-earth': ['me-earth-c-core', 'me-earth-c-compass', 'me-earth-c-aurora', 'me-earth-c-flip'],
+  'me-static': ['me-static-c-electrons', 'me-static-c-hair', 'me-static-c-stick', 'me-static-c-zap'],
+  'me-circuits': ['me-circuits-c-loop', 'me-circuits-c-switch', 'me-circuits-c-conductor', 'me-circuits-c-safety'],
+
+  'ls-shadows': ['ls-shadows-c-straight', 'ls-shadows-c-shadow', 'ls-shadows-c-size', 'ls-shadows-c-opaque'],
+  'ls-rainbow': ['ls-rainbow-c-white', 'ls-rainbow-c-order', 'ls-rainbow-c-bounce', 'ls-rainbow-c-mix'],
+  'ls-mirrors': ['ls-mirrors-c-reflect', 'ls-mirrors-c-refract', 'ls-mirrors-c-lens', 'ls-mirrors-c-eyes'],
+  'ls-sound': ['ls-sound-c-vibrate', 'ls-sound-c-pitch', 'ls-sound-c-echo', 'ls-sound-c-space'],
+
+  'mk-states': ['mk-states-c-solid', 'mk-states-c-liquid', 'mk-states-c-gas', 'mk-states-c-wiggle'],
+  'mk-melt': ['mk-melt-c-freeze', 'mk-melt-c-float', 'mk-melt-c-bubbles', 'mk-melt-c-mountain'],
+  'mk-mix': ['mk-mix-c-mixture', 'mk-mix-c-dissolve', 'mk-mix-c-salt', 'mk-mix-c-oil'],
+  'mk-fizz': ['mk-fizz-c-fizz', 'mk-fizz-c-newstuff', 'mk-fizz-c-acid', 'mk-fizz-c-safe'],
+
+  'wx-cycle': ['wx-cycle-c-evap', 'wx-cycle-c-cond', 'wx-cycle-c-precip', 'wx-cycle-c-reuse'],
+  'wx-clouds': ['wx-clouds-c-dust', 'wx-clouds-c-grow', 'wx-clouds-c-shape', 'wx-clouds-c-six'],
+  'wx-storms': ['wx-storms-c-spark', 'wx-storms-c-count', 'wx-storms-c-safety', 'wx-storms-c-rainbow'],
+  'wx-seasons': ['wx-seasons-c-wind', 'wx-seasons-c-tilt', 'wx-seasons-c-opposite', 'wx-seasons-c-distance'],
+
+  'pl-seed': ['pl-seed-c-inside', 'pl-seed-c-needs', 'pl-seed-c-root', 'pl-seed-c-sleep'],
+  'pl-roots': ['pl-roots-c-roots', 'pl-roots-c-xylem', 'pl-roots-c-transpire', 'pl-roots-c-tallest'],
+  'pl-sun': ['pl-sun-c-recipe', 'pl-sun-c-green', 'pl-sun-c-oxygen', 'pl-sun-c-fall'],
+  'pl-pollen': ['pl-pollen-c-pollen', 'pl-pollen-c-bee', 'pl-pollen-c-fruit', 'pl-pollen-c-others'],
+
+  'ah-camo': ['ah-camo-c-blend', 'ah-camo-c-fox', 'ah-camo-c-mimic', 'ah-camo-c-warn'],
+  'ah-foodweb': ['ah-foodweb-c-producer', 'ah-foodweb-c-energy', 'ah-foodweb-c-decomposer', 'ah-foodweb-c-otter'],
+  'ah-winter': ['ah-winter-c-heart', 'ah-winter-c-fat', 'ah-winter-c-bear', 'ah-winter-c-frog'],
+  'ah-warm': ['ah-warm-c-warm', 'ah-warm-c-cold', 'ah-warm-c-food', 'ah-warm-c-tricky'],
+  'ah-morph': ['ah-morph-c-stages', 'ah-morph-c-eat', 'ah-morph-c-pupa', 'ah-morph-c-nymph'],
 };
 
 /**

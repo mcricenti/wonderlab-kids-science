@@ -171,6 +171,12 @@ export function playTap(): void {
   playTone(580, 0.08, 'sine', 0.18);
 }
 
+/** One plucked note at a chosen pitch and loudness (0 to 1), for the sound simulation. */
+export function playNote(freq: number, loudness = 1): void {
+  if (loudness <= 0) return;
+  playTone(freq, 0.7, 'triangle', 0.3 * loudness);
+}
+
 export function playCorrect(): void {
   playTone(523.25, 0.14, 'triangle', 0.26, 0);
   playTone(659.25, 0.15, 'triangle', 0.26, 0.09);
