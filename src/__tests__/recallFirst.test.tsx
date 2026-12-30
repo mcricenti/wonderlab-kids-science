@@ -56,6 +56,22 @@ describe('answer before you see the choices', () => {
     expect(screen.queryByRole('button', { name: 'Saturn' })).toBeNull();
   });
 
+  it('takes "206" for "206 bones", and shows the choices for a wrong number', () => {
+    const bones = LIVE_SEGMENTS.flatMap((s) => s.lessons)
+      .flatMap((l) => l.quiz)
+      .find((q) => q.cardId === 'card-skel-count')!;
+    const wrong = showCard(bones, 'big');
+    typeAnswer('106');
+    expect(wrong.onAnswered).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '206 bones' })).toBeTruthy();
+    cleanup();
+
+    const right = showCard(bones, 'big');
+    typeAnswer('206');
+    expect(right.onAnswered).toHaveBeenCalledWith('card-skel-count', true);
+    expect(screen.queryByRole('button', { name: '106 bones' })).toBeNull();
+  });
+
   it('shows the choices, with no penalty, when a typed answer is not a clear match', () => {
     const { onAnswered } = showCard(jupiter, 'big');
     typeAnswer('the giant one');
