@@ -182,4 +182,52 @@ describe('simulations', () => {
     settle(3000);
     expect(screen.getAllByRole('status')[0].textContent).toContain('30 centimeters');
   });
+
+  describe('with motion on and a slow first frame', () => {
+    // A busy device hands the first frame a timestamp from before the animation started.
+    const LAG_MS = 2000;
+    let raf: typeof window.requestAnimationFrame;
+    beforeEach(() => {
+      setReducedMotion(false);
+      raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = (cb) => raf((now) => cb(now - LAG_MS));
+    });
+    afterEach(() => {
+      window.requestAnimationFrame = raf;
+    });
+
+    it('never slides the box backwards', () => {
+      render(<SimPlayer def={getSimulation('fm-push')!} ageGroup="big" />);
+      tap(/Push!/)();
+      for (let i = 0; i < 40; i++) {
+        settle(20);
+        expect(document.querySelector('svg.sim-stage')!.getAttribute('aria-label')).not.toContain('-');
+      }
+    });
+
+    it('never runs the planet race backwards', () => {
+      render(<SimPlayer def={getSimulation('sp-planets')!} ageGroup="big" />);
+      tap(/Start the race/)();
+      settle(20);
+      expect(Number((screen.getByRole('slider', { name: 'Time' }) as HTMLInputElement).value)).toBeGreaterThanOrEqual(0);
+      expect(screen.getByRole('slider', { name: 'Time' }).getAttribute('aria-valuetext') ?? '').not.toContain('-');
+    });
+
+    it.each(SIMULATIONS.map((s) => [s.lessonId, s] as const))('%s plays its animations through', (id, def) => {
+      const onProgress = vi.fn();
+      render(<SimPlayer def={def} ageGroup="big" onProgress={onProgress} />);
+      const playStep = (step: () => void) => {
+        step();
+        settle(20);
+        expectCleanDrawing(id);
+        for (let i = 0; i < 18; i++) settle(500);
+        expectCleanDrawing(id);
+      };
+      SOLUTIONS[id].forEach(playStep);
+      // Buttons rest while their animation plays, so quick repeat taps (four eruptions) need tapping again.
+      const again = id === 'er-volcano' ? 3 : 0;
+      for (let i = 0; i < again; i++) playStep(SOLUTIONS[id].at(-1)!);
+      expect(onProgress).toHaveBeenLastCalledWith(3, 3);
+    });
+  });
 });

@@ -245,7 +245,7 @@ export const stormSim: SimDef = {
     const wave = wait.playing || boom ? lerp(stormX, kidX + 20, wait.progress) : stormX;
     const bowH = rainbowTopDeg(sunDeg) * 6;
     return {
-      alt: mode === 'storm' ? `A storm ${miles} miles away. ${text[id].big}` : text[id].big,
+      alt: mode === 'storm' ? `A storm ${miles} ${miles === 1 ? 'mile' : 'miles'} away. ${text[id].big}` : text[id].big,
       stage:
         mode === 'storm' ? (
           <>

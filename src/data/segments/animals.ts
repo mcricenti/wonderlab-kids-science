@@ -32,7 +32,7 @@ export const ANIMAL_LESSONS: LessonSpec[] = [
       {
         title: at('A Coat for Every Season', 'The Arctic Fox Changes Coats'),
         narration: at(
-          'The arctic fox is white in winter to match the snow. In summer it turns brown to match the rocks!',
+          'The arctic fox is white in winter to match the snow. In summer it turns brown to match the rocks. New fur grows in slowly, over weeks!',
           'An arctic fox grows a thick white coat for the snowy winter and a brown one for summer. New fur takes weeks to grow in, so the fox changes with the seasons, not in a flash.'
         ),
       },
