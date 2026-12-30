@@ -32,7 +32,7 @@ export const seedSim: SimDef = {
     'You can do this at home with a bean, a wet paper towel, and a grown-up.',
     'Real beans take one to two weeks, depending on the kind and the warmth. The bean here is drawn cut open so you can see inside. Try it with a grown-up: a bean on a damp paper towel in a clear cup.'
   ),
-  useSim: ({ active }) => {
+  useSim: ({ age, active }) => {
     const [water, setWater] = useState<'yes' | 'no'>('yes');
     const [spot, setSpot] = useState<'warm' | 'cold'>('warm');
     const [flip, setFlip] = useState<'up' | 'down'>('up');
@@ -99,7 +99,7 @@ export const seedSim: SimDef = {
         </>
       ),
       caption: { id, text: text[id] },
-      checks: [leaves === 1, !wet && day >= 14, upside && root === 1],
+      checks: [leaves === 1, !wet && day >= (age === 'little' ? 7 : 14), upside && root === 1],
       controls: (
         <>
           <SimSlider label="Days" value={day} min={0} max={14} onChange={setDay} display={`Day ${day}`} from="Today" to="Two weeks" color="#22C55E" />
@@ -130,7 +130,7 @@ export const stemSim: SimDef = {
     'You can try this at home with celery, food coloring, and a grown-up.',
     'Real celery takes several hours to a day. Closing every pore is a model: real leaves open and close them as they need to. Try it with a grown-up and food coloring.'
   ),
-  useSim: ({ active }) => {
+  useSim: ({ age, active }) => {
     const [hour, setHour] = useState(0);
     const [air, setAir] = useState<'calm' | 'windy'>('calm');
     const [pores, setPores] = useState<'open' | 'shut'>('open');
@@ -191,7 +191,7 @@ export const stemSim: SimDef = {
         </>
       ),
       caption: { id, text: text[id] },
-      checks: [topped, topped && air === 'windy' && hour <= 10, pores === 'shut' && hour >= 8],
+      checks: [topped, topped && air === 'windy' && (age === 'little' || hour <= 10), pores === 'shut' && hour >= 8],
       controls: (
         <>
           <SimSlider label="Time" value={hour} min={0} max={24} onChange={setHour} display={`${hour} hours`} from="Now" to="One day" color="#EF4444" />

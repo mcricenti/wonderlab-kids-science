@@ -217,7 +217,7 @@ export const stormSim: SimDef = {
     'When you hear thunder, go inside!',
     'The timer runs faster than real life so you don’t have to wait. If you can hear thunder, you’re close enough to be struck: go inside and wait 30 minutes after the last boom.'
   ),
-  useSim: ({ active }) => {
+  useSim: ({ age, active }) => {
     const [mode, setMode] = useState<'storm' | 'rainbow'>('storm');
     const [miles, setMiles] = useState(1);
     const [face, setFace] = useState<'sun' | 'rain'>('sun');
@@ -287,7 +287,7 @@ export const stormSim: SimDef = {
           </>
         ),
       caption: { id: `${mode}-${id}`, text: text[id] },
-      checks: [mode === 'storm' && boom, mode === 'storm' && boom && miles === 3, mode === 'rainbow' && bow],
+      checks: [mode === 'storm' && boom, mode === 'storm' && boom && (age === 'little' ? miles >= 3 : miles === 3), mode === 'rainbow' && bow],
       controls: (
         <>
           <SimChoices
