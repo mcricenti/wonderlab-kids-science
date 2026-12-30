@@ -117,7 +117,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     unlockAudio();
     const wrong = options.filter((_, i) => i !== correctIdx);
     setTypedTry(answer);
-    if (isClearlyRight(answer, options[correctIdx], wrong)) {
+    if (isClearlyRight(answer, options[correctIdx], wrong, question.prompt[ageGroup])) {
       finish(true);
     } else {
       // Not a clear match, which may just be spelling or different words. No penalty:

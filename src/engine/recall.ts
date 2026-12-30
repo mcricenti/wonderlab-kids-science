@@ -82,11 +82,22 @@ function accepted(answer: string): string[][] {
 }
 
 /**
+ * "How many bones...?" already says what is being counted, so "206" is as good as "206 bones".
+ * "How long...?" doesn't: "8" could mean minutes or hours, so the unit still has to be there.
+ */
+function numberIsEnough(typedKeys: string[], key: string[], question: string): boolean {
+  const counted = /\bhow many\b(.*)/is.exec(question);
+  if (!counted || typedKeys.length !== 1 || !/^\d/.test(typedKeys[0])) return false;
+  const named = keyWords(counted[1]);
+  return key.includes(typedKeys[0]) && key.every((k) => k === typedKeys[0] || (!/^\d/.test(k) && named.includes(k)));
+}
+
+/**
  * True only when a typed answer is clearly right. Anything else (a long "why" answer, a
  * different wording, a mix of right and wrong) is left for the child to compare with the
  * choices, so a good answer is never marked wrong.
  */
-export function isClearlyRight(typed: string, answer: string, wrongAnswers: string[]): boolean {
+export function isClearlyRight(typed: string, answer: string, wrongAnswers: string[], question = ''): boolean {
   const typedWords = words(typed);
   const typedKeys = keyWords(typed);
   if (typedKeys.length === 0) return false;
@@ -95,7 +106,7 @@ export function isClearlyRight(typed: string, answer: string, wrongAnswers: stri
   if (TURNS_IT_AROUND.some((w) => typedWords.includes(w) && !answerWords.includes(w))) return false;
 
   const keys = accepted(answer).filter((k) => k.length <= 4);
-  if (!keys.some((k) => covers(typedKeys, k, soundsLike))) return false;
+  if (!keys.some((k) => covers(typedKeys, k, soundsLike) || numberIsEnough(typedKeys, k, question))) return false;
 
   // Same words in a different order ("Sun, Moon, Earth"): only the choices can settle it.
   const asSet = (text: string) => keyWords(text).sort().join(' ');
