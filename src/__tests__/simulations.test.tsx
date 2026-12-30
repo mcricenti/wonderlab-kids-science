@@ -121,6 +121,47 @@ describe('simulations', () => {
     });
   });
 
+  describe('counts what the mission asks for, in each kid’s words', () => {
+    const play = (id: string, age: AgeGroup, steps: (() => void)[]) => {
+      render(<SimPlayer def={getSimulation(id)!} ageGroup={age} />);
+      for (const step of steps) {
+        step();
+        settle();
+      }
+    };
+    const isDone = (id: string, age: AgeGroup, mission: number) =>
+      screen.queryAllByRole('button', { name: `Done: ${getSimulation(id)!.missions[mission][age]}` }).length === 1;
+
+    it.each([3, 4, 5])('little: a storm %i miles off is far away', (miles) => {
+      play('wx-storms', 'little', [slide('How far away?', miles), tap(/Flash!/)]);
+      expect(isDone('wx-storms', 'little', 1)).toBe(true);
+    });
+    it('little: a storm 1 mile off is not far away', () => {
+      play('wx-storms', 'little', [tap(/Flash!/)]);
+      expect(isDone('wx-storms', 'little', 1)).toBe(false);
+    });
+    it('big: 15 seconds still means exactly 3 miles', () => {
+      play('wx-storms', 'big', [slide('How far away?', 5), tap(/Flash!/)]);
+      expect(isDone('wx-storms', 'big', 1)).toBe(false);
+    });
+    it('little: hot and windy counts wherever the time slider was left', () => {
+      play('pl-roots', 'little', [slide('Time', 20), tap(/Hot and windy/)]);
+      expect(isDone('pl-roots', 'little', 1)).toBe(true);
+    });
+    it('big: hot and windy still has to be done in 10 hours', () => {
+      play('pl-roots', 'big', [slide('Time', 20), tap(/Hot and windy/)]);
+      expect(isDone('pl-roots', 'big', 1)).toBe(false);
+    });
+    it('little: a dry bean counts as soon as the picture says what happened', () => {
+      play('pl-seed', 'little', [tap(/Dry soil/), slide('Days', 7)]);
+      expect(isDone('pl-seed', 'little', 1)).toBe(true);
+    });
+    it('big: a dry bean still needs two weeks', () => {
+      play('pl-seed', 'big', [tap(/Dry soil/), slide('Days', 7)]);
+      expect(isDone('pl-seed', 'big', 1)).toBe(false);
+    });
+  });
+
   it('does not count a mission when a slider only sweeps past the answer', () => {
     const onProgress = vi.fn();
     render(<SimPlayer def={getSimulation('sp-moon')!} ageGroup="big" onProgress={onProgress} />);
