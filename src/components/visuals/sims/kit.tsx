@@ -105,7 +105,8 @@ export function usePlayback(seconds: number, active = true): Playback {
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // The first frame's timestamp can be earlier than the start time, so never step backwards.
+      const dt = clamp((now - last) / 1000, 0, 0.1);
       last = now;
       setState((s) => {
         if (!s.playing) return s;
