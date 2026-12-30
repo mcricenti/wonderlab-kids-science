@@ -72,8 +72,9 @@ describe('daily mission warm-up', () => {
     }
     expect(seen.size).toBe(3);
 
-    // Not a blank screen: the lesson's mini-show is up.
-    const heart = HUMAN_BODY_SEGMENT.lessons[2];
-    expect(screen.getAllByText(heart.slides[0].title.big).length).toBeGreaterThan(0);
+    // Not a blank screen: the lesson's mini-show is up. The last lesson was a Human Body one,
+    // so today's comes from another unit.
+    const sun = LIVE_SEGMENTS.find((s) => s.id === 'space-solar-system')!.lessons[0];
+    expect(screen.getAllByText(sun.slides[0].title.big).length).toBeGreaterThan(0);
   });
 });

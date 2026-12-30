@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Play, Sparkles, Clock, CheckCircle2, Lock, Brain } from 'lucide-react';
 import type { KidProfile, Lesson, Segment } from '../types/science';
 import {
-  buildDailyMission,
+  type DailyMissionPlan,
   calculateLessonMastery,
   calculateSegmentMastery,
   getDueCards,
@@ -14,6 +14,7 @@ import { getLinkedLessons } from '../data/unitLinks';
 
 interface HomeDashboardProps {
   profile: KidProfile;
+  mission: DailyMissionPlan;
   /** The unit picked on the home screen */
   liveSegment: Segment;
   /** Every live unit, for the unit picker */
@@ -23,28 +24,56 @@ interface HomeDashboardProps {
   upcomingSegments: Segment[];
   onSelectSegment: (segmentId: string) => void;
   onStartLesson: (lesson: Lesson, includeWarmUp: boolean) => void;
+  /** Starts a catch-up mission: today is for reviews, not a new lesson */
+  onStartCatchUp: () => void;
   onOpenReview: () => void;
   onOpenAskWhy: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   profile,
+  mission,
   liveSegment,
   liveSegments,
   reviewPool,
   upcomingSegments,
   onSelectSegment,
   onStartLesson,
+  onStartCatchUp,
   onOpenReview,
   onOpenAskWhy,
 }) => {
   const [selectedUpcoming, setSelectedUpcoming] = useState<Segment | null>(null);
   const now = Date.now();
-  const mission = buildDailyMission(profile, liveSegment, now, reviewPool);
+  const isCatchUp = mission.mode === 'catch-up';
+  // The mission often comes from another unit than the one picked, so ideas stay mixed.
+  const missionSegment = mission.targetSegment;
+  const isNextUpLesson = (lesson: Lesson) => !isCatchUp && mission.targetLesson.id === lesson.id;
   const segMastery = calculateSegmentMastery(profile, liveSegment);
   const dueCards = getDueCards(profile, reviewPool, now);
   const isBody = liveSegment.id === 'human-body';
-  const unitNumber = liveSegments.findIndex((s) => s.id === liveSegment.id) + 1;
+  const isLittle = profile.ageGroup === 'little';
+  const pipMessage = () => {
+    if (isCatchUp) {
+      return isLittle
+        ? 'Your garden is thirsty! Press Start Mission to remember and earn stars!'
+        : `Hi ${profile.name}! Remembering earns the most stars. Water your garden, then new lessons open up!`;
+    }
+    if (missionSegment.id !== liveSegment.id) {
+      return isLittle
+        ? `Today we visit ${missionSegment.title}! Press Start Mission!`
+        : `Hi ${profile.name}! Mixing units helps your brain tell ideas apart, so today is ${missionSegment.title}.`;
+    }
+    if (isBody) {
+      return isLittle
+        ? 'Tap any glowing organ on the 3D Body Model, or press Start Mission!'
+        : `Hi ${profile.name}! Inspect real 3D anatomy on the right, or launch today’s mission!`;
+    }
+    return isLittle
+      ? `Let’s explore ${liveSegment.title}! Press Start Mission!`
+      : `Hi ${profile.name}! Pick any ${liveSegment.title} lesson, or launch today’s mission!`;
+  };
+  const unitNumber = liveSegments.findIndex((s) => s.id === missionSegment.id) + 1;
   const todayMinutes = profile.dailyLogs[getLocalDateKey(now)]?.minutesSpent ?? 0;
   const dailyGoalPct = Math.min(100, Math.round((todayMinutes / 10) * 100));
 
@@ -52,13 +81,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     <div className="max-w-5xl mx-auto px-4 py-5 space-y-7">
       {/* HERO: TODAY'S 8-10 MIN MISSION */}
       <section
-        className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${liveSegment.gradientClass} p-5 sm:p-7 text-white shadow-xl border-b-8 border-black/20`}
+        className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${missionSegment.gradientClass} p-5 sm:p-7 text-white shadow-xl border-b-8 border-black/20`}
       >
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-3 flex-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-extrabold uppercase tracking-wider">
               <Sparkles className="w-4 h-4" />
-              Unit {unitNumber} • {liveSegment.title}
+              {isCatchUp ? 'Memory Garden' : `Unit ${unitNumber} • ${missionSegment.title}`}
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight">
               {mission.headline}
@@ -84,17 +113,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
 
             <div className="pt-1 max-w-md">
-              <ProfessorPip
-                message={
-                  isBody
-                    ? profile.ageGroup === 'little'
-                      ? 'Tap any glowing organ on the 3D Body Model, or press Start Mission!'
-                      : `Hi ${profile.name}! Inspect real 3D anatomy on the right, or launch today’s mission!`
-                    : profile.ageGroup === 'little'
-                      ? `Let’s explore ${liveSegment.title}! Press Start Mission!`
-                      : `Hi ${profile.name}! Pick any ${liveSegment.title} lesson, or launch today’s mission!`
-                }
-              />
+              <ProfessorPip message={pipMessage()} />
             </div>
 
             <div className="flex flex-wrap gap-3 pt-1">
@@ -103,7 +122,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 onClick={() => {
                   unlockAudio();
                   playTap();
-                  onStartLesson(mission.targetLesson, true);
+                  if (isCatchUp) onStartCatchUp();
+                  else onStartLesson(mission.targetLesson, true);
                 }}
                 className="btn-chunky px-6 py-4 rounded-2xl bg-amber-300 hover:bg-amber-200 text-amber-950 font-display font-bold text-xl border-b-4 border-amber-500 shadow-lg flex items-center gap-2.5"
               >
@@ -149,7 +169,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 lessons={liveSegment.lessons}
                 onJumpToLesson={(lesson) => {
                   unlockAudio();
-                  onStartLesson(lesson, mission.targetLesson.id === lesson.id);
+                  onStartLesson(lesson, isNextUpLesson(lesson));
                 }}
               />
             ) : (
@@ -161,7 +181,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     onClick={() => {
                       unlockAudio();
                       playTap();
-                      onStartLesson(lesson, mission.targetLesson.id === lesson.id);
+                      onStartLesson(lesson, isNextUpLesson(lesson));
                     }}
                     aria-label={`Open ${lesson.title}`}
                     className="btn-chunky rounded-2xl bg-white/90 text-slate-900 p-3 flex flex-col items-center gap-1 border-b-4 border-black/10"
@@ -207,8 +227,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   active ? 'bg-amber-50 border-amber-400 ring-4 ring-amber-200/70' : 'bg-white border-slate-200'
                 }`}
               >
-                <span className="text-3xl" aria-hidden="true">
-                  {seg.emoji}
+                <span className="flex items-center justify-between">
+                  <span className="text-3xl" aria-hidden="true">
+                    {seg.emoji}
+                  </span>
+                  {!isCatchUp && seg.id === missionSegment.id && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 font-extrabold text-[11px]">
+                      TODAY
+                    </span>
+                  )}
                 </span>
                 <span className="font-display font-bold text-slate-900 text-sm leading-snug">{seg.title}</span>
                 <span className="text-[11px] font-extrabold text-slate-500">
@@ -240,7 +267,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           {liveSegment.lessons.map((lesson) => {
             const done = profile.completedLessonIds.includes(lesson.id);
             const lessonMastery = calculateLessonMastery(profile, lesson);
-            const isNextUp = mission.targetLesson.id === lesson.id;
+            const isNextUp = isNextUpLesson(lesson);
             const linkCount = getLinkedLessons(lesson.id).length;
 
             return (

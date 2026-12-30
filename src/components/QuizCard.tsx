@@ -3,6 +3,7 @@ import { Volume2, Lightbulb, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { AgeGroup, CardProgress, QuizQuestion } from '../types/science';
 import { BOX_META, daysUntilReview, reviewCard, shuffleOptions } from '../engine/spacedRepetition';
 import { THINK_MS, isClearlyRight } from '../engine/recall';
+import { starsForAnswer } from '../engine/stars';
 import { playCorrect, playTap, playTryAgain, speak, stopSpeaking, unlockAudio } from '../engine/audio';
 
 interface QuizCardProps {
@@ -16,6 +17,8 @@ interface QuizCardProps {
   isLast: boolean;
   /** A quick try during a lesson: nothing is scored or planted in the Memory Garden */
   practice?: boolean;
+  /** Stars for a first-try answer to a practice question (none unless set) */
+  practiceStars?: number;
   /** Replaces "Next Question" / "Finish!" on the last button */
   nextLabel?: string;
 }
@@ -30,12 +33,14 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   onNext,
   isLast,
   practice = false,
+  practiceStars = 0,
   nextLabel,
 }) => {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hadMistake, setHadMistake] = useState(false);
   const [solved, setSolved] = useState(false);
   const [achieved, setAchieved] = useState<CardProgress | null>(null);
+  const [starsWon, setStarsWon] = useState(0);
   const [showHint, setShowHint] = useState(false);
   // Every question starts from memory: the choices stay hidden until the child has
   // said, typed, or at least looked for an answer.
@@ -64,6 +69,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     setHadMistake(false);
     setSolved(false);
     setAchieved(null);
+    setStarsWon(0);
     setShowHint(false);
     setShowChoices(false);
     setCanReveal(THINK_MS === 0);
@@ -92,7 +98,10 @@ export const QuizCard: React.FC<QuizCardProps> = ({
 
   const finish = (firstTry: boolean) => {
     playCorrect();
-    if (!practice) {
+    if (practice) {
+      setStarsWon(firstTry ? practiceStars : 0);
+    } else {
+      setStarsWon(starsForAnswer(existingProgress, firstTry));
       // Preview with the same rule the app saves, so the badge always matches the garden.
       setAchieved(reviewCard(existingProgress, question.cardId, firstTry));
     }
@@ -299,6 +308,11 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             🎉 {question.explanation[ageGroup]}
           </p>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            {starsWon > 0 && (
+              <div className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 font-display font-bold text-amber-950">
+                ⭐ +{starsWon}
+              </div>
+            )}
             {boxMeta && (
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-sm font-extrabold text-slate-700">
                 <span>{boxMeta.emoji}</span>

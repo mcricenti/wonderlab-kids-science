@@ -7,6 +7,7 @@ import type {
   QuizQuestion,
   Segment,
 } from '../types/science';
+import { getLinkedLessons } from '../data/unitLinks';
 
 export const BOX_INTERVAL_DAYS: Record<MasteryBox, number> = {
   0: 0,
@@ -208,6 +209,22 @@ export function getQuestionsForCards(
   });
 }
 
+/**
+ * The questions for a second ask of facts missed earlier in the sitting. Skips one wording
+ * ahead, so it isn't the one just missed or the one that comes back tomorrow.
+ */
+export function getSecondTryQuestions(
+  profile: KidProfile,
+  segment: Segment,
+  cardIds: string[]
+): QuizQuestion[] {
+  const byCardId = new Map(getAllQuestionsFromSegment(segment).map((q) => [q.cardId, q]));
+  return cardIds.flatMap((id) => {
+    const question = byCardId.get(id);
+    return question ? [pickQuestion(question, profile.cardProgress[id], 1)] : [];
+  });
+}
+
 export function getDueCards(
   profile: KidProfile,
   segment: Segment,
@@ -216,13 +233,18 @@ export function getDueCards(
   const allCards = getAllCardsFromSegment(segment);
   return allCards
     .filter((card) => isCardDue(profile.cardProgress[card.id], now))
-    .sort((a, b) => {
-      const pa = profile.cardProgress[a.id];
-      const pb = profile.cardProgress[b.id];
-      const boxDiff = (pa?.box ?? 0) - (pb?.box ?? 0);
-      if (boxDiff !== 0) return boxDiff;
-      return (pa?.nextReviewAt ?? 0) - (pb?.nextReviewAt ?? 0);
-    });
+    .sort(weakestFirst(profile));
+}
+
+/** Lowest box first, then the soonest check-in. */
+function weakestFirst(profile: KidProfile) {
+  return (a: MemoryCardDef, b: MemoryCardDef): number => {
+    const pa = profile.cardProgress[a.id];
+    const pb = profile.cardProgress[b.id];
+    const boxDiff = (pa?.box ?? 0) - (pb?.box ?? 0);
+    if (boxDiff !== 0) return boxDiff;
+    return (pa?.nextReviewAt ?? 0) - (pb?.nextReviewAt ?? 0);
+  };
 }
 
 export function getMasteredCardCount(profile: KidProfile, segment: Segment): number {
@@ -278,38 +300,155 @@ export function calculateSegmentMastery(profile: KidProfile, segment: Segment): 
   };
 }
 
+/** With this many reviews waiting, the daily mission is a review and new lessons wait. */
+export const PILE_UP_AT = 10;
+/** How many cards one catch-up mission reviews. */
+export const CATCH_UP_SIZE = 8;
+/** After this many catch-up missions in a row a new lesson opens anyway, so it stays fun. */
+export const MAX_CATCH_UPS = 2;
+
+/**
+ * Picks the next new lesson for the daily mission, mixing units so similar ideas don't blur
+ * together. In order of importance: not the unit just studied, not a lesson linked to the
+ * one just studied, the unit picked on the home screen, then the unit left alone longest.
+ * So the picked unit comes up every other mission. Within a unit, lessons stay in order.
+ */
+export function pickNextLesson(
+  profile: KidProfile,
+  pickedUnit: Segment,
+  units: Segment[]
+): { lesson: Lesson; segment: Segment } | undefined {
+  // Lessons are saved in the order they were first finished.
+  const done = profile.completedLessonIds;
+  const lastFinished = (unit: Segment) => Math.max(-1, ...unit.lessons.map((l) => done.indexOf(l.id)));
+
+  const latest = Math.max(-1, ...units.map(lastFinished));
+  const lookalikes = new Set(latest >= 0 ? getLinkedLessons(done[latest]).map((l) => l.lesson.id) : []);
+
+  const choices = units.flatMap((segment) => {
+    const lesson = segment.lessons.find((l) => !done.includes(l.id));
+    if (!lesson) return [];
+    const finishedAt = lastFinished(segment);
+    const rank = [
+      finishedAt >= 0 && finishedAt === latest ? 1 : 0,
+      lookalikes.has(lesson.id) ? 1 : 0,
+      segment.id === pickedUnit.id ? 0 : 1,
+      finishedAt,
+    ];
+    return [{ lesson, segment, rank }];
+  });
+  choices.sort((a, b) => {
+    const i = a.rank.findIndex((r, k) => r !== b.rank[k]);
+    return i < 0 ? 0 : a.rank[i] - b.rank[i];
+  });
+  return choices[0];
+}
+
+/**
+ * One fact the child already knows that ties into today's lesson: from a linked lesson in
+ * another unit, or else from an earlier lesson in the same unit. A due card comes first.
+ */
+function pickConnection(
+  profile: KidProfile,
+  lesson: Lesson,
+  unit: Segment,
+  reviewPool: Segment,
+  now: number
+): { card: MemoryCardDef; question: QuizQuestion } | undefined {
+  const isLearned = (c: MemoryCardDef) => (profile.cardProgress[c.id]?.box ?? 0) > 0;
+  const isDue = (c: MemoryCardDef) => isCardDue(profile.cardProgress[c.id], now);
+  const best = (cards: MemoryCardDef[]): MemoryCardDef | undefined =>
+    cards
+      .filter(isLearned)
+      .sort((a, b) => Number(isDue(b)) - Number(isDue(a)) || weakestFirst(profile)(a, b))[0];
+
+  const links = getLinkedLessons(lesson.id);
+  const linkedIds = new Set(links.map((l) => l.cardId));
+  const linked = best(getAllCardsFromSegment(reviewPool).filter((c) => linkedIds.has(c.id)));
+  const earlier = unit.lessons.slice(0, unit.lessons.findIndex((l) => l.id === lesson.id));
+  const card = linked ?? best(earlier.flatMap((l) => l.memoryCards));
+  if (!card) return undefined;
+
+  const [question] = getQuestionsForCards(profile, reviewPool, [card]);
+  if (!question) return undefined;
+  const bridge = links.find((l) => l.cardId === card.id)?.bridge;
+  if (!bridge) return { card, question };
+  // The explanation is shown and read aloud after the answer, so the link lands there.
+  const lead = 'That helps with today’s lesson!';
+  return {
+    card,
+    question: {
+      ...question,
+      explanation: {
+        little: `${question.explanation.little} ${lead} ${bridge.little}`,
+        big: `${question.explanation.big} ${lead} ${bridge.big}`,
+      },
+    },
+  };
+}
+
 export interface DailyMissionPlan {
-  mode: 'lesson' | 'mastery-review';
+  /** 'catch-up' is a review-only mission while new lessons wait */
+  mode: 'lesson' | 'catch-up' | 'mastery-review';
+  /** In 'catch-up' mode this is the lesson that is waiting */
   targetLesson: Lesson;
+  /** The unit the target lesson belongs to, which may not be the one picked on the home screen */
+  targetSegment: Segment;
   warmUpDueCards: MemoryCardDef[];
   warmUpQuestions: QuizQuestion[];
+  /** The warm-up card that ties into today's lesson, if there is one */
+  connectionCardId?: string;
   estimatedMinutes: number;
   headline: string;
   subheadline: string;
 }
 
 /**
- * Builds today's 8-10 minute science mission:
- * 1. Pulls up to 3-4 due spaced-repetition review cards as a warm-up.
- * 2. Selects the next uncompleted lesson, or if all lessons are done, enters Mastery Review mode
- *    highlighting the lesson with the lowest mastery score.
+ * Builds today's science mission:
+ * 1. If reviews have piled up, a catch-up review. New lessons wait until the pile is small
+ *    again, or for MAX_CATCH_UPS missions at most.
+ * 2. Otherwise the next new lesson, from a different unit than the last one, after a warm-up
+ *    of up to 3 due cards plus one older fact that ties into the lesson.
+ * 3. Once every lesson is done, Mastery Review of the picked unit's weakest lesson.
  */
 export function buildDailyMission(
   profile: KidProfile,
+  /** The unit picked on the home screen */
   segment: Segment,
   now: number = Date.now(),
   /** Cards from these lessons can show up in the warm-up (defaults to this unit only) */
-  reviewPool: Segment = segment
+  reviewPool: Segment = segment,
+  /** Units the next lesson can come from (defaults to this unit only) */
+  units: Segment[] = [segment]
 ): DailyMissionPlan {
   const dueCards = getDueCards(profile, reviewPool, now);
+  const next = pickNextLesson(profile, segment, units);
 
-  const nextLesson = segment.lessons.find(
-    (lesson) => !profile.completedLessonIds.includes(lesson.id)
-  );
+  if (next && dueCards.length >= PILE_UP_AT && (profile.catchUpsInARow ?? 0) < MAX_CATCH_UPS) {
+    const warmUpDueCards = dueCards.slice(0, CATCH_UP_SIZE);
+    return {
+      mode: 'catch-up',
+      targetLesson: next.lesson,
+      targetSegment: next.segment,
+      warmUpDueCards,
+      warmUpQuestions: getQuestionsForCards(profile, reviewPool, warmUpDueCards),
+      estimatedMinutes: 6,
+      headline: 'Memory Day: Water Your Garden!',
+      subheadline: `${dueCards.length} ideas are ready to remember. Catch up on them, then new lessons come back!`,
+    };
+  }
 
-  if (nextLesson) {
-    const warmUpDueCards = dueCards.filter((c) => c.lessonId !== nextLesson.id).slice(0, 3);
-    const warmUpQuestions = getQuestionsForCards(profile, reviewPool, warmUpDueCards);
+  if (next) {
+    const nextLesson = next.lesson;
+    const connection = pickConnection(profile, nextLesson, next.segment, reviewPool, now);
+    const warmUpDueCards = dueCards
+      .filter((c) => c.lessonId !== nextLesson.id && c.id !== connection?.card.id)
+      .slice(0, 3);
+    // The connection goes last, right before the lesson it ties into.
+    const warmUpQuestions = [
+      ...getQuestionsForCards(profile, reviewPool, warmUpDueCards),
+      ...(connection ? [connection.question] : []),
+    ];
 
     const baseMin = nextLesson.estimatedMinutes[profile.ageGroup];
     const extraReviewMin = warmUpQuestions.length > 0 ? 1 : 0;
@@ -317,8 +456,10 @@ export function buildDailyMission(
     return {
       mode: 'lesson',
       targetLesson: nextLesson,
+      targetSegment: next.segment,
       warmUpDueCards,
       warmUpQuestions,
+      connectionCardId: connection?.card.id,
       estimatedMinutes: Math.min(10, Math.max(8, baseMin + extraReviewMin)),
       headline: `Today's Mission: ${nextLesson.title}`,
       subheadline:
@@ -340,6 +481,7 @@ export function buildDailyMission(
   return {
     mode: 'mastery-review',
     targetLesson: focusLesson,
+    targetSegment: segment,
     warmUpDueCards,
     warmUpQuestions,
     estimatedMinutes: 8,
