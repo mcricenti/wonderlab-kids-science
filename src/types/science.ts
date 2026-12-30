@@ -212,6 +212,8 @@ export interface KidProfile {
   activeSegmentId?: string;
   /** Ask Why questions this kid has opened */
   askWhySeenIds?: string[];
+  /** Catch-up missions finished since the last lesson, so new lessons never wait too long */
+  catchUpsInARow?: number;
 }
 
 export interface AppSettings {
@@ -230,6 +232,9 @@ export interface AppState {
 export interface UnitLink {
   a: string;
   b: string;
+  /** The memory card in each lesson that ties in best, for the other lesson's warm-up */
+  aCard: string;
+  bCard: string;
   /** One sentence that makes sense read from either lesson */
   bridge: AgeText;
 }

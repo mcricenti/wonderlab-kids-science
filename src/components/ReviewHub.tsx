@@ -8,15 +8,21 @@ import {
   getAllCardsFromSegment,
   getDueCards,
   getQuestionsForCards,
+  getSecondTryQuestions,
   pickPracticeCards,
 } from '../engine/spacedRepetition';
+import { starsForAnswer, starsForSecondTry } from '../engine/stars';
 import { QuizCard } from './QuizCard';
 import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 
 interface ReviewHubProps {
   profile: KidProfile;
   segment: Segment;
-  onRecordCardReview: (cardId: string, firstTryCorrect: boolean) => void;
+  /** Today's catch-up questions, when the daily mission opened this screen to start on them */
+  startQuestions?: QuizQuestion[];
+  /** Saves the answer, and the stars it earned, right away */
+  onRecordCardReview: (cardId: string, firstTryCorrect: boolean, starsEarned: number) => void;
+  /** `starsEarned` is on top of the stars already saved with each answer */
   onFinishReviewSession: (cardsReviewed: number, starsEarned: number) => void;
   onBack: () => void;
 }
@@ -24,6 +30,7 @@ interface ReviewHubProps {
 export const ReviewHub: React.FC<ReviewHubProps> = ({
   profile,
   segment,
+  startQuestions = [],
   onRecordCardReview,
   onFinishReviewSession,
   onBack,
@@ -33,7 +40,12 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
   const allCards = getAllCardsFromSegment(segment);
   const mastery = calculateSegmentMastery(profile, segment);
 
-  const [sessionQuestions, setSessionQuestions] = useState<QuizQuestion[]>([]);
+  const [sessionQuestions, setSessionQuestions] = useState<QuizQuestion[]>(() => startQuestions);
+  // Facts missed in this session come back once more at the end, asked another way.
+  const [missed, setMissed] = useState<{ cardId: string; stars: number }[]>([]);
+  const [retryQuestions, setRetryQuestions] = useState<QuizQuestion[]>([]);
+  const [secondTryStars, setSecondTryStars] = useState(0);
+  const [isMission] = useState(() => startQuestions.length > 0);
   const [idx, setIdx] = useState(0);
   const [sessionStars, setSessionStars] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -49,12 +61,22 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
     setSessionQuestions(getQuestionsForCards(profile, segment, pool));
     setIdx(0);
     setSessionStars(0);
+    setMissed([]);
+    setRetryQuestions([]);
+    setSecondTryStars(0);
     setFinished(false);
   };
 
+  const totalStars = sessionStars + secondTryStars;
+
   if (sessionQuestions.length > 0 && !finished) {
-    const question = sessionQuestions[idx];
+    const allQuestions = [...sessionQuestions, ...retryQuestions];
+    const question = allQuestions[idx];
     if (!question) return null;
+    const isRetry = idx >= sessionQuestions.length;
+    const isLast = idx === allQuestions.length - 1;
+    const retryNext = isLast && !isRetry && missed.length > 0;
+    const worth = missed.find((m) => m.cardId === question.cardId)?.stars ?? 0;
 
     return (
       <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
@@ -71,7 +93,9 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
             <ArrowLeft className="w-4 h-4" /> Memory Garden
           </button>
           <span className="font-display font-bold text-emerald-900 bg-emerald-100 px-3 py-1 rounded-full text-sm">
-            🌱 Review {idx + 1} of {sessionQuestions.length}
+            {isRetry
+              ? `💪 One more try ${idx + 1 - sessionQuestions.length} of ${retryQuestions.length}`
+              : `🌱 Review ${idx + 1} of ${sessionQuestions.length}`}
           </span>
         </div>
 
@@ -81,14 +105,30 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
           ageGroup={profile.ageGroup}
           autoReadAloud={profile.autoReadAloud}
           existingProgress={profile.cardProgress[question.cardId]}
-          badgeLabel={`🌱 Memory Power-Up ${idx + 1}/${sessionQuestions.length}`}
+          badgeLabel={
+            isRetry ? '💪 This one was tricky. Make it stick!' : `🌱 Memory Power-Up ${idx + 1}/${sessionQuestions.length}`
+          }
+          // The second ask is practice: the garden already knows this fact comes back tomorrow.
+          practice={isRetry}
+          practiceStars={worth}
           onAnswered={(cardId, firstTry) => {
-            setSessionStars((s) => s + (firstTry ? 3 : 2));
-            onRecordCardReview(cardId, firstTry);
+            if (isRetry) {
+              if (firstTry) setSecondTryStars((s) => s + worth);
+              return;
+            }
+            const existing = profile.cardProgress[cardId];
+            const stars = starsForAnswer(existing, firstTry);
+            setSessionStars((s) => s + stars);
+            if (!firstTry) setMissed((m) => [...m, { cardId, stars: starsForSecondTry(existing) }]);
+            onRecordCardReview(cardId, firstTry, stars);
           }}
-          isLast={idx === sessionQuestions.length - 1}
+          isLast={isLast}
+          nextLabel={retryNext ? 'One More Try' : undefined}
           onNext={() => {
-            if (idx < sessionQuestions.length - 1) {
+            if (retryNext) {
+              setRetryQuestions(getSecondTryQuestions(profile, segment, missed.map((m) => m.cardId)));
+              setIdx((i) => i + 1);
+            } else if (!isLast) {
               setIdx((i) => i + 1);
             } else {
               setFinished(true);
@@ -98,7 +138,7 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
               } catch {
                 // ignore
               }
-              onFinishReviewSession(sessionQuestions.length, sessionStars + 5);
+              onFinishReviewSession(sessionQuestions.length, secondTryStars);
               speak(`Awesome memory power-up, ${profile.name}! Your science garden grew stronger!`);
             }
           }}
@@ -116,7 +156,9 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
             Memory Garden Watered!
           </h2>
           <p className="text-slate-700 font-bold text-lg">
-            You reviewed {sessionQuestions.length} science cards and earned ⭐ +{sessionStars + 5} stars!
+            {totalStars > 0
+              ? `You reviewed ${sessionQuestions.length} science cards and earned ⭐ +${totalStars} ${totalStars === 1 ? 'star' : 'stars'}!`
+              : `You practiced ${sessionQuestions.length} science cards! Stars come when a card is due for its check-in.`}
           </p>
           <button
             type="button"
@@ -129,6 +171,19 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
           >
             See My Memory Garden 🌱
           </button>
+          {isMission && (
+            <button
+              type="button"
+              onClick={() => {
+                playTap();
+                stopSpeaking();
+                onBack();
+              }}
+              className="btn-chunky px-6 py-3.5 rounded-2xl bg-sky-500 text-white font-display font-bold text-lg border-b-4 border-sky-700 sm:ml-3"
+            >
+              Back to WonderLab Home 🚀
+            </button>
+          )}
         </div>
       </div>
     );
@@ -193,7 +248,7 @@ export const ReviewHub: React.FC<ReviewHubProps> = ({
           )}
           {mastery.learnedCount > 0 && dueCards.length === 0 && (
             <p className="basis-full text-emerald-50 text-xs sm:text-sm font-semibold">
-              Practice is for fun: your garden only grows when a card is due for its check-in.
+              Practice is for fun: stars and garden growth come when a card is due for its check-in.
             </p>
           )}
         </div>

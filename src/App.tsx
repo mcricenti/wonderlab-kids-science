@@ -27,6 +27,9 @@ export function App() {
   // Warm-up questions are fixed when a mission starts. Answering a card makes it "not due",
   // so a live list would shrink under the child and end on an empty screen.
   const [lessonWarmUp, setLessonWarmUp] = useState<QuizQuestion[]>([]);
+  const [lessonConnectionCardId, setLessonConnectionCardId] = useState<string | undefined>();
+  // Same for a catch-up mission, which opens the review screen straight on its questions.
+  const [catchUpQuestions, setCatchUpQuestions] = useState<QuizQuestion[]>([]);
   const [showProfilePicker, setShowProfilePicker] = useState(false);
 
   useEffect(() => {
@@ -53,11 +56,12 @@ export function App() {
     }));
   };
 
-  const handleRecordCardReview = (cardId: string, firstTryCorrect: boolean) => {
+  const handleRecordCardReview = (cardId: string, firstTryCorrect: boolean, starsEarned: number) => {
     updateProfile((p) => {
       const updatedCard = reviewCard(p.cardProgress[cardId], cardId, firstTryCorrect);
       const nextProfile: KidProfile = {
         ...p,
+        stars: p.stars + starsEarned,
         cardProgress: {
           ...p.cardProgress,
           [cardId]: updatedCard,
@@ -90,6 +94,8 @@ export function App() {
     const nextProfile: KidProfile = {
       ...progressed,
       unlockedStickerIds: unlocked,
+      // Only a new lesson restarts the count; a replay doesn't.
+      catchUpsInARow: activeProfile.completedLessonIds.includes(opts.lessonId) ? activeProfile.catchUpsInARow : 0,
     };
 
     setState((prev) => ({
@@ -101,8 +107,12 @@ export function App() {
   };
 
   const handleFinishReviewSession = (cardsReviewed: number, starsEarned: number) => {
+    // Only the mission itself counts, not more practice in the garden afterwards.
+    const isCatchUp = catchUpQuestions.length > 0;
+    setCatchUpQuestions([]);
     updateProfile((p) => {
-      const progressed = recordActivityForToday(p, {
+      const counted = isCatchUp ? { ...p, catchUpsInARow: (p.catchUpsInARow ?? 0) + 1 } : p;
+      const progressed = recordActivityForToday(counted, {
         minutesDelta: Math.max(2, Math.round(cardsReviewed * 0.7)),
         cardsReviewedDelta: cardsReviewed,
         starsDelta: starsEarned,
@@ -134,11 +144,23 @@ export function App() {
     if (found) updateProfile((p) => ({ ...p, activeSegmentId: found.segment.id }));
     setActiveLesson(lesson);
     setLessonWarmUp([]);
+    setLessonConnectionCardId(undefined);
     setScreen('lesson');
   };
 
+  const openReview = (questions: QuizQuestion[] = []) => {
+    setCatchUpQuestions(questions);
+    setScreen('review');
+  };
+
   const dueCount = getDueCards(activeProfile, SCIENCE_LIBRARY).length;
-  const dailyMission = buildDailyMission(activeProfile, activeSegment, Date.now(), SCIENCE_LIBRARY);
+  const dailyMission = buildDailyMission(
+    activeProfile,
+    activeSegment,
+    Date.now(),
+    SCIENCE_LIBRARY,
+    LIVE_SEGMENTS
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFAF0]">
@@ -148,6 +170,7 @@ export function App() {
         screen={screen}
         soundEffects={state.settings.soundEffects}
         onNavigate={(next) => {
+          setCatchUpQuestions([]);
           setScreen(next);
           if (next !== 'lesson') setActiveLesson(null);
         }}
@@ -164,6 +187,7 @@ export function App() {
         {screen === 'home' && (
           <HomeDashboard
             profile={activeProfile}
+            mission={dailyMission}
             liveSegment={activeSegment}
             liveSegments={LIVE_SEGMENTS}
             reviewPool={SCIENCE_LIBRARY}
@@ -173,9 +197,11 @@ export function App() {
             onStartLesson={(lesson, withWarmUp) => {
               setActiveLesson(lesson);
               setLessonWarmUp(withWarmUp ? dailyMission.warmUpQuestions : []);
+              setLessonConnectionCardId(withWarmUp ? dailyMission.connectionCardId : undefined);
               setScreen('lesson');
             }}
-            onOpenReview={() => setScreen('review')}
+            onStartCatchUp={() => openReview(dailyMission.warmUpQuestions)}
+            onOpenReview={() => openReview()}
           />
         )}
 
@@ -185,6 +211,7 @@ export function App() {
             lesson={activeLesson}
             profile={activeProfile}
             warmUpQuestions={lessonWarmUp}
+            connectionCardId={lessonConnectionCardId}
             enableBonusVideos={state.settings.enableBonusVideos}
             stickers={STICKERS}
             onRecordCardReview={handleRecordCardReview}
@@ -201,6 +228,7 @@ export function App() {
           <ReviewHub
             profile={activeProfile}
             segment={SCIENCE_LIBRARY}
+            startQuestions={catchUpQuestions}
             onRecordCardReview={handleRecordCardReview}
             onFinishReviewSession={handleFinishReviewSession}
             onBack={() => setScreen('home')}
@@ -258,6 +286,7 @@ export function App() {
                         cardProgress: {},
                         dailyLogs: {},
                         askWhySeenIds: [],
+                        catchUpsInARow: 0,
                       }
                     : p
                 ),

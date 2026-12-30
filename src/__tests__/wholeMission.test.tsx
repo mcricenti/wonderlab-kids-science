@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../App';
 import { LIVE_SEGMENTS } from '../data/segments';
 import { LESSON_STEPS, getStepQuestions } from '../data/lessonSteps';
+import { STARS } from '../engine/stars';
 import { STORAGE_KEY, createDefaultState } from '../engine/storage';
 import type { AgeGroup, QuizQuestion } from '../types/science';
 
@@ -66,5 +67,19 @@ describe.each(['little', 'big'] as const)('a whole mission for a %s kid', (age) 
     for (const p of Object.values<{ box: number; attempts: number }>(kid.cardProgress)) {
       expect(p).toMatchObject({ box: 2, attempts: 1 });
     }
+
+    // 4 new facts remembered, plus 5 for a first finish. Playing it again pays nothing more.
+    expect(kid.stars).toBe(4 * STARS.newFact + STARS.firstFinish);
+    expect(screen.getByText(/\+17 Stars!/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Back to WonderLab Home/ }));
+    fireEvent.click(screen.getByRole('button', { name: `Open ${lesson.title}` }));
+    fireEvent.click(screen.getByRole('button', { name: /Brain Boost/ }));
+    lesson.quiz.forEach((base, i) => {
+      answer(base.variants![0], age);
+      fireEvent.click(screen.getByRole('button', { name: i < 3 ? /Next Question/ : /Finish!/ }));
+    });
+    expect(screen.getByText(/Mission Done!/)).toBeTruthy();
+    expect(screen.getByText(/Practice keeps ideas strong/)).toBeTruthy();
+    expect(savedKid().stars).toBe(kid.stars);
   });
 });

@@ -128,6 +128,14 @@ describe('unit links', () => {
     }
   });
 
+  it('names a real memory card in each lesson for the warm-up', () => {
+    for (const link of UNIT_LINKS) {
+      expect(findLesson(link.a)!.lesson.memoryCards.map((c) => c.id)).toContain(link.aCard);
+      expect(findLesson(link.b)!.lesson.memoryCards.map((c) => c.id)).toContain(link.bCard);
+    }
+    expect(getLinkedLessons('sp-gravity').map((l) => l.cardId)).toContain('card-musc-pull');
+  });
+
   it('works in both directions and reaches every unit', () => {
     expect(getLinkedLessons('hb-skeleton').map((l) => l.lesson.id)).toContain('sp-gravity');
     expect(getLinkedLessons('sp-gravity').map((l) => l.lesson.id)).toContain('hb-skeleton');

@@ -11,19 +11,25 @@ import { playFanfare, playTap, speak, stopSpeaking } from '../engine/audio';
 import { getLinkedLessons } from '../data/unitLinks';
 import { getStepQuestions } from '../data/lessonSteps';
 import { getSimQuestion } from '../data/simQuestions';
-import { pickQuestion } from '../engine/spacedRepetition';
+import { SCIENCE_LIBRARY } from '../data/segments';
+import { getSecondTryQuestions, pickQuestion } from '../engine/spacedRepetition';
+import { STARS, starsForAnswer, starsForSecondTry } from '../engine/stars';
 import { writeAboutItUrl } from '../data/writeAboutIt';
 
 interface LessonFlowProps {
   lesson: Lesson;
   profile: KidProfile;
   warmUpQuestions: QuizQuestion[];
+  /** The warm-up card that ties into this lesson, if there is one */
+  connectionCardId?: string;
   enableBonusVideos: boolean;
   stickers: StickerDef[];
-  onRecordCardReview: (cardId: string, firstTryCorrect: boolean) => void;
+  /** Saves the answer, and the stars it earned, right away */
+  onRecordCardReview: (cardId: string, firstTryCorrect: boolean, starsEarned: number) => void;
   onCompleteLesson: (opts: {
     lessonId: string;
     minutesSpent: number;
+    /** Stars on top of the ones already saved with each answer */
     starsEarned: number;
     cardsReviewed: number;
   }) => string[];
@@ -32,12 +38,13 @@ interface LessonFlowProps {
   onOpenLesson?: (lesson: Lesson) => void;
 }
 
-type Stage = 'warmup' | 'show' | 'lab' | 'quiz' | 'celebrate';
+type Stage = 'warmup' | 'show' | 'lab' | 'quiz' | 'retry' | 'celebrate';
 
 export const LessonFlow: React.FC<LessonFlowProps> = ({
   lesson,
   profile,
   warmUpQuestions: warmUpQuestionsProp,
+  connectionCardId,
   enableBonusVideos,
   stickers,
   onRecordCardReview,
@@ -68,6 +75,13 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
   const [simQuestionStage, setSimQuestionStage] = useState<'waiting' | 'open' | 'answered'>('waiting');
   const simQuestionOpen = simQuestionStage === 'open';
   const [starsThisRun, setStarsThisRun] = useState(0);
+  // Facts missed in this mission come back once more after the quiz, asked another way.
+  const [missed, setMissed] = useState<{ cardId: string; stars: number }[]>([]);
+  const [retryQuestions, setRetryQuestions] = useState<QuizQuestion[]>([]);
+  const [retryIdx, setRetryIdx] = useState(0);
+  const retryStarsRef = useRef<Record<string, number>>({});
+  const [isFirstFinish] = useState(() => !profile.completedLessonIds.includes(lesson.id));
+  const [sawShow, setSawShow] = useState(false);
   const [newlyUnlockedIds, setNewlyUnlockedIds] = useState<string[]>([]);
   const startTimeRef = useRef<number>(Date.now());
   const cardsReviewedRef = useRef<number>(0);
@@ -77,23 +91,54 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
     { id: 'show', label: hasWarmUp ? '2. Mini-Show' : '1. Mini-Show' },
     { id: 'lab', label: hasWarmUp ? '3. Science Lab' : '2. Science Lab' },
     { id: 'quiz', label: hasWarmUp ? '4. Brain Boost' : '3. Brain Boost' },
+    ...(retryQuestions.length > 0
+      ? [{ id: 'retry' as const, label: hasWarmUp ? '5. One More Try' : '4. One More Try' }]
+      : []),
   ];
 
   const handleCardAnswer = (cardId: string, firstTryCorrect: boolean) => {
+    const existing = profile.cardProgress[cardId];
+    const stars = starsForAnswer(existing, firstTryCorrect);
     cardsReviewedRef.current += 1;
-    setStarsThisRun((s) => s + (firstTryCorrect ? 3 : 2));
-    onRecordCardReview(cardId, firstTryCorrect);
+    setStarsThisRun((s) => s + stars);
+    if (!firstTryCorrect) {
+      const secondTry = { cardId, stars: starsForSecondTry(existing) };
+      setMissed((m) => (m.some((x) => x.cardId === cardId) ? m : [...m, secondTry]));
+    }
+    onRecordCardReview(cardId, firstTryCorrect, stars);
   };
+
+  const finishQuiz = () => {
+    const questions =
+      retryQuestions.length > 0
+        ? retryQuestions
+        : getSecondTryQuestions(profile, SCIENCE_LIBRARY, missed.map((m) => m.cardId));
+    if (questions.length === 0) {
+      finishMission();
+      return;
+    }
+    setRetryQuestions(questions);
+    setStage('retry');
+  };
+
+  // Said and shown at the end, so a kid knows how to earn more.
+  const starTip = isFirstFinish
+    ? sawShow
+      ? ''
+      : `Watch the whole mini-show in your next new lesson to earn ${STARS.firstFinish} more stars!`
+    : 'Practice keeps ideas strong. New lessons and reviews that are due earn stars!';
 
   const finishMission = () => {
     const rawMin = (Date.now() - startTimeRef.current) / 60000;
     const elapsedMin = Math.min(15, Math.max(1, Math.round(rawMin * 10) / 10));
-    const totalStars = starsThisRun + 10;
+    const secondTryStars = Object.values(retryStarsRef.current).reduce((sum, s) => sum + s, 0);
+    const finishStars = secondTryStars + (isFirstFinish && sawShow ? STARS.firstFinish : 0);
+    const totalStars = starsThisRun + finishStars;
     setStarsThisRun(totalStars);
     const unlocked = onCompleteLesson({
       lessonId: lesson.id,
       minutesSpent: elapsedMin,
-      starsEarned: totalStars,
+      starsEarned: finishStars,
       cardsReviewed: cardsReviewedRef.current,
     });
     setNewlyUnlockedIds(unlocked);
@@ -108,7 +153,8 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
     } catch {
       // ignore confetti canvas issues in headless environments
     }
-    speak(`Woohoo, ${profile.name}! You finished ${lesson.title} and earned ${totalStars} stars!`);
+    const earned = totalStars > 0 ? ` and earned ${totalStars} ${totalStars === 1 ? 'star' : 'stars'}` : '';
+    speak(`Woohoo, ${profile.name}! You finished ${lesson.title}${earned}! ${starTip}`.trim());
   };
 
   return (
@@ -176,7 +222,10 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
         <div className="space-y-3">
           <div className="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between">
             <div className="font-bold text-emerald-950 text-sm sm:text-base">
-              🌱 Memory Warm-Up ({warmUpIdx + 1} of {warmUpQuestions.length}): Let’s wake up yesterday’s science!
+              🌱 Memory Warm-Up ({warmUpIdx + 1} of {warmUpQuestions.length}):{' '}
+              {warmUpQuestions[warmUpIdx].cardId === connectionCardId
+                ? 'This one ties into today’s lesson! 🔗'
+                : 'Let’s wake up some science you learned before!'}
             </div>
           </div>
           <QuizCard
@@ -207,7 +256,10 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
           autoReadAloud={profile.autoReadAloud}
           enableBonusVideos={enableBonusVideos}
           stepQuestions={stepQuestions}
-          onFinishShow={() => setStage('lab')}
+          onFinishShow={(sawAll) => {
+            if (sawAll) setSawShow(true);
+            setStage('lab');
+          }}
         />
       )}
 
@@ -381,14 +433,46 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
           badgeLabel={`🧠 Question ${quizIdx + 1} of ${quizQuestions.length}`}
           onAnswered={handleCardAnswer}
           isLast={quizIdx === quizQuestions.length - 1}
+          nextLabel={quizIdx === quizQuestions.length - 1 && missed.length > 0 ? 'One More Try' : undefined}
           onNext={() => {
             if (quizIdx < quizQuestions.length - 1) {
               setQuizIdx((i) => i + 1);
             } else {
-              finishMission();
+              finishQuiz();
             }
           }}
         />
+      )}
+
+      {/* STAGE 4B: MISSED FACTS, ASKED ONCE MORE */}
+      {stage === 'retry' && retryQuestions[retryIdx] && (
+        <div className="space-y-3">
+          <div className="bg-violet-50 border-2 border-violet-200 rounded-2xl p-3.5 font-bold text-violet-950 text-sm sm:text-base">
+            💪 One more try ({retryIdx + 1} of {retryQuestions.length}): this one was tricky, so let’s make it stick!
+          </div>
+          {/* Practice: the garden already knows this fact comes back tomorrow. */}
+          <QuizCard
+            key={`retry-${retryQuestions[retryIdx].id}`}
+            question={retryQuestions[retryIdx]}
+            ageGroup={profile.ageGroup}
+            autoReadAloud={profile.autoReadAloud}
+            practice
+            practiceStars={missed.find((m) => m.cardId === retryQuestions[retryIdx].cardId)?.stars}
+            badgeLabel={`💪 One More Try ${retryIdx + 1}/${retryQuestions.length}`}
+            onAnswered={(cardId, firstTry) => {
+              const stars = missed.find((m) => m.cardId === cardId)?.stars ?? 0;
+              if (firstTry) retryStarsRef.current[cardId] = stars;
+            }}
+            isLast={retryIdx === retryQuestions.length - 1}
+            onNext={() => {
+              if (retryIdx < retryQuestions.length - 1) {
+                setRetryIdx((i) => i + 1);
+              } else {
+                finishMission();
+              }
+            }}
+          />
+        </div>
       )}
 
       {/* STAGE 5: CELEBRATION */}
@@ -399,13 +483,16 @@ export const LessonFlow: React.FC<LessonFlowProps> = ({
             Amazing Job, {profile.name}! 🎉
           </h2>
           <p className="text-lg text-slate-700 font-bold max-w-xl mx-auto">
-            You completed <strong>{lesson.title}</strong> and planted {lesson.memoryCards.length} science ideas in your Memory Garden!
+            You completed <strong>{lesson.title}</strong> and {isFirstFinish ? 'planted' : 'practiced'} {lesson.memoryCards.length} science ideas in your Memory Garden!
           </p>
+          {starTip && <p className="text-base text-amber-900 font-bold max-w-xl mx-auto">{starTip}</p>}
 
           <div className="flex justify-center gap-4 flex-wrap">
-            <div className="px-5 py-3 rounded-2xl bg-amber-100 border-2 border-amber-300 font-display font-bold text-xl text-amber-950">
-              ⭐ +{starsThisRun} Stars!
-            </div>
+            {starsThisRun > 0 && (
+              <div className="px-5 py-3 rounded-2xl bg-amber-100 border-2 border-amber-300 font-display font-bold text-xl text-amber-950">
+                ⭐ +{starsThisRun} {starsThisRun === 1 ? 'Star' : 'Stars'}!
+              </div>
+            )}
             <div className="px-5 py-3 rounded-2xl bg-emerald-100 border-2 border-emerald-300 font-display font-bold text-xl text-emerald-950 flex items-center gap-2">
               <CheckCircle2 className="w-6 h-6" /> Mission Done!
             </div>

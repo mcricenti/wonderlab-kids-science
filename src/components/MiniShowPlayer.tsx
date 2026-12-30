@@ -25,7 +25,8 @@ interface MiniShowPlayerProps {
   enableBonusVideos: boolean;
   /** One quick try per scene, asked before the next idea is taught */
   stepQuestions?: QuizQuestion[];
-  onFinishShow: () => void;
+  /** `sawAll` is true when the child went through the scenes to the end */
+  onFinishShow: (sawAll?: boolean) => void;
 }
 
 export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
@@ -88,7 +89,7 @@ export const MiniShowPlayer: React.FC<MiniShowPlayerProps> = ({
   const goOn = () => {
     if (isLast) {
       stopSpeaking();
-      onFinishShow();
+      onFinishShow(true);
     } else {
       setSlideIdx((i) => Math.min(lesson.slides.length - 1, i + 1));
     }
