@@ -209,7 +209,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             Memory reviews mix cards from every unit, so what you learn keeps building!
           </p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {liveSegments.map((seg) => {
             const active = seg.id === liveSegment.id;
             const done = seg.lessons.filter((l) => profile.completedLessonIds.includes(l.id)).length;
@@ -331,45 +331,47 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </section>
 
       {/* FUTURE SEGMENTS GALAXY ROADMAP */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-            🌌 Science Galaxy: Coming Next!
-          </h2>
-          <p className="text-slate-600 font-semibold text-sm sm:text-base">
-            Tap any future segment to preview the upcoming 8–10 minute adventures!
-          </p>
-        </div>
+      {upcomingSegments.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              🌌 Science Galaxy: Coming Next!
+            </h2>
+            <p className="text-slate-600 font-semibold text-sm sm:text-base">
+              Tap any future segment to preview the upcoming 8–10 minute adventures!
+            </p>
+          </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-          {upcomingSegments.map((seg) => (
-            <button
-              key={seg.id}
-              type="button"
-              onClick={() => {
-                playTap();
-                setSelectedUpcoming(seg);
-              }}
-              className="btn-chunky text-left rounded-3xl p-4 bg-white border-2 border-slate-200 hover:border-indigo-300 shadow-sm flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-3xl">{seg.emoji}</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-extrabold flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Soon
-                </span>
-              </div>
-              <div>
-                <div className="font-display font-bold text-slate-900 text-sm sm:text-base leading-snug">
-                  {seg.title}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {upcomingSegments.map((seg) => (
+              <button
+                key={seg.id}
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setSelectedUpcoming(seg);
+                }}
+                className="btn-chunky text-left rounded-3xl p-4 bg-white border-2 border-slate-200 hover:border-indigo-300 shadow-sm flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-3xl">{seg.emoji}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-extrabold flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Soon
+                  </span>
                 </div>
-                <p className="text-xs text-slate-500 font-semibold mt-0.5 line-clamp-2">
-                  {seg.tagline}
-                </p>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
+                <div>
+                  <div className="font-display font-bold text-slate-900 text-sm sm:text-base leading-snug">
+                    {seg.title}
+                  </div>
+                  <p className="text-xs text-slate-500 font-semibold mt-0.5 line-clamp-2">
+                    {seg.tagline}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Upcoming Segment Preview Modal */}
       {selectedUpcoming && (

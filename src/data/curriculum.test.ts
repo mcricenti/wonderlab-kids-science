@@ -14,7 +14,7 @@ function filled(t: AgeText | undefined) {
 }
 
 describe('new science units', () => {
-  it('has the eight units Mike asked for, live and off the coming-soon list', () => {
+  it('has every unit Mike asked for, live and off the coming-soon list', () => {
     expect(newUnits.map((s) => s.id)).toEqual([
       'space-solar-system',
       'oceans-marine-life',
@@ -24,6 +24,13 @@ describe('new science units', () => {
       'animal-superpowers',
       'extreme-earth',
       'brain-senses',
+      'forces-motion-machines',
+      'magnets-electricity',
+      'light-sound-colors',
+      'matter-kitchen-chemistry',
+      'weather-water-sky',
+      'plants-pollinators',
+      'animals-habitats',
     ]);
     const upcomingIds = new Set(UPCOMING_SEGMENTS.map((s) => s.id));
     for (const s of LIVE_SEGMENTS) {

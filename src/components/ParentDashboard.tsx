@@ -382,30 +382,32 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       </div>
 
       {/* Curriculum Roadmap Preview */}
-      <div className="bg-white rounded-3xl p-5 border-2 border-slate-200 space-y-3">
-        <h3 className="font-display text-xl font-bold text-slate-900">
-          Future Science Segments Roadmap ({upcomingSegments.length} Planned)
-        </h3>
-        <p className="text-sm text-slate-600 font-semibold">
-          WonderLab is built modularly—each upcoming topic below plugs directly into the spaced-repetition engine when added to <code className="bg-slate-100 px-1.5 py-0.5 rounded">src/data/segments/</code>.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {upcomingSegments.map((seg) => (
-            <div key={seg.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <div className="font-display font-bold text-slate-900">
-                {seg.order}. {seg.emoji} {seg.title}
+      {upcomingSegments.length > 0 && (
+        <div className="bg-white rounded-3xl p-5 border-2 border-slate-200 space-y-3">
+          <h3 className="font-display text-xl font-bold text-slate-900">
+            Future Science Segments Roadmap ({upcomingSegments.length} Planned)
+          </h3>
+          <p className="text-sm text-slate-600 font-semibold">
+            WonderLab is built modularly—each upcoming topic below plugs directly into the spaced-repetition engine when added to <code className="bg-slate-100 px-1.5 py-0.5 rounded">src/data/segments/</code>.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {upcomingSegments.map((seg) => (
+              <div key={seg.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div className="font-display font-bold text-slate-900">
+                  {seg.order}. {seg.emoji} {seg.title}
+                </div>
+                <div className="text-xs text-slate-600 font-semibold mt-0.5">{seg.tagline}</div>
               </div>
-              <div className="text-xs text-slate-600 font-semibold mt-0.5">{seg.tagline}</div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Scientific & Medical Imaging Credits */}
       <div className="bg-slate-100 rounded-2xl p-4 text-xs text-slate-600 space-y-1">
         <div className="font-bold text-slate-800">Medical Photography &amp; Scientific Imaging Sources</div>
         <p>
-          Real Scanning Electron Micrographs courtesy of the U.S. National Institute of Allergy and Infectious Diseases (NIAID / NIH) and National Cancer Institute (NCI). Clinical chest radiograph, museum human skeleton photograph, and lateral human brain photograph via Wikimedia Commons (Public Domain / CC BY-SA). 3D anatomical heart, digestive system, and cortical lobe diagrams by Blausen.com staff (2014, <em>Medical gallery of Blausen Medical</em>, WikiJournal of Medicine 1(2), CC BY 3.0). The newer units (Space through Brain &amp; Senses) use illustrated discovery labs and have no outside photos or videos yet.
+          Real Scanning Electron Micrographs courtesy of the U.S. National Institute of Allergy and Infectious Diseases (NIAID / NIH) and National Cancer Institute (NCI). Clinical chest radiograph, museum human skeleton photograph, and lateral human brain photograph via Wikimedia Commons (Public Domain / CC BY-SA). 3D anatomical heart, digestive system, and cortical lobe diagrams by Blausen.com staff (2014, <em>Medical gallery of Blausen Medical</em>, WikiJournal of Medicine 1(2), CC BY 3.0). Every unit after The Human Body uses illustrated discovery labs and has no outside photos or videos yet.
         </p>
       </div>
     </div>

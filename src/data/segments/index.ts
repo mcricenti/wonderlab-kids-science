@@ -8,6 +8,13 @@ import { TINY_LESSONS, TINY_SEGMENT } from './tinyLife';
 import { SUPERPOWER_LESSONS, SUPERPOWERS_SEGMENT } from './animalSuperpowers';
 import { EXTREME_LESSONS, EXTREME_SEGMENT } from './extremeEarth';
 import { BRAIN_LESSONS, BRAIN_SEGMENT } from './brainSenses';
+import { FORCES_LESSONS, FORCES_SEGMENT } from './forces';
+import { MAGNET_LESSONS, MAGNETS_SEGMENT } from './magnets';
+import { LIGHT_LESSONS, LIGHT_SEGMENT } from './lightSound';
+import { MATTER_LESSONS, MATTER_SEGMENT } from './matter';
+import { WEATHER_LESSONS, WEATHER_SEGMENT } from './weather';
+import { PLANT_LESSONS, PLANTS_SEGMENT } from './plants';
+import { ANIMAL_LESSONS, ANIMALS_SEGMENT } from './animals';
 import { UPCOMING_SEGMENTS } from './upcomingSegments';
 import type { LessonSpec } from './build';
 import { withVariants } from '../variants';
@@ -22,6 +29,13 @@ export const LIVE_SEGMENTS: Segment[] = [
   SUPERPOWERS_SEGMENT,
   EXTREME_SEGMENT,
   BRAIN_SEGMENT,
+  FORCES_SEGMENT,
+  MAGNETS_SEGMENT,
+  LIGHT_SEGMENT,
+  MATTER_SEGMENT,
+  WEATHER_SEGMENT,
+  PLANTS_SEGMENT,
+  ANIMALS_SEGMENT,
 ].map(withVariants);
 
 /** Lesson specs for every unit built with the shared builder (all but the Human Body). */
@@ -34,6 +48,13 @@ export const BUILT_LESSON_SPECS: LessonSpec[] = [
   ...SUPERPOWER_LESSONS,
   ...EXTREME_LESSONS,
   ...BRAIN_LESSONS,
+  ...FORCES_LESSONS,
+  ...MAGNET_LESSONS,
+  ...LIGHT_LESSONS,
+  ...MATTER_LESSONS,
+  ...WEATHER_LESSONS,
+  ...PLANT_LESSONS,
+  ...ANIMAL_LESSONS,
 ];
 
 export { UPCOMING_SEGMENTS };

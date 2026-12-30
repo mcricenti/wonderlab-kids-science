@@ -239,7 +239,7 @@ export interface UnitLink {
   bridge: AgeText;
 }
 
-export type AskWhyTopic = 'space' | 'earth' | 'ocean' | 'animals' | 'body' | 'tiny';
+export type AskWhyTopic = 'space' | 'earth' | 'ocean' | 'animals' | 'body' | 'tiny' | 'how';
 
 export interface AskWhyQuestion {
   id: string;

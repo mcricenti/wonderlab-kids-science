@@ -152,6 +152,152 @@ export const SIM_QUESTIONS: Record<string, QuestionSpec> = {
     'Which part of the night had big, slow brain waves?', ['Deep sleep', 'REM sleep', 'Being awake', 'Brushing your teeth'], 'It is also when growth hormone is released.',
     ['Yes! Eyes zip around when you dream.', 'Right! Deep sleep has big, slow waves, and dreams mostly come in REM sleep.']
   ),
+
+  'fm-push': ask(
+    'You gave the box a giant push. Where did it slide the farthest?', ['On the ice', 'On the carpet', 'On the wood'], 'It was the slippery one.',
+    'You gave the same push on ice and on carpet. Why did the box stop sooner on carpet?', ['Carpet makes more friction', 'Carpet makes the box heavier', 'Ice pushes the box along', 'The push was smaller'], 'What was rubbing on the box?',
+    ['Yes! Ice hardly rubs at all.', 'Right! More friction stops the box sooner.']
+  ),
+  'fm-ramps': ask(
+    'The big ball and the marble raced down the ramp. Who won?', ['It was a tie', 'The big ball', 'The marble'], 'Did you see them cross together?',
+    'On Earth the hammer landed first. On the Moon it was a tie. What made the difference?', ['Air', 'The hammer’s weight', 'The color of the ground', 'The time of day'], 'Earth has it, and the Moon doesn’t.',
+    ['Yes! A tie! Big and small solid balls roll together.', 'Right! Air slowed the feather on Earth. The Moon has no air.']
+  ),
+  'fm-levers': ask(
+    'You lifted the giant rock. Where did you slide the fulcrum?', ['Close to the rock', 'Close to your hands', 'Up in the sky'], 'You needed a long side to push on.',
+    'The rock wouldn’t move with the fulcrum in the middle. How did you fix it?', ['Moved the fulcrum closer to the rock', 'Moved the fulcrum closer to your hands', 'Took the fulcrum away', 'Pushed on the rock'], 'It made your side of the lever longer.',
+    ['Yes! Then your side is long, and your push gets stronger.', 'Right! A longer arm on your side multiplies your push.']
+  ),
+  'fm-wheels': ask(
+    'When was the piano easier to lift: with 1 rope or with 4 ropes?', ['With 4 ropes', 'With 1 rope', 'The same'], 'More ropes share the work.',
+    'Four ropes let you lift the piano with a quarter of the pull. What did you have to do more of?', ['Pull more rope', 'Pull harder', 'Lift it higher', 'Push the piano'], 'Remember the pile of rope on the ground.',
+    ['Yes! Four ropes share the piano.', 'Right! Less force, but four times as much rope.']
+  ),
+  'me-poles': ask(
+    'You flipped one magnet. Did they snap together or push apart?', ['Push apart', 'Snap together', 'Nothing'], 'The two ends were the same.',
+    'You cut a magnet in half. How many poles did each piece have?', ['2', '1', '0', '4'], 'Look for the N and the S.',
+    ['Yes! Two ends that match push each other away.', 'Right! Every piece still has a north and a south pole.']
+  ),
+  'me-earth': ask(
+    'You made the Sun’s wind stormy. What did you see near the poles?', ['Glowing green lights', 'Snowmen', 'Rainbows'], 'They are called auroras.',
+    'You took a compass back 800,000 years. Which way did it point?', ['South', 'North', 'Up', 'It just spun'], 'Earth’s poles were swapped.',
+    ['Yes! Auroras glow near the poles.', 'Right! Before the last flip, a compass would have pointed south.']
+  ),
+  'me-static': ask(
+    'How did you make the balloon stick to the wall?', ['Rubbed it on hair', 'Used tape', 'Got it wet'], 'Rub, rub, rub!',
+    'What jumped to the doorknob when you got zapped?', ['Electrons', 'Water', 'Air bubbles', 'Magnets'], 'You collected them by shuffling on the rug.',
+    ['Yes! Rubbing gave the balloon extra electrons.', 'Right! Extra electrons jumped all at once in a tiny spark.']
+  ),
+  'me-circuits': ask(
+    'You put a paper clip in the gap. What did the bulb do?', ['It lit up', 'It stayed dark', 'It popped'], 'Metal lets electricity through.',
+    'The switch was on, but a wood stick was in the gap. Why was the bulb dark?', ['Wood blocks electricity', 'The bulb was broken', 'The battery was empty', 'Wood is too heavy'], 'There’s a word for materials like wood and rubber.',
+    ['Yes! The loop was complete.', 'Right! Wood is an insulator, so the loop was broken.']
+  ),
+  'ls-shadows': ask(
+    'You moved the puppet close to the flashlight. What did the shadow do?', ['It got bigger', 'It got smaller', 'It turned pink'], 'ROAR!',
+    'Outside, when was the shadow the shortest?', ['At noon', 'Early in the morning', 'Late in the day', 'At night'], 'It’s when the Sun was highest.',
+    ['Yes! Close to the light means a giant shadow.', 'Right! A high Sun makes a short shadow.']
+  ),
+  'ls-rainbow': ask(
+    'You mixed red, green, and blue light. What color did you get?', ['White', 'Brown', 'Black'], 'It was very bright.',
+    'You put a red apple under green light. Why did it look nearly black?', ['There was no red light for it to reflect', 'The apple was rotten', 'Green light turned it off', 'The light was too bright'], 'An apple looks red because of the light it bounces.',
+    ['Yes! All three lights together make white.', 'Right! A red apple can only reflect red if there’s red in the light.']
+  ),
+  'ls-mirrors': ask(
+    'You poured water in the glass. How did the straw look?', ['Broken', 'Invisible', 'Longer than the table'], 'It was a trick of the light.',
+    'To see clearly, where did the light have to meet inside the eye?', ['On the back wall, the retina', 'In front of the retina', 'Behind the eye', 'On the lens'], 'Too soon or too late was blurry.',
+    ['Yes! Light bends when it leaves water.', 'Right! When the light meets on the retina, the picture is sharp.']
+  ),
+  'ls-sound': ask(
+    'You took all the air out of the jar. Could you hear the bell?', ['No', 'Yes, very loud', 'Yes, a little song'], 'Shhh...',
+    'How did you make the highest note on the string?', ['Made it short and tight', 'Made it long and loose', 'Made it long and tight', 'Plucked it slowly'], 'You wanted the fastest vibrations.',
+    ['Yes! No air means no sound.', 'Right! Short, tight strings vibrate fastest.']
+  ),
+  'mk-states': ask(
+    'You put the gas in the big tank. What did it do?', ['Filled the whole tank', 'Sat on the bottom', 'Kept its shape'], 'The bits zipped everywhere.',
+    'You warmed up the solid. What happened to its particles?', ['They jiggled faster', 'They got bigger', 'They stopped moving', 'They disappeared'], 'Heat gives them more energy.',
+    ['Yes! A gas spreads out to fill all the space.', 'Right! Warmer means faster particles.']
+  ),
+  'mk-melt': ask(
+    'You added heat to the ice. What did it turn into?', ['Water', 'Sand', 'A rock'], 'It melted!',
+    'The thermometer stopped at 0°C for a while, even with heat. What was the heat doing?', ['Melting the ice', 'Leaking out of the bottom', 'Making more ice', 'Nothing'], 'Watch what was floating in the pot.',
+    ['Yes! Warm ice melts into water.', 'Right! Until the ice is gone, the heat goes into melting.']
+  ),
+  'mk-mix': ask(
+    'The salty water dried up. What was left in the glass?', ['Salt', 'Nothing', 'Sugar'], 'It was hiding in the water.',
+    'You stirred sand into water. How could you tell it didn’t dissolve?', ['It settled back on the bottom', 'The water boiled', 'It turned into a gas', 'It floated away'], 'Compare it with the sugar.',
+    ['Yes! The water left, but the salt stayed behind.', 'Right! Dissolved things stay spread out. Sand sinks again.']
+  ),
+  'mk-fizz': ask(
+    'What two things made the volcano fizz?', ['Baking soda and vinegar', 'Sand and water', 'Milk and cookies'], 'You poured them in.',
+    'You used lots of vinegar and only a little baking soda. Why did the fizzing stop?', ['The baking soda ran out', 'The vinegar ran out', 'The volcano got cold', 'It got too heavy'], 'Which one did you have less of?',
+    ['Yes! They make a gas, and the gas makes bubbles.', 'Right! When one ingredient runs out, the reaction stops.']
+  ),
+  'wx-cycle': ask(
+    'What made the water float up out of the sea?', ['The Sun', 'A fish', 'The Moon'], 'You turned it up strong.',
+    'You turned the Sun all the way off. What happened to the drop’s trip?', ['It stayed stuck in the sea', 'It went faster', 'It turned into snow', 'It went straight to the river'], 'Evaporation needs energy.',
+    ['Yes! The Sun’s warmth turns water into a gas.', 'Right! With no heat from the Sun, almost no water evaporates.']
+  ),
+  'wx-clouds': ask(
+    'How many arms did the snowflake have?', ['6', '2', '10'], 'It’s one more than the fingers on one hand.',
+    'You lifted warm air up high. Why did a cloud form?', ['The air cooled, and its water vapor turned into drops', 'The air got hotter', 'The dust melted', 'The Sun made it'], 'Watch the thermometer as it went up.',
+    ['Yes! Snowflakes have six sides or arms.', 'Right! Cool air makes water vapor condense into droplets.']
+  ),
+  'wx-storms': ask(
+    'What came first: the flash or the boom?', ['The flash', 'The boom', 'The rainbow'], 'Light is super fast.',
+    'The boom came 15 seconds after the flash. About how many miles away was the storm?', ['3', '15', '1', '30'], 'Divide by 5.',
+    ['Yes! Light gets to you before the sound does.', 'Right! 15 ÷ 5 = 3 miles.']
+  ),
+  'wx-seasons': ask(
+    'It was winter here in the north. What season was it in Australia?', ['Summer', 'Winter', 'Fall'], 'It’s the opposite!',
+    'On a sunny day at the beach, which way did the wind blow near the ground?', ['From the sea to the land', 'From the land to the sea', 'Straight down', 'It didn’t blow'], 'Warm air rose over the hot sand.',
+    ['Yes! Australia has the opposite season.', 'Right! Cool sea air slides in to replace the warm air that rises.']
+  ),
+  'pl-seed': ask(
+    'The bean had no water for two weeks. Did it grow?', ['No', 'Yes, very tall', 'It turned into a flower'], 'It was still asleep.',
+    'You planted the bean upside down. What did the root do?', ['It turned and grew down', 'It grew up into the air', 'It didn’t grow', 'It grew in a circle forever'], 'Plants can sense gravity.',
+    ['Yes! A seed needs water to wake up.', 'Right! Roots grow down, whichever way the seed lands.']
+  ),
+  'pl-roots': ask(
+    'The celery stood in red water. What happened to its leaves?', ['They turned red', 'They fell off', 'They turned blue'], 'The water climbed all the way up.',
+    'You closed the pores in the leaves. Why did the water almost stop climbing?', ['No water was leaving the leaves to pull more up', 'The roots fell off', 'The water froze', 'The stem got shorter'], 'What pulls the water up?',
+    ['Yes! Tiny tubes carried the red water up.', 'Right! Water leaving the leaves is what pulls more water up.']
+  ),
+  'pl-sun': ask(
+    'You turned off the light. Could the leaf still make sugar?', ['No', 'Yes, lots', 'Only on Sundays'], 'It needs sunshine to cook.',
+    'You gave the leaf full sun but no water. How much sugar did it make?', ['None', 'Twice as much', 'The most', 'Half as much'], 'Every ingredient matters.',
+    ['Yes! No light, no food.', 'Right! Without water, photosynthesis stops, even in full sun.']
+  ),
+  'pl-pollen': ask(
+    'The bee brought apple dust to the apple flower. What grew?', ['An apple', 'A rose', 'A bee'], 'Crunch!',
+    'The bee carried rose pollen to the apple blossom. Why didn’t it help?', ['A flower needs pollen from its own kind', 'The bee was too tired', 'Rose pollen is too heavy', 'Apple blossoms don’t use pollen'], 'What finally worked?',
+    ['Yes! The flower turned into an apple.', 'Right! Apple blossoms need apple pollen.']
+  ),
+  'ah-camo': ask(
+    'You made the moth match the tree. Did the bird find it?', ['No', 'Yes', 'It found a cookie'], 'It was hidden!',
+    'A white arctic fox stood on bare summer ground. What was the problem?', ['It was easy to spot', 'It was too cold', 'It was too slow', 'It turned invisible'], 'What color was the ground?',
+    ['Yes! Matching keeps the moth safe.', 'Right! White only hides a fox when there’s snow.']
+  ),
+  'ah-foodweb': ask(
+    'You took all the otters away. What ate up the kelp?', ['Sea urchins', 'Fish', 'Birds'], 'They are purple and spiky.',
+    'The grass started with 10,000 units of energy. About how many reached the owl?', ['10', '5,000', '10,000', '1,000'], 'Take away 90% at each of three steps.',
+    ['Yes! With no otters, the urchins eat the kelp.', 'Right! About a tenth is passed on each time: 1,000, then 100, then 10.']
+  ),
+  'ah-winter': ask(
+    'It was January. Was the groundhog’s heart fast or slow?', ['Super slow', 'Super fast', 'It was singing'], 'It was sleeping deeply.',
+    'In January, how was the bear different from the groundhog?', ['The bear’s body stayed warm', 'The bear’s heart stopped', 'The bear was wide awake', 'The bear was frozen'], 'Compare their thermometers.',
+    ['Yes! Only about 5 beats a minute.', 'Right! The groundhog cools almost to freezing, but a bear stays fairly warm.']
+  ),
+  'ah-warm': ask(
+    'In the cold night, who stayed warm: the lizard or the mouse?', ['The mouse', 'The lizard', 'Both'], 'It makes its own heat.',
+    'The lizard was getting too hot in the afternoon Sun. What helped it cool down?', ['Going into the burrow', 'Sweating', 'Growing fur', 'Eating more'], 'It has to move to change its temperature.',
+    ['Yes! A mouse makes its own heat.', 'Right! A lizard controls its heat by moving.']
+  ),
+  'ah-morph': ask(
+    'What did the caterpillar turn into before it was a butterfly?', ['A chrysalis', 'A grasshopper', 'An egg'], 'It was green and hung from a branch.',
+    'Which stage did the grasshopper skip that the butterfly had?', ['The pupa', 'The egg', 'The adult', 'It skipped nothing'], 'It’s the chrysalis stage.',
+    ['Yes! Big changes happened inside.', 'Right! Grasshoppers go from egg to nymph to adult.']
+  ),
 };
 
 export function getSimQuestion(lessonId: string): QuizQuestion | undefined {
